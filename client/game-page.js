@@ -406,8 +406,8 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .hbar { height: 10px; border-radius: 6px; background: var(--surface-2, #f2e8dd); overflow: hidden; }
   .hbar i { display: block; height: 100%; border-radius: 6px; }
   .hbar.hp i { background: #e0483d; } .hbar.hp.ok i { background: #3fae4f; } .hbar.xp i { background: #e6a417; }
-  .hpts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 10px; text-align: center; }
-  .hpts div { padding: 6px 2px; background: var(--surface-2, #f2e8dd); border-radius: var(--radius-sm); }
+  .hpts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 10px; text-align: center; }
+  .hpts div { min-width: 0; overflow-wrap: anywhere; padding: 6px 2px; background: var(--surface-2, #f2e8dd); border-radius: var(--radius-sm); }
   .hpts b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
   .hpts small { display: block; font-size: 11px; opacity: 0.7; }
   .herotoggle { display: flex; align-items: center; gap: 10px; width: 100%; margin: 8px 0 4px; padding: 8px 12px; font: inherit; color: var(--ink); text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
@@ -1866,9 +1866,10 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .advtop b { display: block; }
   .advtop small { opacity: .65; }
   .advstats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
-  .advgo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .advgo .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; line-height: 1.2; white-space: normal; }
-  .advgo .btn small { font-size: 11px; font-weight: 500; opacity: .75; }
+  .advgo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .advgo .btn.small { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-width: 0; min-height: 48px; height: auto; padding: 5px 4px; margin: 0; font-size: 13px; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .advgo .btn.small small { font-size: 11px; font-weight: 500; line-height: 1.15; opacity: .9; }
+  .advgo .btn.small:disabled { box-shadow: none; }
   .hrespec { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 10px; }
   .hrespec .costs { margin: 0; }
   .stash-grid { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
@@ -13364,7 +13365,7 @@ function sendSheet(d) {
   }
   if (heroCanGo(d, t)) {
     var hb = d.hero.bonus;
-    h += '<button class="herotoggle' + (sendHero ? " on" : "") + '" data-send-hero="1"><span>🎖️</span><span class="grow"><b>' + esc(d.hero.name) + " goes</b><small>⚔️ " + d.hero.points.atk + (hb.atk ? " +" + hb.atk + "%" : "") + " attack · +" + hb.carry + "% carry</small></span><span class='ht-box'>" + (sendHero ? "✓" : "") + "</span></button>";
+    h += '<button class="herotoggle' + (sendHero ? " on" : "") + '" data-send-hero="1"><span>🎖️</span><span class="grow"><b>' + esc(d.hero.name) + " goes</b><small>⚔️ " + d.hero.points.atk + (hb.atk ? " +" + heroDisplayNumber(hb.atk) + "%" : "") + " attack · +" + heroDisplayNumber(hb.carry) + "% carry</small></span><span class='ht-box'>" + (sendHero ? "✓" : "") + "</span></button>";
     if (sendHero && d.hero.orders) {
       var colonyTarget = !t.mine && !t.zone && !t.landmark && !t.camp && !t.settle && !t.meteor && t.id;
       h += '<div class="orders" role="group" aria-label="Battle order"><span class="ord-l">' + '📯' + ' Order</span>';
@@ -15381,6 +15382,10 @@ function heroGearLine(it, rar) {
 function heroBar(cls, now, max) {
   return '<div class="hbar ' + cls + '"><i style="width:' + (max ? Math.min(100, Math.round((now / max) * 100)) : 100) + '%"></i></div>';
 }
+function heroDisplayNumber(value, digits) {
+  var n = Number(value);
+  return Number.isFinite(n) ? String(Number(n.toFixed(digits == null ? 1 : digits))) : '0';
+}
 function heroSheet(d) {
   var H = d.hero;
   if (!H) return '<p class="empty">No commander yet.</p>';
@@ -15395,7 +15400,7 @@ function heroSheet(d) {
   }
   h += '<div class="hvit"><div class="hvit-row" title="Health"><span>❤️</span>' + heroBar("hp" + (H.hp >= H.hpMax * 0.5 ? " ok" : ""), H.hp, H.hpMax) + "<b>" + H.hp + " / " + H.hpMax + "</b>" + "<small>+" + H.regen + " per " + dayLenText() + "" + (H.hpFullIn ? " · full in " + shortTime(H.hpFullIn) : "") + "</small></div>";
   h += '<div class="hvit-row" title="Experience"><span>⭐</span>' + heroBar("xp", H.need ? H.xp : 1, H.need || 1) + "<b>" + (H.need ? H.xp + " / " + H.need + " xp" : "max") + "</b></div></div>";
-  h += '<div class="hpts"><div title="Its own attack, plus a bonus for the army it leads"><b>⚔️ ' + H.points.atk + "</b><small>attack" + (H.bonus.atk ? " +" + H.bonus.atk + "%" : "") + "</small></div>" + '<div title="Its own defense at home"><b>🛡️ ' + H.points.def + "</b><small>defense" + (H.bonus.def ? " +" + H.bonus.def + "%" : "") + '</small></div><div title="Carry of the army it leads"><b>' + '🎒' + ' +' + H.bonus.carry + '%</b><small>carry</small></div><div title="Own production where it is stationed"><b>⛏️ ' + H.bonus.prod + "</b><small>/h +" + (H.bonus.prodPct || 0) + "%</small></div></div>";
+  h += '<div class="hpts"><div title="Its own attack, plus a bonus for the army it leads"><b>⚔️ ' + heroDisplayNumber(H.points.atk, 0) + "</b><small>attack" + (H.bonus.atk ? " +" + heroDisplayNumber(H.bonus.atk) + "%" : "") + "</small></div>" + '<div title="Its own defense at home"><b>🛡️ ' + heroDisplayNumber(H.points.def, 0) + "</b><small>defense" + (H.bonus.def ? " +" + heroDisplayNumber(H.bonus.def) + "%" : "") + '</small></div><div title="Carry of the army it leads"><b>' + '🎒' + ' +' + heroDisplayNumber(H.bonus.carry) + '%</b><small>carry</small></div><div title="Own production where it is stationed"><b>⛏️ ' + heroDisplayNumber(H.bonus.prod) + "</b><small>/h +" + heroDisplayNumber(H.bonus.prodPct || 0) + "%</small></div></div>";
   if (H.commander) {
     var C = H.commander;
     h += '<div class="hcred" title="Your active commander earns Star Credits all the time: they arrive on their own while you play, and while you are away they pile up here, up to ' + shortTime(C.capMs) + ' of production"><div class="hc-info"><span>🎫</span><div class="hc-num"><b>' + C.pending + " / " + C.cap + "</b><small>+" + Math.round(C.rate * 24 * 10) / 10 + "/day" + (C.full ? " · full" : "") + '</small></div></div><button class="btn small" type="button" data-hero-collect="1"' + (C.pending < 1 ? " disabled" : "") + '>Collect</button><div class="hc-btns"><button class="btn small ghost" type="button" data-cmd-open="1" title="Your commanders and the shop">🎖️ ' + esc(C.name) + '</button><button class="btn small ghost" type="button" data-hunt-open="1" title="Fight for creatures">🐾 Hunt</button></div></div>';
