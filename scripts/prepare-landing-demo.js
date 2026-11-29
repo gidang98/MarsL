@@ -136,6 +136,7 @@ async function main(){
       assert.ok(sessions.every(v=>map.colonies.some(c=>c.id===v.id)));
       assert.ok(map.camps.length>0);
       report.fixtures.push({tribe:s.spec.tribe,colony:snap.colony,buildings:snap.buildings.length,fields:snap.fields.map(f=>f.level),units:snap.units.filter(u=>u.home>0).length,hero:snap.hero.level,mapColonies:map.colonies.length,mapCamps:map.camps.length,mapLandmarks:map.landmarks.length});
+      await request(s.ctx, base, '/api/onboard', {do:'off'});
       const state=await s.ctx.storageState();
       // Verify authenticated UI in a fresh browser context with local cookies only.
       for(const [device,engine,options] of [
@@ -158,7 +159,6 @@ async function main(){
             }
             return u.protocol==='data:'||u.protocol==='blob:'?route.continue():route.abort();
           });
-          await request(ctx, base, '/api/onboard', {do:'off'});
           await page.goto(base+'/',{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>window.__marslUp===1&&window.data&&document.body.classList.contains('in'),{},{timeout:45000});
           for(const view of ['resources','buildings','troops','map','commander']){
