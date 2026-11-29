@@ -312,6 +312,14 @@ jobs:
                   assert.match(a.headers.get('content-type')||'',ext==='js'?/javascript/:/text\/css/);
                   assert.equal(createHash('sha256').update(Buffer.from(await a.arrayBuffer())).digest('hex'),hash);
                 }
+                const previews = JSON.parse(fs.readFileSync('assets/landing/preview-sha256.json', 'utf8'));
+                for (const [name, hash] of Object.entries(previews)) {
+                  const preview = await get(base+'/shots/'+name+'.webp?v='+c.version);
+                  assert.ok(preview.ok, name+' preview HTTP '+preview.status);
+                  assert.match(preview.headers.get('content-type') || '', /image\/webp/);
+                  assert.equal(createHash('sha256').update(Buffer.from(await preview.arrayBuffer())).digest('hex'), hash, name+' preview');
+                }
+                lines.push('- '+id+': all '+Object.keys(previews).length+' landing previews match the release checksums.');
                 const stale = await get(base+'/game-assets/'+'0'.repeat(64)+'.js');
                 assert.ok(stale.ok); assert.match(stale.headers.get('cache-control')||'',/no-store/); assert.match(await stale.text(),/location.replace/);
                 const fontCss = await get(base+'/fonts.css'); assert.ok(fontCss.ok); const fontCssText = await fontCss.text(); assert.ok(!/https?:\/\//i.test(fontCssText));

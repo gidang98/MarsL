@@ -3558,6 +3558,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .lp-sticky { display: none; }
   .lp-tribe span { font-size: 44px; line-height: 1; }
   .lp-tribe > img { width: 96px; height: 96px; object-fit: contain; justify-self: center; filter: drop-shadow(0 8px 10px rgba(122,46,34,.25)); }
+  .lp-tribe > img.lp-colony-preview { width:100%; height:auto; aspect-ratio:2 / 1; object-fit:cover; border-radius:var(--radius-md); filter:none; }
   .lp-tribe b { font-family: "Chakra Petch", "Barlow", sans-serif; font-size: 22px; }
   .lp-tribe p { font-size: 15px; color: #5d4652; }
   .lp-steps > h3 { margin-bottom: 16px; }
@@ -4513,43 +4514,37 @@ body.trmode #app, body.trmode #side { cursor: text; }
   }
   @media(min-width:560px) and (max-width:899px) { body.in .topbar .build-badge { display:none; } }
 
-.report.rep2 { border-radius:12px; margin:6px 0; }
-.report.rep2 .report-head,.report.rep2:not(.open) .report-head { display:grid; grid-template-columns:22px minmax(0,1fr) auto; padding:8px 10px; gap:4px 8px; min-height:96px; text-align:left; }
-.report.rep2 .report-head .ri { grid-column:1; grid-row:1 / span 2; width:22px; font-size:18px; }
-.report.rep2 .report-head .rt { grid-column:2; grid-row:1; min-width:0; }
-.report.rep2 .report-head .rt b { display:block; font-size:13px; line-height:1.3; white-space:normal; overflow-wrap:anywhere; }
-.report.rep2 .report-owners { display:block; font-size:11px; line-height:1.35; overflow-wrap:anywhere; font-weight:400; margin-top:2px; }
-.report.rep2 .report-time { display:block; font-size:10px; line-height:1.35; opacity:.7; font-weight:400; margin-top:2px; }
-.report-state { grid-column:3; grid-row:1; align-self:start; }
-.report-state i { display:inline-block; font-size:9px; padding:2px 5px; white-space:nowrap; }
-.report.rep2 .report-head .rpills { grid-column:2 / 4; grid-row:2; display:flex; flex-wrap:wrap; justify-content:flex-start; gap:4px; overflow:visible; }
-.report.rep2 .report-head .rp { font-size:10px; line-height:1.3; padding:2px 6px; white-space:normal; overflow:visible; }
-
+/* Compact report header: title and metadata use independent rows. */
 .report.rep2 { margin:4px 0; border-radius:8px; }
-.report.rep2 .report-head,.report.rep2:not(.open) .report-head { min-height:0; padding:5px 7px; grid-template-columns:minmax(0,1fr) auto; gap:3px 5px; }
+.report.rep2 .report-head,.report.rep2:not(.open) .report-head {
+  display:grid; grid-template-columns: minmax(0,1fr) max-content;
+  align-items:center; box-sizing:border-box; min-height:0;
+  padding:6px 8px; gap:3px 6px; text-align:left;
+}
 .report.rep2 .report-head .ri { display:none; }
 .report.rep2 .report-head .rt { display:contents; }
-.report.rep2 .report-head .rt b { grid-column:1; grid-row:1; font-size:12px; line-height:1.2; }
-.report.rep2 .report-owners { grid-column:1 / -1; grid-row:2; font-size:10px; line-height:1.2; margin:0; }
-.report-state { grid-column:2; grid-row:1; }
-.report-state i { font-size:8px; padding:1px 4px; line-height:1.2; }
-.report.rep2 .report-time { grid-column:1; grid-row:3; align-self:center; font-size:9px; line-height:1.2; margin:0; }
-.report.rep2 .report-head .rpills { grid-column:2; grid-row:3; gap:3px; justify-content:flex-end; }
-.report.rep2 .report-head .rp { padding:1px 4px; font-size:9px; line-height:1.2; }
+.report.rep2 .report-head .rt b {
+  grid-column:1 / -1; grid-row:1; min-width:0; display:block;
+  font-size:13px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.report.rep2 .report-head .rt b.report-battle-title { display:flex; align-items:baseline; gap:.3em; }
+.report-battle-title .report-party { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.report-battle-title .report-source { flex:0 1 auto; }
+.report-battle-title .report-target { flex:0 0 auto; max-width:48%; }
+.report-battle-title .report-action { flex:none; font-weight:400; }
+.report.rep2.open .report-head .rt b { white-space:normal; overflow-wrap:anywhere; overflow:visible; }
+.report.rep2.open .report-head .rt b.report-battle-title { display:block; }
+.report.rep2.open .report-battle-title .report-party { white-space:normal; overflow:visible; }
+.report.rep2 .report-owners { grid-column:1; grid-row:2; min-width:0; font-size:11px; line-height:1.25; font-weight:400; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.report.rep2 .report-meta { grid-column:2; grid-row:2; display:flex; align-items:center; justify-content:flex-end; gap:4px; min-width:0; }
+.report.rep2 .report-time { font-size:10px; line-height:1.25; opacity:.7; font-weight:400; margin:0; white-space:nowrap; }
+.report.rep2 .report-state i { display:inline-block; font-size:9px; padding:1px 4px; white-space:nowrap; }
+.report.rep2 .report-head .rpills { grid-column:1 / -1; grid-row:3; display:flex; flex-wrap:wrap; justify-content:flex-start; padding-left:0; gap:4px; overflow:visible; }
+.report.rep2 .report-head .rp { font-size:11px; padding:1px 5px; line-height:1.25; white-space:normal; overflow:visible; }
 @media(max-width:360px) {
-  .report.rep2 .report-head .rpills { grid-column:1 / -1; grid-row:4; justify-content:flex-start; }
+  .report.rep2 .report-head .rt b { font-size:12px; }
+  .report.rep2 .report-time { font-size:9px; }
 }
-
-.report.rep2 .report-head,.report.rep2:not(.open) .report-head {
-  grid-template-columns:minmax(0,1fr) auto;
-  min-height:0; padding:6px 8px; gap:3px 6px;
-}
-.report.rep2 .report-head .rt b { grid-column:1; grid-row:1; font-size:13px; line-height:1.25; }
-.report.rep2 .report-owners { grid-column:1; grid-row:2; font-size:11px; line-height:1.25; }
-.report.rep2 .report-time { grid-column:2; grid-row:2; font-size:10px; text-align:right; white-space:nowrap; }
-.report.rep2 .report-head .rpills { grid-column:1 / -1; grid-row:3; justify-content:flex-start; gap:4px; }
-.report.rep2 .report-head .rp { font-size:11px; padding:1px 5px; line-height:1.25; }
-.report.rep2 .report-state { grid-column:2; grid-row:1; justify-self:end; }
 
 .stash-origin { display:flex; align-items:center; gap:10px; padding:8px 10px; margin:8px 0 10px; background:rgba(111,83,132,.1); border-left:3px solid var(--grape,#8064a5); border-radius:9px; }
 .stash-origin-icon { font-size:20px; }
@@ -8646,7 +8641,7 @@ function renderLanding() {
   (config.servers || []).forEach(function (s) { lpOn += s.online || 0; lpAll += s.players || 0; });
   if (lpAll >= 50) h += '<p class="lp-live"><i></i>' + (lpOn >= 5 ? lpOn.toLocaleString("en-US") + " colonists online now · " : "") + lpAll.toLocaleString("en-US") + " colonists have landed</p>";
   h += langPicker(true);
-  h += '</div><div class="lp-art"><img class="lp-hero-img" src="/art/' + (FX_ART.t["bg-login"] ? "bg-login" : "hero") + '.webp?v=' + FX_ART.v + '" width="1531" height="1027" alt="Chickens, humans and aliens clash across the red sands of Mars">' + lpPhone("fields", "The Fields tab in the game", "lp-front") + "</div></section>";
+  h += '</div><div class="lp-art"><img class="lp-hero-img" src="/art/' + (FX_ART.t["bg-login"] ? "bg-login" : "hero") + '.webp?v=' + FX_ART.v + '" width="1531" height="1027" alt="Chickens, humans and aliens clash across the red sands of Mars">' + lpPhone("colony", "A developed Chicken colony", "lp-front") + "</div></section>";
 
   var steps = [
     ["fields", "Build up", "Twelve fields around your dome produce wood, stone, metal and food around the clock, even while you sleep. Plan the next upgrades and they start by themselves."],
@@ -8670,7 +8665,7 @@ function renderLanding() {
   h += '<section class="lp-band"><h3>Pick the tribe that fits your day</h3><div class="lp-tribes">';
   LP_TRIBES.forEach(function (t) {
     var pl = t.play || { level: 1, effort: "" };
-    h += '<button type="button" class="lp-tribe" data-lp-tribe="' + t.key + '"><img src="/art/mascot-' + t.key + '.webp?v=' + FX_ART.v + '" width="120" height="120" alt="" loading="lazy">';
+    h += '<button type="button" class="lp-tribe" data-lp-tribe="' + t.key + '"><img class="lp-colony-preview" src="/shots/' + t.key + '.webp?v=__SHOTV__" width="740" height="370" alt="' + esc(t.name) + ' colony" loading="lazy">';
     h += "<b>" + esc(t.name) + (pl.level === 1 ? ' <em class="lp-best">Best first pick</em>' : "") + "</b>";
     h += '<span class="lp-lv lv' + pl.level + '">' + ["", "●○○ Easy", "●●○ Medium", "●●● Hard"][pl.level] + "</span>";
     h += "<p>" + esc(t.desc) + "</p>";
@@ -8687,7 +8682,7 @@ function renderLanding() {
   h += "<li><b>☁️ Weather forecast</b> Dust storms and trade winds change your production. Tomorrow's weather is shown a day ahead, so you can plan around it.</li>";
   h += "<li><b>🥔 Weekly leagues</b> Four leagues by size, so small colonies win too.</li>";
   h += "<li><b>📲 Alerts</b> Your phone rings when an attack is coming, even with the game closed.</li>";
-  h += '</ul></div><div class="lp-shot">' + lpPhone("board", "The Mission Board") + "</div></section>";
+  h += '</ul></div><div class="lp-shot">' + lpPhone("commander", "Commander equipment and attributes") + "</div></section>";
 
   var srv = (config.servers || []).filter(function (s) { return s.speed; });
   var minSpeed = Math.min.apply(null, srv.map(function (x) { return x.speed; }));
@@ -13057,17 +13052,17 @@ function shortColonyName(n) {
   var out = sp > 0 ? cut.slice(0, sp) : n.slice(0, 12);
   return out.trim() || n.slice(0, 12);
 }
-function battlePreviewTitle(r) {
+function battlePreviewParts(r) {
   var d=r.data || {};
   if(["attack","raid","scout"].indexOf(d.mission)<0 || !d.attacker || !d.defender) return null;
   function party(p) {
     return p.name ? p.name : (p.x!==undefined && p.y!==undefined ? "("+p.x+"|"+p.y+")" : "Unknown location");
   }
   if (d.side === "defender" && d.mission !== "scout") {
-    return party(d.defender) + " defends against " + party(d.attacker);
+    return [party(d.defender), "defends against", party(d.attacker)];
   }
-  var action = d.mission === "raid" ? " raids " : d.mission === "scout" ? " scouts " : " attacks ";
-  return party(d.attacker) + action + party(d.defender);
+  var action = d.mission === "raid" ? "raids" : d.mission === "scout" ? "scouts" : "attacks";
+  return [party(d.attacker), action, party(d.defender)];
 }
 // owners of a battle, shown on the line under the title
 function battleOwners(r) {
@@ -13146,10 +13141,12 @@ function renderReports() {
     var base = (full ? r.title.replace(/^Storage full! */, "") : r.title);
     base = st && !full ? base.replace(/: *(Victory|Defeat|Won|Lost)[^:]*$/i, "") : base;
     var title = base === r.title ? rTitle(r) : base;
-    title = battlePreviewTitle(r) || title;
+    var parts = battlePreviewParts(r);
+    if (parts) title = parts.join(" ");
+    var titleHtml = parts ? '<span class="report-party report-source">' + esc(parts[0]) + '</span> <span class="report-action">' + esc(parts[1]) + '</span> <span class="report-party report-target">' + esc(parts[2]) + '</span>' : esc(title);
     var fresh = !r.seen;
     h += '<div class="report rep2' + (fresh ? " new" : " read") + (st ? " st-" + st.cls : "") + (open ? " open" : "") + '">';
-    h += '<button class="report-head" aria-expanded="' + !!open + '" data-report="' + r.id + '"><span class="ri">' + (full ? "🫗" : repIconHtml(r)) + '</span><span class="rt"><b>' + esc(title) + '</b><span class="report-owners">' + esc(battleOwners(r) || '') + '</span><span class="report-time">' + clockText(r.at) + ' · ' + ago(reports.now - r.at) + '</span></span><span class="report-state">' + (fresh ? '<i class="rnew">NEW</i>' : '<i class="rread" title="Read">' + '✓' + '</i>') + '</span>';
+    h += '<button class="report-head" aria-expanded="' + !!open + '" data-report="' + r.id + '"><span class="ri">' + (full ? "🫗" : repIconHtml(r)) + '</span><span class="rt"><b class="' + (parts ? "report-battle-title" : "") + '" title="' + esc(title) + '">' + titleHtml + '</b><span class="report-owners">' + esc(battleOwners(r) || '') + '</span></span><span class="report-meta"><span class="report-time">' + clockText(r.at) + ' · ' + ago(reports.now - r.at) + '</span><span class="report-state">' + (fresh ? '<i class="rnew">NEW</i>' : '<i class="rread" title="Read">' + '✓' + '</i>') + '</span></span>';
 
     if (st) h += '<span class="rpills">' + st.pills.join("") + "</span>";
     h += "</button>";
@@ -14312,6 +14309,13 @@ function renderMessages() {
   }
   if (!msgs || (msgs.box && msgs.box !== msgBox)) return h + '<section class="panel"><p class="empty">' + trStr("Checking the mailbox...") + '</p></section>';
   var list = msgBox === "inbox" ? msgs.inbox : msgs.sent;
+  if (msgBox === "inbox" && msgs.blockedSenders && msgs.blockedSenders.length) {
+    h += '<details class="panel"><summary>Blocked senders</summary>';
+    msgs.blockedSenders.forEach(function (name) {
+      h += '<div class="btnrow"><span>' + esc(name) + '</span><button class="btn small ghost" data-msg-unblock="' + esc(name) + '">Unblock</button></div>';
+    });
+    h += '</details>';
+  }
   if (!list.length && msgCursors.length === 1) {
     return h + '<section class="panel" style="text-align:center"><div class="big" style="font-size:56px">📭</div><p>' + trStr(msgBox === "inbox" ? "No messages yet. Even the aliens are quiet." : "You haven't written anything yet.") + "</p>" +
       '<button class="btn" data-msgbox="write">✏️ Write a message</button></section>';
@@ -14325,6 +14329,12 @@ function renderMessages() {
       h += '<div class="report-body"><p class="msgbody">' + esc(m.body) + "</p>";
       h += '<div class="btnrow">';
       if (msgBox === "inbox") h += '<button class="btn small" data-write="' + esc(m.from) + '" data-subject="' + esc(/^Re: /.test(m.subject) ? m.subject : "Re: " + m.subject) + '">↩️ Reply</button>';
+      if (msgBox === "inbox") {
+        h += '<button class="btn small ghost" data-msg-report="' + m.id + '">Report message</button>';
+        if (!msgs.blockedSenders || msgs.blockedSenders.indexOf(m.from) < 0) {
+          h += '<button class="btn small ghost" data-msg-block="' + esc(m.from) + '">Block sender</button>';
+        }
+      }
       h += '<button class="btn small ghost" data-msg-del="' + m.id + '">🗑️ Delete</button></div></div>';
     }
     h += "</div>";
@@ -18622,7 +18632,7 @@ function wikiMore(W, tab, cards) {
       "A started crew job finishes even if the commander leaves. Cancelling refunds everything.",
     ])));
   } else if (tab === "troops") {
-    cards.push(wkCard("casino", "🎰", "Casino", wkP("Open it from your 💲 wallet. It uses Space-Cash only, bets run from 10 to 10,000,000, and the house keeps a small edge: it is a way to spend Space-Cash, not to earn it.") + wkList([
+    if (data && data.casinoEnabled) cards.push(wkCard("casino", "🎰", "Casino", wkP("Open it from your 💲 wallet. It uses Space-Cash only, bets run from 10 to 10,000,000, and the house keeps a small edge: it is a way to spend Space-Cash, not to earn it.") + wkList([
       caImg("casino-ico-slot", "🎰", "ln") + " <b>Slots:</b> three of a kind pays 5× (" + caImg("casino-ico-cherry", "🍒", "ln") + ") up to 200× (7️⃣); exactly two " + caImg("casino-ico-cherry", "🍒", "ln") + " pay 2×.",
       "🃏 <b>Blackjack:</b> get closer to 21 than the dealer without going over. Blackjack pays 3 to 2, the dealer stands on every 17, you can double on your first two cards. A hand in progress waits for you.",
       caImg("casino-ico-wheel", "🎡", "ln") + " <b>Roulette:</b> numbers 0 to 36. Red, black, odd, even and the halves pay 2×, a dozen 3×, one number 36×. The zero loses every bet."
@@ -19496,7 +19506,8 @@ function walletSheet() {
   h += '<div class="wal-row"><span class="wal-ic">💲</span><div><small>Space-Cash</small><b class="wal-n" id="wl-cash">' + cashText(v) + "</b>" + (r ? "<small>+" + r.toLocaleString("en-US") + " every second · " + shortNum(r * 3600) + " an hour · " + shortNum(r * 86400) + " a day</small>" : "<small>Nothing earns right now. Put creatures in the hunt slots.</small>") + "</div></div>";
   var cr = wallet.crRate, cfr = walletCr() % 1;
   h += '<div class="wal-row"><span class="wal-ic">🎫</span><div><small>Star Credits</small><b class="wal-n" id="wl-cr">' + numText(Math.floor(walletCr())) + "</b>" + (cr ? '<div class="wal-bar"><i id="wl-crbar" style="width:' + Math.round(cfr * 100) + '%"></i></div><small>+' + (Math.round(cr * 10) / 10) + " an hour · +" + (Math.round(cr * 24 * 10) / 10) + ' a day · next in <b id="wl-crnext">' + cdText((1 - cfr) * 3600000 / cr) + "</b></small>" : "<small>Your active commander earns them all the time, online or away.</small>") + "</div></div>";
-  h += '<div class="wal-btns"><button class="btn small" data-hunt-open="1">🐾 Hunt</button><button class="btn small ghost" data-auction="1">🏛️ Auction</button><button class="btn small ghost" data-cmd-open="1">🎖️ Commanders</button><button class="btn small ghost" data-codex-open="1">📖 Codex</button><button class="btn small ghost" data-casino="1">' + caImg("casino-icon", "🎰", "btn") + ' Casino</button></div>';
+  h += '<div class="wal-btns"><button class="btn small" data-hunt-open="1">🐾 Hunt</button><button class="btn small ghost" data-auction="1">🏛️ Auction</button><button class="btn small ghost" data-cmd-open="1">🎖️ Commanders</button><button class="btn small ghost" data-codex-open="1">📖 Codex</button>' +
+    (data && data.casinoEnabled ? '<button class="btn small ghost" data-casino="1">' + caImg("casino-icon", "🎰", "btn") + ' Casino</button>' : '') + '</div>';
   return h;
 }
 function openHunt() {
@@ -19640,6 +19651,7 @@ function croupierLine(mood, text) {
 }
 function openCasino() {
   fetch("/api/casino").then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.bets) { toast(j.error || "The casino is closed."); return; }
     casino.data = j; casino.msg = ""; casino.bj = j.bj || null; casino.busy = false;
     if (casino.bet && j.bets.indexOf(casino.bet) < 0) casino.bet = j.bets[1];
     if (casino.bj) { casino.game = "blackjack"; bjSeen(casino.bj); croupierSay("neutral", "Welcome back. Your hand is still on the table."); }
@@ -20774,7 +20786,8 @@ document.addEventListener("submit", function (e) {
       acct = { ok: false };
       loggedIn = false;
       renderAuth();
-      toast("Your account was deleted. Goodbye, colonist!" + (d.failed && d.failed.length ? " (Not reached: " + d.failed.join(", ") + ". Ask its owner to remove you.)" : ""));
+      toast(d.pending ? "Your account was closed. Deletion on connected worlds will finish automatically." :
+        (d.failed && d.failed.length ? "Account closed. Contact support about: " + d.failed.join(", ") : "Your account was deleted."));
     });
     return;
   }
@@ -21292,6 +21305,19 @@ document.addEventListener("click", function (e) {
       post("/api/messages/read", { id: mid });
     }
     renderColony(data);
+  } else if (has("data-msg-block") || has("data-msg-unblock")) {
+    var shouldBlock = has("data-msg-block");
+    var sender = attr(shouldBlock ? "data-msg-block" : "data-msg-unblock");
+    post("/api/messages/block", { name: sender, block: shouldBlock }, function () {
+      toast(shouldBlock ? "Sender blocked." : "Sender unblocked.");
+      loadMessages();
+    });
+  } else if (has("data-msg-report")) {
+    if (window.confirm("Send this message and its sender details to the moderator?")) {
+      post("/api/messages/report", { id: Number(attr("data-msg-report")) }, function () {
+        toast("The message was reported.");
+      });
+    }
   } else if (has("data-msg-del")) {
     post("/api/messages/delete", { id: parseInt(attr("data-msg-del"), 10) }, function () {
       msgOpen = null;
