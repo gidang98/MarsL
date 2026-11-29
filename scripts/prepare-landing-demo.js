@@ -9,6 +9,7 @@ const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const {createMissingArtLoader}=require('./provision-preview-art');
 
 const specs=[
   {tribe:'human',username:'DemoHuman',name:'Olympus Station',hero:'Nova',level:18},
@@ -82,6 +83,7 @@ async function main(){
     for(let i=0;i<150;i++){ready=await fetch(base+'/api/config').catch(()=>null);if(ready?.ok)break;await delay(100);}
     assert.ok(ready?.ok,'Local release unavailable');
     report.version=(await ready.json()).version;
+    const artLoader=await createMissingArtLoader();
     browser=await chromium.launch();
     db=new DatabaseSync(path.join(dir,'marsl.db'));db.exec('PRAGMA busy_timeout=4000');
     const sessions=[];
@@ -115,6 +117,7 @@ async function main(){
       // Verify authenticated UI in a fresh browser context with local cookies only.
       for(const [device,engine,options] of [
         ['desktop',chromium,{viewport:{width:1440,height:1000},deviceScaleFactor:1}],
+        ['android',chromium,devices['Pixel 7']],
         ['ios',webkit,devices['iPhone 13']]
       ]){
         const b=await engine.launch();
@@ -124,17 +127,24 @@ async function main(){
           const page=await ctx.newPage(),errors=[],failed=new Set();
           page.on('pageerror',e=>errors.push(String(e)));
           page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).pathname.startsWith('/art/'))failed.add(new URL(r.url()).pathname);});
-          await page.route('**/*',route=>{
+          await page.route('**/*',async route=>{
             const u=new URL(route.request().url());
-            return u.origin===base||u.protocol==='data:'||u.protocol==='blob:'?route.continue():route.abort();
+            if(u.origin===base){
+              if(u.pathname.startsWith('/art/'))await artLoader.ensure(u.pathname.slice(5));
+              return route.continue();
+            }
+            return u.protocol==='data:'||u.protocol==='blob:'?route.continue():route.abort();
           });
           await page.goto(base+'/',{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>window.__marslUp===1&&window.data&&document.body.classList.contains('in'),{},{timeout:45000});
-          for(const view of ['resources','buildings','troops','map']){
-            await page.evaluate(v=>{window.view=v;if(v==='map')window.openMap();else window.renderColony(window.data);},view);
+          for(const view of ['resources','buildings','troops','map','commander']){
+            if(view==='commander'){
+              await page.evaluate(()=>{window.heroTab='bag';window.openSheet('hero',null);});
+              await page.waitForFunction(()=>document.querySelectorAll('#sheet [data-hero-off]').length===5,{},{timeout:20000});
+            }else await page.evaluate(v=>{window.view=v;if(v==='map')window.openMap();else window.renderColony(window.data);},view);
             if(view==='map')await page.waitForFunction(()=>window.map&&window.map.chunk&&window.map.chunk.rows,{},{timeout:20000});
-            await page.evaluate(async()=>{await document.fonts.ready;for(const im of document.querySelectorAll('#app img'))im.loading='eager';await Promise.all([...document.querySelectorAll('#app img')].map(im=>im.decode().catch(()=>{})));});
-            const bad=await page.evaluate(()=>[...document.querySelectorAll('#app img')].filter(im=>im.getBoundingClientRect().width>0&&(!im.complete||!im.naturalWidth)).map(im=>im.getAttribute('src')));
+            await page.evaluate(async()=>{await document.fonts.ready;for(const im of document.querySelectorAll('#app img, #sheet img'))im.loading='eager';await Promise.all([...document.querySelectorAll('#app img, #sheet img')].map(im=>im.decode().catch(()=>{})));});
+            const bad=await page.evaluate(()=>[...document.querySelectorAll('#app img, #sheet img')].filter(im=>im.getBoundingClientRect().width>0&&(!im.complete||!im.naturalWidth)).map(im=>im.getAttribute('src')));
             report.browsers.push({tribe:s.spec.tribe,device,view,failedImages:bad});
           }
           report.errors.push(...errors.map(e=>({tribe:s.spec.tribe,device,error:e})));
@@ -144,6 +154,9 @@ async function main(){
       }
       await s.ctx.close();
     }
+    report.additionalArt=await artLoader.finish();
+    console.log('Additional preview artwork: '+JSON.stringify(report.additionalArt));
+    assert.deepEqual(report.additionalArt.errors,[],'Additional artwork retrieval failed');
     console.log('Demo fixtures: '+JSON.stringify(report.fixtures));
     console.log('Demo UI errors: '+JSON.stringify(report.errors));
     assert.deepEqual(report.errors,[],'Browser runtime errors');

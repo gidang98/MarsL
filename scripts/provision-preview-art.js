@@ -31,9 +31,11 @@ async function main(){
   assert.ok(match,'Sprite registry not found');
   const registry=JSON.parse(match[1]);
   // Include all scenery, tribe/unit/commander, gear and core UI artwork used by preview scenes.
-  // Additional decorative game icons are intentionally not mirrored wholesale.
+  // Observed in the first authenticated browser run, not the entire icon catalogue.
+  const observed = new Set(["crate-bronze","crate-bronze-open","crate-gold","crate-silver","gi-abacus","gi-alien","gi-arena","gi-astro","gi-attack","gi-axe","gi-backpack","gi-barrier","gi-book","gi-box","gi-brain","gi-bricks","gi-cashBundle","gi-charge","gi-chart","gi-check","gi-chick","gi-clipboard","gi-compass","gi-coral","gi-crane","gi-crown","gi-dash","gi-dish","gi-dna","gi-door","gi-dropper","gi-exchange","gi-expand","gi-factory","gi-feather","gi-galaxy","gi-gear","gi-glove","gi-hammers","gi-handshake","gi-hardhat","gi-helmet","gi-hen","gi-house","gi-jet","gi-landing","gi-lifebuoy","gi-lock","gi-locpin","gi-medal","gi-megaphone","gi-minus","gi-moai","gi-news","gi-office","gi-orb","gi-pan","gi-party","gi-paws","gi-pencil","gi-petri","gi-pin","gi-pine","gi-planet","gi-plate","gi-plus","gi-question","gi-raygun","gi-rover","gi-saucer","gi-scales","gi-scope","gi-scorpion","gi-shieldG","gi-shieldO","gi-shieldS","gi-shrink","gi-shush","gi-siren","gi-snow","gi-spaceCash","gi-sparkles","gi-speaker","gi-sprout","gi-suncloud","gi-swordG","gi-swordR","gi-takeoff","gi-target","gi-telescope","gi-temple","gi-templeA","gi-time","gi-tophat","gi-tunnelworm","gi-user","gi-volcano","gi-wheat","gi-whiteflag","gi-wrench","gi-zzz"]);
+  for(const key of observed)assert.ok(registry[key],'Unregistered observed sprite: '+key);
   const relevant=/^(?:unit|hero|map|ground|cy|backdrop|gear|mascot|commander|colony|beppo|ci|monster|human|chicken|alien|wood|stone|metal|food)-/;
-  const keys=Object.keys(registry).filter(k=>relevant.test(k)||/^bg-(?:login|loading)(?:-m)?$/.test(k)).sort();
+  const keys=Object.keys(registry).filter(k=>relevant.test(k)||observed.has(k)||/^bg-(?:login|loading)(?:-m)?$/.test(k)).sort();
   const report={origin,expected,managed:[],public:[],missing:[],requested:keys.length};
   try{
     report.before=await config();
@@ -68,4 +70,43 @@ async function main(){
     if(report.missing.length)console.log('Unavailable: '+JSON.stringify(report.missing));
   }finally{await fs.writeFile(path.join(output,'art-report.json'),JSON.stringify(report,null,2));}
 }
-main().catch(e=>{console.error(e);process.exitCode=1;});
+// Fetch additional registered artwork only when a local preview actually references it.
+// All browser traffic stays on loopback; the explicit public read happens here.
+async function createMissingArtLoader() {
+  const before=await config();
+  const source=await fs.readFile(path.join(root,'server.js'),'utf8');
+  const registry=JSON.parse(source.match(/const FIELD_ART_META = (\{[^\n]+\});/)[1]);
+  const art=path.join(root,'dist','art');
+  const pending=new Map(), fetched=[], errors=[];
+  let queue=Promise.resolve(), stopped=false;
+  async function ensure(filename){
+    if(!/^[a-zA-Z0-9_-]+\.webp$/.test(filename)||!Object.hasOwn(registry,filename.slice(0,-5)))return false;
+    try{await fs.access(path.join(art,filename));return true;}catch{}
+    if(pending.has(filename))return pending.get(filename);
+    if(pending.size>=100){stopped=true;errors.push({filename,error:'Additional asset limit reached'});return false;}
+    const task=queue.then(async()=>{
+      if(stopped)return false;
+      await delay(450);
+      try{
+        const r=await get(origin+'/art/'+filename);
+        if(r.status===429||r.status===403){stopped=true;throw Error('Asset source throttled or blocked: '+r.status);}
+        if(!r.ok)throw Error('HTTP '+r.status);
+        assert.ok(Number(r.headers.get('content-length')||0)<=5*1024*1024);
+        const data=Buffer.from(await r.arrayBuffer());
+        assert.ok(data.length>=16&&data.length<=5*1024*1024);
+        assert.equal(data.toString('ascii',0,4),'RIFF');
+        assert.equal(data.toString('ascii',8,12),'WEBP');
+        await fs.writeFile(path.join(art,filename),data);
+        fetched.push({filename,sha256:hash(data),bytes:data.length});
+        return true;
+      }catch(error){errors.push({filename,error:String(error)});return false;}
+    });
+    pending.set(filename,task);
+    queue=task.then(()=>{},()=>{});
+    return task;
+  }
+  async function finish(){await queue;const after=await config();assert.deepEqual(before,after);return {before,after,fetched,errors};}
+  return {ensure,finish};
+}
+module.exports={createMissingArtLoader};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
