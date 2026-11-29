@@ -147,7 +147,10 @@ async function main(){
         const b=await engine.launch();
         try{
           const ctx=await b.newContext({...options,storageState:state,locale:'en-US',reducedMotion:'reduce',serviceWorkers:'block'});
-          await ctx.addInitScript(()=>sessionStorage.setItem('marsl_play','1'));
+          await ctx.addInitScript(()=>{
+            sessionStorage.setItem('marsl_play','1');
+            localStorage.setItem('marsl-dialogue-ambient','off');
+          });
           const page=await ctx.newPage(),errors=[],failed=new Set();
           page.on('pageerror',e=>errors.push(String(e)));
           page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).pathname.startsWith('/art/'))failed.add(new URL(r.url()).pathname);});
