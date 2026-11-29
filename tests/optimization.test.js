@@ -83,7 +83,7 @@ test('shared rankings use two batch lookups regardless of player count and reuse
 test('mail queue encrypts links, survives worker restart, retries transient failure and removes sent jobs', async () => {
   const db=new DatabaseSync(':memory:');
   try {
-    const code=section('// One asynchronous mail worker per world.','if (MAIL_DEV) app.get("/api/dev/mail"');
+    const code=section('// One asynchronous mail worker per world.','// Development mail is available only in the local development console.');
     const make = send=>new Function('db','crypto','MAIL_KEY','MAIL_DEV','mailReady','sendMail','setInterval','console','let mailProblem=null;'+code+';return {mailTry,runMailQueue};')(
       db,crypto,'test-key',false,()=>true,send,()=>({unref(){}}),{warn(){}});
     const link='https://example.invalid/reset?token=secret-token';

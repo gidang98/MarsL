@@ -557,7 +557,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.590";
+const GAME_VERSION = "1.0.591";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -6307,7 +6307,7 @@ function snapshot(user, colony) {
     relic: s.relic && landmarkByKey(s.relic) ? { icon: landmarkByKey(s.relic).icon, name: landmarkByKey(s.relic).name, bonus: relicText(landmarkByKey(s.relic)), ready: s.relicReady || 0, x: landmarkByKey(s.relic).x, y: landmarkByKey(s.relic).y, building: relicHomeOf(landmarkByKey(s.relic)), scope: relicTierDef().scope, scopeText: relicTierDef().scopeText, tier: relicTierDef().n } : null,
     credits: (commanderFlow(user.id, now), creditsOf(user.id)), // earned credits arrive while you play; after a long absence they wait in the pile
     creditRate: creditFlow(user.id, now).rate, creditFrac: creditFlow(user.id, now).frac, // so the wallet can tick them up live
-    cash: cashOf(user.id), cashRate: cashInfo(user.id, now).cashRate, cashFrac: cashInfo(user.id, now).cashFrac,
+    casinoEnabled: CASINO_ENABLED, cash: cashOf(user.id), cashRate: cashInfo(user.id, now).cashRate, cashFrac: cashInfo(user.id, now).cashFrac,
     relicShared: (function () { const t = relicTierDef(); if (t.scope === "colony") return []; return relicHoldings(user.id).filter((h) => h.key !== s.relic).map((h) => { const l = landmarkByKey(h.key); return l ? { icon: l.icon, name: l.name, bonus: relicText(l), ready: h.ready } : null; }).filter(Boolean); })(),
     alliance: (function () {
       const a = allianceOf(user.id);
@@ -7403,6 +7403,13 @@ app.get("/api/tile-reports", requireLogin, (req, res) => {
 // =====================================================================
 const messageHits = new Map(); // userId -> [times]
 
+db.exec(`CREATE TABLE IF NOT EXISTS message_blocks (
+  user_id INTEGER NOT NULL,
+  sender_id INTEGER NOT NULL,
+  PRIMARY KEY (user_id, sender_id)
+);
+CREATE INDEX IF NOT EXISTS idx_message_blocks_sender ON message_blocks(sender_id);`);
+
 function unreadMessages(userId) {
   return db.prepare("SELECT COUNT(*) AS n FROM messages WHERE to_id = ? AND seen = 0 AND del_to = 0").get(userId).n;
 }
@@ -7418,8 +7425,11 @@ app.get("/api/messages", requireLogin, (req, res) => {
       a.username AS from_name, b.username AS to_name FROM messages JOIN users a ON a.id = messages.from_id
       JOIN users b ON b.id = messages.to_id WHERE ${where} AND messages.id < ? ORDER BY messages.id DESC LIMIT 21`).all(me, before);
     const items = page.slice(0, 20).map((m) => ({ id: m.id, subject: m.subject, body: m.body, at: m.created_at, seen: !!m.seen, from: m.from_name, to: m.to_name }));
+    const blockedSenders = box === "inbox" ? db.prepare(
+      "SELECT username FROM message_blocks JOIN users ON users.id = sender_id WHERE user_id = ? ORDER BY username"
+    ).all(me).map((r) => r.username) : [];
     res.setHeader("Cache-Control", "private, no-store");
-    return res.json({ now: Date.now(), box, inbox: box === "inbox" ? items : [], sent: box === "sent" ? items : [], unread: unreadMessages(me), next: page.length > 20 ? items[19].id : null });
+    return res.json({ blockedSenders, now: Date.now(), box, inbox: box === "inbox" ? items : [], sent: box === "sent" ? items : [], unread: unreadMessages(me), next: page.length > 20 ? items[19].id : null });
   }
   const rows = (sql) =>
     db
@@ -7442,6 +7452,9 @@ app.post("/api/messages/send", requireLogin, (req, res) => {
   const to = db.prepare("SELECT id, username FROM users WHERE username = ?").get(toName);
   if (!to) return res.status(400).json({ error: "There is no player called \"" + toName.slice(0, 30) + "\"" });
   if (to.id === req.user.id) return res.status(400).json({ error: "Talking to yourself? We've all been there." });
+  if (db.prepare("SELECT 1 FROM message_blocks WHERE user_id = ? AND sender_id = ?").get(to.id, req.user.id)) {
+    return res.status(403).json({ error: "This player is not accepting messages from you." });
+  }
   if (!text) return res.status(400).json({ error: "Write something first" });
   if (text.length > MESSAGE_MAX) return res.status(400).json({ error: "Too long! At most " + MESSAGE_MAX + " characters." });
   if (subject.length > SUBJECT_MAX) return res.status(400).json({ error: "The subject is too long (at most " + SUBJECT_MAX + ")" });
@@ -7456,6 +7469,17 @@ app.post("/api/messages/send", requireLogin, (req, res) => {
   db.prepare(
     `DELETE FROM messages WHERE to_id = ? AND id NOT IN (SELECT id FROM messages WHERE to_id = ? ORDER BY id DESC LIMIT ?)`
   ).run(to.id, to.id, MESSAGES_KEPT);
+  res.json({ ok: true });
+});
+
+app.post("/api/messages/block", requireLogin, (req, res) => {
+  const { name, block } = req.body || {};
+  const sender = db.prepare("SELECT id FROM users WHERE username = ?").get(String(name || "").trim());
+  if (!sender || sender.id === req.user.id || typeof block !== "boolean") {
+    return res.status(400).json({ error: "Choose a valid sender." });
+  }
+  if (block) db.prepare("INSERT OR IGNORE INTO message_blocks VALUES (?, ?)").run(req.user.id, sender.id);
+  else db.prepare("DELETE FROM message_blocks WHERE user_id = ? AND sender_id = ?").run(req.user.id, sender.id);
   res.json({ ok: true });
 });
 
@@ -11766,6 +11790,11 @@ app.post("/api/auction/list", requireLogin, (req, res) => {
 });
 // ---------- 🎰 casino: slot machine and roulette (Space-Cash only) ----------
 // One request per round: the server rolls, pays and answers; the client only animates.
+const CASINO_ENABLED = process.env.CASINO_ENABLED === "1";
+app.use("/api/casino", (req, res, next) => {
+  if (!CASINO_ENABLED) return res.status(404).json({ error: "The casino is closed." });
+  next();
+});
 const CASINO_BETS = [10, 50, 250, 1000, 5000, 25000, 100000, 500000, 2500000, 10000000];
 const SLOT_SYMBOLS = [["🍒", 34, 5], ["🐶", 26, 8], ["🔔", 18, 14], ["⭐", 12, 30], ["💎", 7, 70], ["7️⃣", 3, 200]]; // symbol, weight, pays x bet for three
 const SLOT_TWO_CHERRIES = 2; // exactly two 🍒 pay 2x
@@ -14131,7 +14160,8 @@ app.post("/api/admin/protection-rules", requireOwner, (req, res) => {
 const MAIL_KEY = process.env.BREVO_API_KEY || "";
 const MAIL_FROM = process.env.MAIL_FROM || "";
 const MAIL_FROM_NAME = process.env.MAIL_FROM_NAME || "MarsL";
-const MAIL_DEV = process.env.MAIL_DEV === "1"; // testing: nothing is sent, the mail is printed and kept
+const MAIL_DEV = process.env.MAIL_DEV === "1" && process.env.NODE_ENV === "development" &&
+  HOST === "127.0.0.1" && !process.env.IP && !process.env.PUBLIC_URL && !process.env.TRUST_PROXY;
 const SIGNUP_HOURS = 24; // how long the confirmation link works
 const RESET_HOURS = 1;
 const DEFAULT_DEVICE_CAP = 2;
@@ -14176,7 +14206,6 @@ db.exec(`
 addColumn("pending_signups", "lang", "TEXT");
 
 // ---------- sending ----------
-const mailOutbox = []; // only filled in MAIL_DEV mode
 function mailReady() {
   return MAIL_DEV || !!(MAIL_KEY && MAIL_FROM);
 }
@@ -14209,8 +14238,6 @@ function mailHtml(title, lines, label, link) {
 async function sendMail(to, subject, lines, label, link) {
   const text = lines.join("\n\n") + "\n\n" + label + ": " + link;
   if (MAIL_DEV) {
-    mailOutbox.push({ to, subject, link, at: Date.now() });
-    if (mailOutbox.length > 30) mailOutbox.shift();
     console.log("[mail] to " + to + " | " + subject + " | " + link);
     return;
   }
@@ -14299,7 +14326,7 @@ async function runMailQueue() {
   finally { mailWorkerBusy = false; }
 }
 setInterval(() => { void runMailQueue(); }, 2000).unref();
-if (MAIL_DEV) app.get("/api/dev/mail", (req, res) => res.json(mailOutbox));
+// Development mail is available only in the local development console.
 
 // ---------- addresses ----------
 const DISPOSABLE_MAIL = new Set(["mailinator.com", "guerrillamail.com", "guerrillamail.net", "guerrillamail.org", "sharklasers.com", "10minutemail.com", "10minutemail.net", "tempmail.com", "temp-mail.org", "temp-mail.io", "throwawaymail.com", "yopmail.com", "yopmail.net", "trashmail.com", "trashmail.net", "getnada.com", "nada.email", "maildrop.cc", "dispostable.com", "fakeinbox.com", "mailnesia.com", "mintemail.com", "mytemp.email", "tempail.com", "tempr.email", "emailondeck.com", "burnermail.io", "spamgourmet.com", "mohmal.com", "moakt.com", "discard.email", "tmpmail.org", "tmpmail.net", "inboxkitten.com", "mail.tm", "1secmail.com", "1secmail.net", "dropmail.me", "emailfake.com", "fakemail.net", "tempinbox.com", "spambox.us", "grr.la", "guerrillamailblock.com", "byom.de", "wegwerfemail.de", "einrot.com", "cuvox.de", "armyspy.com", "dayrep.com", "teleworm.us", "rhyta.com", "superrito.com", "jourrapide.com"]);
@@ -14353,13 +14380,18 @@ function deviceCap() {
   return Number.isFinite(n) ? n : DEFAULT_DEVICE_CAP; // 0 = no limit
 }
 // Called on every login: remembers the device (and gives a new one a cookie)
+const DEVICE_RETENTION_DAYS = 90;
+function expireDeviceHistory() {
+  db.prepare("DELETE FROM device_links WHERE last_seen < ?").run(Date.now() - DEVICE_RETENTION_DAYS * 86400000);
+}
+db.exec("CREATE INDEX IF NOT EXISTS idx_device_links_last_seen ON device_links(last_seen)");
+expireDeviceHistory();
+setInterval(expireDeviceHistory, 3600000).unref();
+
 function rememberDevice(req, userId) {
-  let dev = deviceOf(req);
-  const cookies = [];
-  if (!dev) {
-    dev = crypto.randomBytes(16).toString("hex");
-    cookies.push("marsl_dev=" + dev + "; HttpOnly; SameSite=Lax; Path=/; Max-Age=" + 2 * 365 * 86400 + (req.secure ? "; Secure" : ""));
-  }
+  const dev = deviceOf(req) || crypto.randomBytes(16).toString("hex");
+  const cookies = ["marsl_dev=" + dev + "; HttpOnly; SameSite=Lax; Path=/; Max-Age=" +
+    DEVICE_RETENTION_DAYS * 86400 + (req.secure ? "; Secure" : "")];
   const now = Date.now();
   db.prepare("INSERT INTO device_links (user_id, device, ip_hash, first_seen, last_seen) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, device, ip_hash) DO UPDATE SET last_seen = excluded.last_seen").run(userId, dev, ipHash(req), now, now);
   return cookies;
@@ -17271,6 +17303,25 @@ const REPORT_REASONS = {
   other: "Something else",
 };
 const REPORTS_PER_DAY = 5;
+addColumn("player_reports", "message_id", "INTEGER");
+addColumn("player_reports", "message_evidence", "TEXT NOT NULL DEFAULT ''");
+app.post("/api/messages/report", requireLogin, (req, res) => {
+  const id = Number((req.body || {}).id);
+  if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: "Choose a message." });
+  const me = req.user.id;
+  const m = db.prepare("SELECT from_id, subject, body, created_at FROM messages WHERE id = ? AND to_id = ? AND del_to = 0").get(id, me);
+  if (!m) return res.status(404).json({ error: "Message not found." });
+  if (db.prepare("SELECT 1 FROM player_reports WHERE by_id = ? AND message_id = ?").get(me, id)) {
+    return res.json({ ok: true });
+  }
+  const now = Date.now();
+  if (db.prepare("SELECT COUNT(*) AS n FROM player_reports WHERE by_id = ? AND at > ?").get(me, now - 86400000).n >= REPORTS_PER_DAY) {
+    return res.status(429).json({ error: "That's enough reports for today." });
+  }
+  db.prepare("INSERT INTO player_reports (at, by_id, target_id, reason, text, message_id, message_evidence) VALUES (?, ?, ?, 'abuse', ?, ?, ?)")
+    .run(now, me, m.from_id, "Reported inbox message", id, JSON.stringify({ subject: m.subject, body: m.body, at: m.created_at }));
+  res.json({ ok: true });
+});
 function cleanText(t, max) {
   return String(t || "").replace(/\s+/g, " ").trim().slice(0, max);
 }
@@ -17345,7 +17396,8 @@ app.get("/api/admin/moderation", requireOwner, (req, res) => {
   const name = (id) => usernameOf(id);
   const reports = db.prepare("SELECT * FROM player_reports WHERE status = 'open' OR closed_at > ? ORDER BY status = 'open' DESC, id DESC LIMIT 60").all(Date.now() - 14 * 86400000).map((r) => ({
     id: r.id, at: r.at, by: name(r.by_id), target: name(r.target_id), targetId: r.target_id,
-    reason: REPORT_REASONS[r.reason] || r.reason, text: r.text, status: r.status, outcome: r.outcome,
+    reason: REPORT_REASONS[r.reason] || r.reason, text: r.text,
+    message: r.message_evidence ? JSON.parse(r.message_evidence) : null, status: r.status, outcome: r.outcome,
     count: db.prepare("SELECT COUNT(*) AS n FROM player_reports WHERE target_id = ?").get(r.target_id).n,
   }));
   const appeals = db.prepare("SELECT * FROM appeals WHERE status = 'open' OR closed_at > ? ORDER BY status = 'open' DESC, id DESC LIMIT 60").all(Date.now() - 14 * 86400000).map((a) => ({
@@ -18043,6 +18095,7 @@ const LEGAL_FIELDS = [
   ["extraImprint", "More for the legal notice (optional)", "", "imprint", false, true],
   ["copyrightAgent", "Copyright agent name (empty = name above)", "", "imprint", false],
   ["copyrightEmail", "Copyright agent email (empty = email above)", "", "imprint", false],
+  ["abuseEmail", "Email for reports of illegal content (empty = the email above)", "", "imprint", false],
   ["privacyEmail", "Email for data requests (empty = the email above)", "", "privacy", false],
   ["hostName", "Hosting provider", "alwaysdata", "privacy", false],
   ["hostAddress", "Hosting provider address", "", "privacy", false],
@@ -18054,7 +18107,10 @@ function legalRead() {
   let o = {};
   try { o = JSON.parse(settingOf("legal", "{}")) || {}; } catch (e) {}
   const out = {};
-  for (const f of LEGAL_FIELDS) out[f[0]] = String(o[f[0]] || "").slice(0, f[5] ? 2000 : 200);
+  for (const f of LEGAL_FIELDS) {
+    const key = "LEGAL_" + f[0].replace(/[A-Z]/g, (letter) => "_" + letter).toUpperCase();
+    out[f[0]] = String(o[f[0]] || process.env[key] || "").trim().slice(0, f[5] ? 2000 : 200);
+  }
   if (!out.hostName) out.hostName = "alwaysdata";
   return out;
 }
@@ -18118,6 +18174,7 @@ function legalPage(lang) {
   const addr = [L.name, L.street, L.city, L.country].filter((x) => x).map(escHtml).join("<br>");
   const contact = [L.email ? T.email + ': <a href="mailto:' + escHtml(L.email) + '">' + escHtml(L.email) + "</a>" : "", L.phone ? T.phone + ": " + escHtml(L.phone) : ""].filter((x) => x).join("<br>");
   const dataMail = L.privacyEmail || L.email;
+  const abuseMail = L.abuseEmail || L.email;
   const host = L.hostName ? escHtml(L.hostName) + (L.hostAddress ? " (" + escHtml(L.hostAddress) + ")" : "") : B.hostFallback;
   const mail = mailReady() || emailRequired();
   const missing = legalMissing(L);
@@ -18147,10 +18204,22 @@ function legalPage(lang) {
   h += "<h3>" + T.whoGets + "</h3><ul><li>" + host + ", " + T.processor + "</li>";
   if (mail) h += "<li>Brevo" + (L.mailAddress ? " (" + escHtml(L.mailAddress) + ")" : "") + B.brevoTxt + "</li>";
   h += "</ul><p>" + T.noSell + "</p>";
-  h += "<h3>" + T.howLong + "</h3><p>" + B.howLongTxt + "</p>";
-  h += "<h3>" + T.rights + "</h3><p>" + B.rights1 + "<b>" + B.rightsBold + "</b>" + B.rights2 + T.questions + ": " + (dataMail ? '<a href="mailto:' + escHtml(dataMail) + '">' + escHtml(dataMail) + "</a>" : T.seeContact) + ". " + T.complain + (L.authority ? ": " + escHtml(L.authority) : "") + ".</p>";
+  const retention = lang === "de"
+    ? "Kontodaten bleiben in der Regel bis zur Kontolöschung gespeichert. Die Löschung auf vorübergehend nicht erreichbaren Welten wird erneut versucht. Rundenergebnisse bleiben ohne den gelöschten Spielernamen erhalten. Gerätekennungen dienen der Missbrauchsprävention. Bei der Anmeldung wird der Geräte-Cookie für 90 Tage gesetzt. Geräteverknüpfungen werden nach 90 Tagen ohne Aktualisierung gelöscht."
+    : "Account data is generally kept until account deletion. Deletion is retried on temporarily unavailable worlds. Round results are retained with deleted player names removed. Device identifiers help prevent abuse. The device cookie lasts 90 days from sign-in. Device links are deleted 90 days after their last update.";
+  h += "<h3>" + T.howLong + "</h3><p>" + retention + "</p>";
+  h += "<h3>" + T.rights + "</h3><p>" + B.rights1 + "<b>" + B.rightsBold + "</b>" + (lang === "de" ? " unter Einstellungen → Konto löschen. " : " in Settings → Delete account. ") + T.questions + ": " + (dataMail ? '<a href="mailto:' + escHtml(dataMail) + '">' + escHtml(dataMail) + "</a>" : T.seeContact) + ". " + T.complain + (L.authority ? ": " + escHtml(L.authority) : "") + ".</p>";
   if (L.extraPrivacy) h += "<p>" + legalLines(L.extraPrivacy) + "</p>";
   h += "</section>";
+
+  if (abuseMail) {
+    const label = lang === "de" ? "Rechtswidrige Inhalte melden" : "Report illegal content";
+    const instructions = lang === "de"
+      ? "Nenne den Inhalt und seinen genauen Fundort (Welt, Link oder Nachrichten-ID) und erkläre, warum du ihn für rechtswidrig hältst."
+      : "Identify the content and its exact location (world, link, or message ID) and explain why you believe it is illegal.";
+    h += '<section id="report-content"><h2>' + label + '</h2><p>' + instructions + '</p><p><a href="mailto:' +
+      escHtml(abuseMail) + '?subject=' + encodeURIComponent(label) + '">' + escHtml(abuseMail) + '</a></p></section>';
+  }
 
   const copyrightAgent = L.copyrightAgent || L.name;
   const copyrightEmail = L.copyrightEmail || L.email;
@@ -18204,6 +18273,7 @@ function eraseUserData(userId, username, colonyIds) {
     del("DELETE FROM " + t + " WHERE user_id = ?", userId);
   }
   del("DELETE FROM player_reports WHERE by_id = ? OR target_id = ?", userId, userId);
+  del("DELETE FROM message_blocks WHERE user_id = ? OR sender_id = ?", userId, userId);
   del("DELETE FROM alliance_plans WHERE by_id = ?", userId);
   del("DELETE FROM build_help_log WHERE user_id = ? OR owner_id = ?", userId, userId);
   for (const id of colonyIds) del("DELETE FROM build_hands WHERE colony_id = ?", id);
@@ -18213,7 +18283,33 @@ function eraseUserData(userId, username, colonyIds) {
   del("DELETE FROM sit_log WHERE sitter_id = ?", userId);
   del("UPDATE sessions SET sit_for = NULL WHERE sit_for = ?", userId);
   if (u && u.norm_email) del("DELETE FROM pending_signups WHERE norm_email = ?", u.norm_email);
-  // the Hall of Fame keeps results and names for good
+  if (!BOT_IDS.has(userId)) anonymizePlayerHistory(username);
+}
+
+function anonymizePlayerHistory(username) {
+  function removeName(data) {
+    let changed = false;
+    for (const row of [...(data.top || []), data.attacker, data.defender, data.raider, data.hunter]) {
+      if (row && row.name === username) {
+        row.name = "Deleted player";
+        changed = true;
+      }
+    }
+    for (const event of [data.aurora, data.relic]) {
+      if (!Array.isArray(event?.players) || !event.players.includes(username)) continue;
+      event.players = event.players.map((name) => name === username ? "Deleted player" : name);
+      changed = true;
+    }
+    return changed;
+  }
+  for (const row of db.prepare("SELECT id, data FROM hall_of_fame").all()) {
+    const data = JSON.parse(row.data);
+    if (removeName(data)) db.prepare("UPDATE hall_of_fame SET data = ? WHERE id = ?").run(JSON.stringify(data), row.id);
+  }
+  for (const event of ["aurora", "relic"]) {
+    const data = JSON.parse(settingOf("round_" + event, "null"));
+    if (data && removeName({ [event]: data })) setSetting("round_" + event, JSON.stringify(data));
+  }
 }
 
 function escHtml(t) {
@@ -18228,6 +18324,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.591",date:"2026-11-29",title:"Privacy and player safety",groups:[["Accounts",["Account deletion retries worlds that are temporarily unreachable and removes player names from archived results." ]],["Player safety",["Block senders and report individual messages from your inbox.","The casino is paused by default."]]]},
   {v:"1.0.590",date:"2026-11-28",title:"A livelier colony and map",groups:[["Game feel",["Tribe-specific colony ambience and mascot reactions to progress and incoming trouble.","Subtle battle report reveals, clearer movement markers and gentler weather effects that follow the Game Feel settings."]]]},
   {v:"1.0.589",date:"2026-11-28",title:"Safer signup and complete local fonts",groups:[["Accounts",["New accounts require a valid birth date showing that the player is at least 13. The date is checked transiently and is not saved."]],["Privacy and legal",["All interface fonts and language subsets are bundled locally with their licenses. The legal page now includes designated copyright-agent contact details and official registration guidance.","The privacy page explains the transient age check and distinguishes in-game battle replays from browsing-session recording. MarsL has no browsing-session replay service, marketing email flow or paid subscription renewal flow."]]]},
   {v:"1.0.588",date:"2026-11-28",title:"Taller new Chicken buildings",groups:[["Art",["The newer Chicken illustrations stand taller in colony lots, construction queues and building cards."]]]},
@@ -21548,6 +21645,7 @@ function offensiveName(name) {
   return OFFENSIVE_NAME_TERMS.some(term=>normalized.includes(term.replace(/[^a-z]/g,"")));
 }
 function acctNameTaken(name) {
+  if (erasedNameReserved(name) || db.prepare("SELECT 1 FROM account_erasure_jobs WHERE username = ?").get(name)) return true;
   return !!db.prepare("SELECT 1 FROM accounts WHERE username = ? COLLATE NOCASE").get(name) || !!db.prepare("SELECT 1 FROM users WHERE username = ? COLLATE NOCASE AND hub != ?").get(name, name);
 }
 function acctCookie(req, token, maxAge) {
@@ -21747,7 +21845,7 @@ app.post("/api/hop", requireAcct, (req, res) => {
 app.post("/api/hop/enter", (req, res) => {
   const body = req.body || {};
   const o = hopRead(body.t);
-  if (!o || o.erase) return res.status(400).json({ error: "This link is too old or was already used. Pick the server again." });
+  if (!o || o.erase || erasedNameReserved(o.u)) return res.status(400).json({ error: "This link is too old or was already used. Pick the server again." });
   const user = db.prepare("SELECT * FROM users WHERE hub = ?").get(o.u);
   if (user) {
     if (user.banned) return res.status(403).json({ blocked: true, name: user.username, error: "This account was blocked by the server owner." });
@@ -21874,28 +21972,97 @@ app.post("/api/respawn", requireLogin, (req, res) => {
   setTimeout(botTick, 3000);
 });
 
-// main server: the account and every player that belongs to it
-async function acctEraseEverywhere(name) {
-  const failed = [];
-  for (const s of SERVER_LIST) {
-    if (s.id === THIS_SERVER || !s.url) continue;
-    try {
-      const token = hopSign({ u: name, to: s.id, erase: true, exp: Date.now() + 120000, n: crypto.randomBytes(9).toString("hex") });
-      const r = await fetch(s.url.replace(/\/+$/, "") + "/api/hop/erase", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: token }), signal: AbortSignal.timeout(6000) });
-      if (!r.ok) failed.push(s.name);
-    } catch (e) {
-      failed.push(s.name);
-    }
-  }
-  const u = db.prepare("SELECT id FROM users WHERE hub = ?").get(name);
-  if (u) deleteUserCompletely(u.id);
-  const a = db.prepare("SELECT id FROM accounts WHERE username = ? COLLATE NOCASE").get(name);
-  if (a) {
-    db.prepare("DELETE FROM acct_sessions WHERE account_id = ?").run(a.id);
-    db.prepare("DELETE FROM accounts WHERE id = ?").run(a.id);
-  }
-  return failed;
+// Keep cross-world erasure work after the central account and its sessions are removed.
+db.exec(`CREATE TABLE IF NOT EXISTS account_erasure_jobs (
+  username TEXT NOT NULL COLLATE NOCASE,
+  server_id TEXT NOT NULL,
+  next_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (username, server_id)
+);
+CREATE INDEX IF NOT EXISTS idx_account_erasure_due ON account_erasure_jobs(next_at);
+CREATE TABLE IF NOT EXISTS account_erasure_cooldown (
+  name_hash TEXT PRIMARY KEY,
+  until_at INTEGER NOT NULL
+);`);
+
+function erasureNameHash(name) {
+  return crypto.createHmac("sha256", HOP_SECRET).update(name.toLowerCase()).digest("hex");
 }
+
+function eraseAccountLocally(name) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    reserveErasedName(name);
+    for (const server of SERVER_LIST) {
+      if (HOP_SHARED && server.id !== THIS_SERVER && server.url) {
+        db.prepare("INSERT OR IGNORE INTO account_erasure_jobs (username, server_id, next_at) VALUES (?, ?, ?)")
+          .run(name, server.id, Date.now());
+      }
+    }
+    const player = db.prepare("SELECT id FROM users WHERE hub = ?").get(name);
+    if (player) deleteUserCompletely(player.id);
+    const account = db.prepare("SELECT id, norm_email FROM accounts WHERE username = ? COLLATE NOCASE").get(name);
+    if (account) {
+      if (account.norm_email) db.prepare("DELETE FROM pending_signups WHERE norm_email = ?").run(account.norm_email);
+      db.prepare("DELETE FROM acct_sessions WHERE account_id = ?").run(account.id);
+      db.prepare("DELETE FROM accounts WHERE id = ?").run(account.id);
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+function reserveErasedName(name) {
+  db.prepare(`INSERT INTO account_erasure_cooldown VALUES (?, ?)
+    ON CONFLICT(name_hash) DO UPDATE SET until_at = MAX(until_at, excluded.until_at)`)
+    .run(erasureNameHash(name), Date.now() + HOP_MINUTES * 60000);
+}
+
+function erasedNameReserved(name) {
+  return !!db.prepare("SELECT 1 FROM account_erasure_cooldown WHERE name_hash = ? AND until_at > ?")
+    .get(erasureNameHash(name), Date.now());
+}
+
+let erasureWorkerBusy = false;
+async function retryAccountErasures() {
+  if (erasureWorkerBusy) return;
+  erasureWorkerBusy = true;
+  try {
+    const now = Date.now();
+    db.prepare("DELETE FROM account_erasure_cooldown WHERE until_at <= ?").run(now);
+    if (!HOP_SHARED) return;
+    const jobs = db.prepare("SELECT * FROM account_erasure_jobs WHERE next_at <= ? ORDER BY next_at LIMIT 8").all(now);
+    for (const job of jobs) {
+      const server = SERVER_LIST.find((entry) => entry.id === job.server_id);
+      try {
+        if (!server?.url) throw new Error("World unavailable");
+        const token = hopSign({ u: job.username, to: server.id, erase: true, exp: Date.now() + 120000, n: crypto.randomBytes(9).toString("hex") });
+        const response = await fetch(server.url.replace(/\/+$/, "") + "/api/hop/erase", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ t: token }), signal: AbortSignal.timeout(4000),
+        });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error("World did not confirm erasure");
+        // Reserve the name through the lifetime of any signed request still in flight.
+        reserveErasedName(job.username);
+        db.prepare("DELETE FROM account_erasure_jobs WHERE username = ? AND server_id = ?").run(job.username, job.server_id);
+      } catch {
+        const delay = Math.min(3600000, 30000 * 2 ** Math.min(job.attempts, 7));
+        db.prepare("UPDATE account_erasure_jobs SET next_at = ?, attempts = attempts + 1 WHERE username = ? AND server_id = ?")
+          .run(Date.now() + delay, job.username, job.server_id);
+      }
+    }
+  } finally {
+    erasureWorkerBusy = false;
+  }
+}
+function wakeAccountErasures() {
+  retryAccountErasures().catch(() => console.error("Account erasure worker failed"));
+}
+setInterval(wakeAccountErasures, 30000).unref();
+
 app.post("/api/acct/delete", requireAcct, async (req, res) => {
   try {
   const key = "pw:a" + req.acct.id;
@@ -21906,9 +22073,11 @@ app.post("/api/acct/delete", requireAcct, async (req, res) => {
     return res.status(400).json({ error: "Your password is wrong" });
   }
   if (ownerNames().includes(req.acct.username.toLowerCase())) return res.status(400).json({ error: "Server owners can’t delete their account here. Remove the owner role first." });
-  const failed = await acctEraseEverywhere(req.acct.username);
+  eraseAccountLocally(req.acct.username);
+  const pending = !!db.prepare("SELECT 1 FROM account_erasure_jobs WHERE username = ?").get(req.acct.username);
+  wakeAccountErasures();
   res.setHeader("Set-Cookie", [acctCookie(req, "", 0), sessionCookie(req, "", 0)]);
-  res.json({ ok: true, failed });
+  res.json({ ok: true, pending });
   } catch (e) { console.error("/api/acct/delete:", e.message); res.status(500).json({ error: "Server error" }); }
 });
 // other servers: the main server asks to remove a player
@@ -21918,8 +22087,16 @@ app.post("/api/hop/erase", (req, res) => {
   const u = db.prepare("SELECT id, username FROM users WHERE hub = ?").get(o.u);
   if (u) {
     if (ownerNames().includes(u.username.toLowerCase())) return res.status(400).json({ error: "owner" });
+  }
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    reserveErasedName(o.u);
+    if (u) deleteUserCompletely(u.id);
+    db.exec("COMMIT");
     hopUsed.set(o.n, o.exp);
-    deleteUserCompletely(u.id);
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
   }
   res.json({ ok: true });
 });
@@ -22910,10 +23087,11 @@ app.post("/api/admin/delete", requireOwner, (req, res) => {
   // body.account: the main account goes too, with the player on every server
   if (body.account && !HUB_URL && user.hub) {
     if (ownerNames().includes(user.username.toLowerCase())) return res.status(400).json({ error: "Remove the owner role first" });
-    acctEraseEverywhere(user.hub).then((failed) => {
-      adminLog(req, "deleted the account " + user.username + " and its players");
-      res.json({ ok: true, failed });
-    });
+    eraseAccountLocally(user.hub);
+    const pending = !!db.prepare("SELECT 1 FROM account_erasure_jobs WHERE username = ?").get(user.hub);
+    wakeAccountErasures();
+    adminLog(req, "requested cross-world account erasure");
+    res.json({ ok: true, pending });
     return;
   }
   deleteUserCompletely(user.id);
@@ -23649,6 +23827,7 @@ function moderationPanel() {
     var open = r.status === "open";
     h += '<div class="modrow' + (open ? "" : " done") + '"><div><b>' + '🚩' + ' ' + esc(r.target) + "</b> <small>by " + esc(r.by) + " · " + ago(r.at) + (r.count > 1 ? " · " + r.count + " reports in total" : "") + "</small>";
     h += "<p><b>" + esc(r.reason) + "</b>" + (r.text ? " · " + esc(r.text) : "") + "</p>";
+    if (r.message) h += '<details><summary>Reported message</summary><p><b>' + esc(r.message.subject) + '</b></p><pre style="white-space:pre-wrap">' + esc(r.message.body) + '</pre></details>';
     if (open) h += '<input id="note-' + r.id + '" maxlength="500" placeholder="Note for the warning (optional)"><div class="row"><button class="btn small ghost" data-act="rep" data-id="' + r.id + '" data-key="dismiss">' + '👌' + ' Nothing to do</button><button class="btn small ghost" data-act="rep" data-id="' + r.id + '" data-key="warn">⚠️ Warn</button><button class="btn small red" data-act="rep" data-id="' + r.id + '" data-key="block">' + '⛔' + ' Block</button></div>';
     else h += "<small>" + esc(r.outcome) + "</small>";
     h += "</div></div>";
@@ -24173,7 +24352,7 @@ document.addEventListener("click", function (e) {
     var typed = prompt("This deletes " + name + " and ALL their colonies on this server forever. Type the name to confirm:");
     if (typed === null) return;
     var wholeAcct = confirm("Also delete the main account of " + name + " and their players on every server?\\\\n\\\\nOK = delete the account everywhere (only works on the main server).\\\\nCancel = remove the player from this server only; the account stays and can start again.");
-    api("/api/admin/delete", { id: pid, confirm: typed, account: wholeAcct }, function (r) { toast("🗑️ " + name + " was deleted" + (r && r.failed && r.failed.length ? " (not reached: " + r.failed.join(", ") + ")" : "")); load(); });
+    api("/api/admin/delete", { id: pid, confirm: typed, account: wholeAcct }, function (r) { toast("🗑️ " + name + " was deleted" + (r && r.pending ? " locally. Other worlds will finish automatically." : "")); load(); });
   }
 });
 
