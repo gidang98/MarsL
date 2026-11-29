@@ -40,6 +40,15 @@ jobs:
           "${RUNNER_TEMP}/marsl-art-venv/bin/python" scripts/test-character-art.py
           "$RUNNER_TEMP/marsl-art-venv/bin/python" scripts/extract-building-art.py
 
+      - name: Rehearse archived code and artwork on temporary worlds
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.rollback_from_run_id != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLBACK_TO: ${{ inputs.rollback_run_id }}
+          ROLLBACK_FROM: ${{ inputs.rollback_from_run_id }}
+        run: |
+          bash scripts/prepare-rollback-rehearsal.sh "$ROLLBACK_TO" "$ROLLBACK_FROM" "$RUNNER_TEMP/marsl-art-venv/bin/python"
+
       - run: npm install --prefix "$RUNNER_TEMP/marsl-browser" --no-save --package-lock=false playwright@1.56.1
       - run: |
           "$RUNNER_TEMP/marsl-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
@@ -64,13 +73,3 @@ jobs:
           node --check "$archive/server.js"
           node --check scripts/rehearse-rollback.js
           node scripts/rehearse-rollback.js "$archive" "$archive/run.json"
-
-
-      - name: Rehearse archived code and artwork on temporary worlds
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.rollback_from_run_id != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ROLLBACK_TO: ${{ inputs.rollback_run_id }}
-          ROLLBACK_FROM: ${{ inputs.rollback_from_run_id }}
-        run: |
-          bash scripts/prepare-rollback-rehearsal.sh "$ROLLBACK_TO" "$ROLLBACK_FROM" "$RUNNER_TEMP/marsl-art-venv/bin/python"
