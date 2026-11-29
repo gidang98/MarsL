@@ -176,6 +176,15 @@ async function smoke(serverId) {
     assert.ok(response.ok);
     assert.match(response.headers.get("cache-control"), /no-store/);
     const html = await response.text();
+    for (const name of ['fields', 'colony', 'army', 'map', 'commander', 'board', 'chicken', 'human', 'alien']) {
+      const shot = await fetch(base + '/shots/' + name + '.webp');
+      assert.equal(shot.status, 200, name);
+      assert.equal(shot.headers.get('content-type'), 'image/webp');
+      const bytes = Buffer.from(await shot.arrayBuffer());
+      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', name);
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', name);
+      assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, name);
+    }
     const stale = await fetch(base + "/game-assets/" + "0".repeat(64) + ".js");
     assert.ok(stale.ok); assert.match(stale.headers.get("cache-control"), /no-store/);
     assert.match(stale.headers.get("content-type"), /javascript/);
@@ -317,6 +326,49 @@ async function smoke(serverId) {
     await post('/api/reports/seen',{},colony.cookies);
     const unread=await get('/api/reports?paged=1&filter=unread');
     assert.equal(unread.counts.unread,0);
+    assert.match(legalHtml, /id="report-content"/);
+    assert.equal((await fetch(base + '/api/dev/mail')).status, 404);
+    assert.equal((await fetch(base + '/api/casino', { headers })).status, 404);
+    const otherPassword = 'MarsL-Smoke-Only-7839!';
+    const sender = await post('/api/register', { username: 'SafetySender', password: otherPassword, dob: validDob });
+    const senderHop = await post('/api/hop', { server: serverId }, sender.cookies);
+    const senderSession = await post('/api/hop/enter', {
+      t: new URL(senderHop.data.url, base).searchParams.get('hop'), tribe: 'human',
+    }, sender.cookies);
+    const message = { to: 'SmokeTester', subject: 'Safety fixture', body: 'Reviewable message' };
+    await post('/api/messages/send', message, senderSession.cookies);
+    const delivered = (await get('/api/messages?box=inbox')).inbox.find(m => m.subject === message.subject);
+    assert.ok(delivered);
+    const forbiddenReport = await fetch(base + '/api/messages/report', {
+      method: 'POST', headers: { Cookie: senderSession.cookies, 'Content-Type': 'application/json', Origin: base },
+      body: JSON.stringify({ id: delivered.id }),
+    });
+    assert.equal(forbiddenReport.status, 404);
+    await post('/api/messages/report', { id: delivered.id }, colony.cookies);
+    await post('/api/messages/report', { id: delivered.id }, colony.cookies);
+    const evidence = (await get('/api/admin/moderation')).reports.filter(r => r.message?.subject === message.subject);
+    assert.equal(evidence.length, 1);
+    assert.equal(evidence[0].message.body, message.body);
+    await post('/api/messages/block', { name: 'SafetySender', block: true }, colony.cookies);
+    const blocked = await fetch(base + '/api/messages/send', {
+      method: 'POST', headers: { Cookie: senderSession.cookies, 'Content-Type': 'application/json', Origin: base },
+      body: JSON.stringify(message),
+    });
+    assert.equal(blocked.status, 403);
+    assert.deepEqual((await get('/api/messages?box=inbox')).blockedSenders, ['SafetySender']);
+    await post('/api/messages/block', { name: 'SafetySender', block: false }, colony.cookies);
+    await post('/api/messages/send', message, senderSession.cookies);
+    const archive = new DatabaseSync(path.join(dataDir, 'marsl.db'));
+    try {
+      archive.prepare("INSERT INTO hall_of_fame (round, server, started_at, ended_at, data) VALUES (99, ?, 1, 2, ?)")
+        .run(serverId, JSON.stringify({ top: [{ name: 'SafetySender', points: 100 }, { name: 'SmokeTester', points: 50 }] }));
+      const erased = await post('/api/acct/delete', { password: otherPassword }, sender.cookies);
+      assert.deepEqual(erased.data, { ok: true, pending: false });
+      const result = JSON.parse(archive.prepare("SELECT data FROM hall_of_fame WHERE round = 99").get().data);
+      assert.deepEqual(result.top.map(row => row.name), ['Deleted player', 'SmokeTester']);
+      assert.equal(archive.prepare("SELECT id FROM accounts WHERE username = 'SafetySender'").get(), undefined);
+      assert.equal(archive.prepare("SELECT COUNT(*) AS n FROM player_reports WHERE message_id = ?").get(delivered.id).n, 0);
+    } finally { archive.close(); }
     if (process.env.BROWSER_SMOKE === '1') await browserSmoke(base);
     console.log(serverId + ' ' + config.version + ' boot, assets, authenticated pages, indexes, unread bulk action and owner timings passed');
   } catch (error) {

@@ -58,6 +58,11 @@ jobs:
           BUILDING_ART_SMOKE: "1"
           NODE_PATH: ${{ runner.temp }}/marsl-browser/node_modules
 
+      - name: Check the public landing page on desktop, Android and iOS
+        run: node scripts/audit-landing-preview.js "$RUNNER_TEMP/landing-audit"
+        env:
+          NODE_PATH: ${{ runner.temp }}/marsl-browser/node_modules
+
       - name: Rehearse verified rollback on temporary worlds
         if: ${{ github.event.pull_request.number == 107 || (github.event_name == 'workflow_dispatch' && inputs.rollback_run_id != '' && inputs.rollback_from_run_id == '') }}
         env:

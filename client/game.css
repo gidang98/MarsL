@@ -3121,6 +3121,7 @@
   .lp-tribe:nth-child(1) { transform: rotate(-1deg); } .lp-tribe:nth-child(3) { transform: rotate(1deg); }
   .lp-tribe span { font-size: 44px; line-height: 1; }
   .lp-tribe img { width: 96px; height: 96px; object-fit: contain; justify-self: center; filter: drop-shadow(0 8px 10px rgba(122,46,34,.25)); }
+  .lp-tribe > img.lp-colony-preview { width:100%; height:auto; aspect-ratio:2 / 1; object-fit:cover; border-radius:var(--radius-md); filter:none; }
   .lp-tribe b { font-family: "Chakra Petch", "Barlow", sans-serif; font-size: 22px; }
   .lp-tribe p { font-size: 15px; color: #5d4652; }
   .lp-steps > h3 { margin-bottom: 16px; }

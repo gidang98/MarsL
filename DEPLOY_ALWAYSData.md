@@ -36,3 +36,25 @@ The action is manual by design. That keeps an unreviewed change from restarting 
 ## One address for every server (GATEWAY)
 
 With the environment variable `GATEWAY=1` on the **main** site (`marsl-game.com`), the main server passes a player's traffic on to the server picked in their `marsl_srv` cookie (see `lib/gateway.js`). One Home Screen app then works with all servers and switching servers never leaves the address. It needs `HOP_SECRET` (the same text on every server, already used for hopping); the Speed and Classic sites need nothing else. Without `GATEWAY=1` nothing changes. To turn it off again, remove the variable and restart the main site; the direct `speed.` and `classic.` addresses always keep working. Each server's cookies are kept apart under the server's name, and a connected server reads the player's real address from a header the main server signs.
+
+## Privacy and player safety
+
+Set the operator details for each live world in **Admin → Legal** or supply
+`LEGAL_NAME`, `LEGAL_STREET`, `LEGAL_CITY`, `LEGAL_COUNTRY`, and `LEGAL_EMAIL`
+through the hosting environment. Saved nonempty admin values override the
+environment. `LEGAL_PRIVACY_EMAIL` and `LEGAL_ABUSE_EMAIL` can provide separate
+contacts. Check the live `/legal?lang=de` page on all worlds after configuration.
+Use confirmed operator details and monitored addresses.
+
+The development mail console requires explicit local development configuration.
+The casino is off by default. Only consider `CASINO_ENABLED=1` after reviewing
+youth safeguards, and keep Space-Cash separate from real-money purchases and
+cash-out. Cross-world deletion retries require the shared server configuration
+and a persistent database. If a world is permanently retired, reconcile pending
+erasures with the operator before removing its configuration.
+
+Record the actual retention of AlwaysData logs, backups and Brevo records before
+publishing that information in the privacy notice. Review restore procedures so
+erasure requests are reapplied before serving a restored database. Keep the
+original sources or license records for hosted music and artwork alongside the
+font license files packaged with each build.

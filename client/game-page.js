@@ -3558,6 +3558,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .lp-sticky { display: none; }
   .lp-tribe span { font-size: 44px; line-height: 1; }
   .lp-tribe > img { width: 96px; height: 96px; object-fit: contain; justify-self: center; filter: drop-shadow(0 8px 10px rgba(122,46,34,.25)); }
+  .lp-tribe > img.lp-colony-preview { width:100%; height:auto; aspect-ratio:2 / 1; object-fit:cover; border-radius:var(--radius-md); filter:none; }
   .lp-tribe b { font-family: "Chakra Petch", "Barlow", sans-serif; font-size: 22px; }
   .lp-tribe p { font-size: 15px; color: #5d4652; }
   .lp-steps > h3 { margin-bottom: 16px; }
@@ -8640,7 +8641,7 @@ function renderLanding() {
   (config.servers || []).forEach(function (s) { lpOn += s.online || 0; lpAll += s.players || 0; });
   if (lpAll >= 50) h += '<p class="lp-live"><i></i>' + (lpOn >= 5 ? lpOn.toLocaleString("en-US") + " colonists online now · " : "") + lpAll.toLocaleString("en-US") + " colonists have landed</p>";
   h += langPicker(true);
-  h += '</div><div class="lp-art"><img class="lp-hero-img" src="/art/' + (FX_ART.t["bg-login"] ? "bg-login" : "hero") + '.webp?v=' + FX_ART.v + '" width="1531" height="1027" alt="Chickens, humans and aliens clash across the red sands of Mars">' + lpPhone("fields", "The Fields tab in the game", "lp-front") + "</div></section>";
+  h += '</div><div class="lp-art"><img class="lp-hero-img" src="/art/' + (FX_ART.t["bg-login"] ? "bg-login" : "hero") + '.webp?v=' + FX_ART.v + '" width="1531" height="1027" alt="Chickens, humans and aliens clash across the red sands of Mars">' + lpPhone("colony", "A developed Chicken colony", "lp-front") + "</div></section>";
 
   var steps = [
     ["fields", "Build up", "Twelve fields around your dome produce wood, stone, metal and food around the clock, even while you sleep. Plan the next upgrades and they start by themselves."],
@@ -8664,7 +8665,7 @@ function renderLanding() {
   h += '<section class="lp-band"><h3>Pick the tribe that fits your day</h3><div class="lp-tribes">';
   LP_TRIBES.forEach(function (t) {
     var pl = t.play || { level: 1, effort: "" };
-    h += '<button type="button" class="lp-tribe" data-lp-tribe="' + t.key + '"><img src="/art/mascot-' + t.key + '.webp?v=' + FX_ART.v + '" width="120" height="120" alt="" loading="lazy">';
+    h += '<button type="button" class="lp-tribe" data-lp-tribe="' + t.key + '"><img class="lp-colony-preview" src="/shots/' + t.key + '.webp?v=__SHOTV__" width="740" height="370" alt="' + esc(t.name) + ' colony" loading="lazy">';
     h += "<b>" + esc(t.name) + (pl.level === 1 ? ' <em class="lp-best">Best first pick</em>' : "") + "</b>";
     h += '<span class="lp-lv lv' + pl.level + '">' + ["", "●○○ Easy", "●●○ Medium", "●●● Hard"][pl.level] + "</span>";
     h += "<p>" + esc(t.desc) + "</p>";
@@ -8681,7 +8682,7 @@ function renderLanding() {
   h += "<li><b>☁️ Weather forecast</b> Dust storms and trade winds change your production. Tomorrow's weather is shown a day ahead, so you can plan around it.</li>";
   h += "<li><b>🥔 Weekly leagues</b> Four leagues by size, so small colonies win too.</li>";
   h += "<li><b>📲 Alerts</b> Your phone rings when an attack is coming, even with the game closed.</li>";
-  h += '</ul></div><div class="lp-shot">' + lpPhone("board", "The Mission Board") + "</div></section>";
+  h += '</ul></div><div class="lp-shot">' + lpPhone("commander", "Commander equipment and attributes") + "</div></section>";
 
   var srv = (config.servers || []).filter(function (s) { return s.speed; });
   var minSpeed = Math.min.apply(null, srv.map(function (x) { return x.speed; }));
@@ -14308,6 +14309,13 @@ function renderMessages() {
   }
   if (!msgs || (msgs.box && msgs.box !== msgBox)) return h + '<section class="panel"><p class="empty">' + trStr("Checking the mailbox...") + '</p></section>';
   var list = msgBox === "inbox" ? msgs.inbox : msgs.sent;
+  if (msgBox === "inbox" && msgs.blockedSenders && msgs.blockedSenders.length) {
+    h += '<details class="panel"><summary>Blocked senders</summary>';
+    msgs.blockedSenders.forEach(function (name) {
+      h += '<div class="btnrow"><span>' + esc(name) + '</span><button class="btn small ghost" data-msg-unblock="' + esc(name) + '">Unblock</button></div>';
+    });
+    h += '</details>';
+  }
   if (!list.length && msgCursors.length === 1) {
     return h + '<section class="panel" style="text-align:center"><div class="big" style="font-size:56px">📭</div><p>' + trStr(msgBox === "inbox" ? "No messages yet. Even the aliens are quiet." : "You haven't written anything yet.") + "</p>" +
       '<button class="btn" data-msgbox="write">✏️ Write a message</button></section>';
@@ -14321,6 +14329,12 @@ function renderMessages() {
       h += '<div class="report-body"><p class="msgbody">' + esc(m.body) + "</p>";
       h += '<div class="btnrow">';
       if (msgBox === "inbox") h += '<button class="btn small" data-write="' + esc(m.from) + '" data-subject="' + esc(/^Re: /.test(m.subject) ? m.subject : "Re: " + m.subject) + '">↩️ Reply</button>';
+      if (msgBox === "inbox") {
+        h += '<button class="btn small ghost" data-msg-report="' + m.id + '">Report message</button>';
+        if (!msgs.blockedSenders || msgs.blockedSenders.indexOf(m.from) < 0) {
+          h += '<button class="btn small ghost" data-msg-block="' + esc(m.from) + '">Block sender</button>';
+        }
+      }
       h += '<button class="btn small ghost" data-msg-del="' + m.id + '">🗑️ Delete</button></div></div>';
     }
     h += "</div>";
@@ -18618,7 +18632,7 @@ function wikiMore(W, tab, cards) {
       "A started crew job finishes even if the commander leaves. Cancelling refunds everything.",
     ])));
   } else if (tab === "troops") {
-    cards.push(wkCard("casino", "🎰", "Casino", wkP("Open it from your 💲 wallet. It uses Space-Cash only, bets run from 10 to 10,000,000, and the house keeps a small edge: it is a way to spend Space-Cash, not to earn it.") + wkList([
+    if (data && data.casinoEnabled) cards.push(wkCard("casino", "🎰", "Casino", wkP("Open it from your 💲 wallet. It uses Space-Cash only, bets run from 10 to 10,000,000, and the house keeps a small edge: it is a way to spend Space-Cash, not to earn it.") + wkList([
       caImg("casino-ico-slot", "🎰", "ln") + " <b>Slots:</b> three of a kind pays 5× (" + caImg("casino-ico-cherry", "🍒", "ln") + ") up to 200× (7️⃣); exactly two " + caImg("casino-ico-cherry", "🍒", "ln") + " pay 2×.",
       "🃏 <b>Blackjack:</b> get closer to 21 than the dealer without going over. Blackjack pays 3 to 2, the dealer stands on every 17, you can double on your first two cards. A hand in progress waits for you.",
       caImg("casino-ico-wheel", "🎡", "ln") + " <b>Roulette:</b> numbers 0 to 36. Red, black, odd, even and the halves pay 2×, a dozen 3×, one number 36×. The zero loses every bet."
@@ -19492,7 +19506,8 @@ function walletSheet() {
   h += '<div class="wal-row"><span class="wal-ic">💲</span><div><small>Space-Cash</small><b class="wal-n" id="wl-cash">' + cashText(v) + "</b>" + (r ? "<small>+" + r.toLocaleString("en-US") + " every second · " + shortNum(r * 3600) + " an hour · " + shortNum(r * 86400) + " a day</small>" : "<small>Nothing earns right now. Put creatures in the hunt slots.</small>") + "</div></div>";
   var cr = wallet.crRate, cfr = walletCr() % 1;
   h += '<div class="wal-row"><span class="wal-ic">🎫</span><div><small>Star Credits</small><b class="wal-n" id="wl-cr">' + numText(Math.floor(walletCr())) + "</b>" + (cr ? '<div class="wal-bar"><i id="wl-crbar" style="width:' + Math.round(cfr * 100) + '%"></i></div><small>+' + (Math.round(cr * 10) / 10) + " an hour · +" + (Math.round(cr * 24 * 10) / 10) + ' a day · next in <b id="wl-crnext">' + cdText((1 - cfr) * 3600000 / cr) + "</b></small>" : "<small>Your active commander earns them all the time, online or away.</small>") + "</div></div>";
-  h += '<div class="wal-btns"><button class="btn small" data-hunt-open="1">🐾 Hunt</button><button class="btn small ghost" data-auction="1">🏛️ Auction</button><button class="btn small ghost" data-cmd-open="1">🎖️ Commanders</button><button class="btn small ghost" data-codex-open="1">📖 Codex</button><button class="btn small ghost" data-casino="1">' + caImg("casino-icon", "🎰", "btn") + ' Casino</button></div>';
+  h += '<div class="wal-btns"><button class="btn small" data-hunt-open="1">🐾 Hunt</button><button class="btn small ghost" data-auction="1">🏛️ Auction</button><button class="btn small ghost" data-cmd-open="1">🎖️ Commanders</button><button class="btn small ghost" data-codex-open="1">📖 Codex</button>' +
+    (data && data.casinoEnabled ? '<button class="btn small ghost" data-casino="1">' + caImg("casino-icon", "🎰", "btn") + ' Casino</button>' : '') + '</div>';
   return h;
 }
 function openHunt() {
@@ -19636,6 +19651,7 @@ function croupierLine(mood, text) {
 }
 function openCasino() {
   fetch("/api/casino").then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.bets) { toast(j.error || "The casino is closed."); return; }
     casino.data = j; casino.msg = ""; casino.bj = j.bj || null; casino.busy = false;
     if (casino.bet && j.bets.indexOf(casino.bet) < 0) casino.bet = j.bets[1];
     if (casino.bj) { casino.game = "blackjack"; bjSeen(casino.bj); croupierSay("neutral", "Welcome back. Your hand is still on the table."); }
@@ -20770,7 +20786,8 @@ document.addEventListener("submit", function (e) {
       acct = { ok: false };
       loggedIn = false;
       renderAuth();
-      toast("Your account was deleted. Goodbye, colonist!" + (d.failed && d.failed.length ? " (Not reached: " + d.failed.join(", ") + ". Ask its owner to remove you.)" : ""));
+      toast(d.pending ? "Your account was closed. Deletion on connected worlds will finish automatically." :
+        (d.failed && d.failed.length ? "Account closed. Contact support about: " + d.failed.join(", ") : "Your account was deleted."));
     });
     return;
   }
@@ -21288,6 +21305,19 @@ document.addEventListener("click", function (e) {
       post("/api/messages/read", { id: mid });
     }
     renderColony(data);
+  } else if (has("data-msg-block") || has("data-msg-unblock")) {
+    var shouldBlock = has("data-msg-block");
+    var sender = attr(shouldBlock ? "data-msg-block" : "data-msg-unblock");
+    post("/api/messages/block", { name: sender, block: shouldBlock }, function () {
+      toast(shouldBlock ? "Sender blocked." : "Sender unblocked.");
+      loadMessages();
+    });
+  } else if (has("data-msg-report")) {
+    if (window.confirm("Send this message and its sender details to the moderator?")) {
+      post("/api/messages/report", { id: Number(attr("data-msg-report")) }, function () {
+        toast("The message was reported.");
+      });
+    }
   } else if (has("data-msg-del")) {
     post("/api/messages/delete", { id: parseInt(attr("data-msg-del"), 10) }, function () {
       msgOpen = null;

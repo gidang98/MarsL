@@ -1,6 +1,6 @@
 # MarsL working handoff
 
-## Start here (2026-11-28)
+## Start here (2026-11-29)
 
 - Source of truth: [main](https://github.com/gidang98/MarsL/tree/main). Check HEAD and GAME_VERSION in server.js before editing. Never reuse a release number for a different commit.
 - Active task ledger: [#108](https://github.com/gidang98/MarsL/issues/108). Shared AI claims/handoffs: [#1](https://github.com/gidang98/MarsL/issues/1). Read latest comments before starting, before integrating and before deploying. Record blockers and verification evidence there; do not make a main-only documentation commit that triggers a same-version deployment.
@@ -10,6 +10,8 @@
 - Main pushes automatically deploy to all three servers. Manual verify is read-only. Merge only reviewed, tested, fresh candidates; do not merge outdated release branches wholesale.
 
 ## Current release scope
+
+1.0.592 combines compact battle report titles, landing previews captured from isolated demo accounts, and the hosted archive rollback rehearsal. Use the manual landing capture workflow to refresh previews. The release also includes the account erasure and player safety changes from PR #127. Check issue #108 for the verified production revision.
 
 1.0.580 building art: versioned atlases and manifest in `assets/buildings/`, 72 registry-matched sprites extracted by `scripts/extract-building-art.py`. The colony list, build cards and detail panel use tribe/type artwork with responsive dimensions and separate level badges. Deploy preflight compares public WebP checksums, archives original changed sprites, uploads changed files only, restarts normally and verifies all 72 live bytes per server. The code-only rollback workflow does not restore original artwork; use the separate pre-deployment building-art backup for that if required. Never overwrite unrelated art or player data.
 
