@@ -67,6 +67,27 @@ function placeTogether(db,chunk,ids){
   }
   throw Error('Could not find legal clustered demo colony positions');
 }
+// Wait for the CURRENT visible image set, not a stale snapshot of map tiles.
+// Map updates can replace nodes while their prior decode promises are pending.
+async function imageReadiness(page){
+  await page.evaluate(()=>document.fonts.ready);
+  let stable=0,last='',bad=[];
+  for(let attempt=0;attempt<40;attempt++){
+    const result=await page.evaluate(async()=>{
+      const visible=()=>[...document.querySelectorAll('#app img, #sheet img')].filter(im=>im.getBoundingClientRect().width>0&&im.getBoundingClientRect().height>0);
+      const images=visible();
+      for(const im of images)im.loading='eager';
+      await Promise.race([Promise.allSettled(images.map(im=>im.decode())),new Promise(r=>setTimeout(r,500))]);
+      const current=visible();
+      return {signature:current.map(im=>im.currentSrc||im.src).sort().join('|'),count:current.length,bad:current.filter(im=>!im.complete||!im.naturalWidth).map(im=>im.getAttribute('src'))};
+    });
+    bad=result.bad;
+    if(result.count>0&&!bad.length&&result.signature===last){if(++stable>=2)return [];}else stable=0;
+    last=result.signature;
+    await delay(250);
+  }
+  return bad.length?bad:['image-set-did-not-stabilize'];
+}
 async function main(){
   const output=path.resolve(process.argv[2]||'landing-demo');
   await mkdir(output,{recursive:true});
@@ -76,7 +97,9 @@ async function main(){
     env:{PATH:process.env.PATH,HOST:'127.0.0.1',PORT:String(port),SERVER_ID:'open-test',DATA_DIR:dir,INVITE_CODE:'off'},stdio:['ignore','ignore','ignore']
   });
   const closed=once(child,'close');
-  const report={fixtures:[],browsers:[],errors:[]};
+  const report={fixtures:[],browsers:[],errors:[],captures:[]};
+  const staging=path.join(dir,'captures');
+  await mkdir(staging);
   let browser,db;
   try{
     let ready;
@@ -143,9 +166,16 @@ async function main(){
               await page.waitForFunction(()=>document.querySelectorAll('#sheet [data-hero-off]').length===5,{},{timeout:20000});
             }else await page.evaluate(v=>{window.view=v;if(v==='map')window.openMap();else window.renderColony(window.data);},view);
             if(view==='map')await page.waitForFunction(()=>window.map&&window.map.chunk&&window.map.chunk.rows,{},{timeout:20000});
-            await page.evaluate(async()=>{await document.fonts.ready;for(const im of document.querySelectorAll('#app img, #sheet img'))im.loading='eager';await Promise.all([...document.querySelectorAll('#app img, #sheet img')].map(im=>im.decode().catch(()=>{})));});
-            const bad=await page.evaluate(()=>[...document.querySelectorAll('#app img, #sheet img')].filter(im=>im.getBoundingClientRect().width>0&&(!im.complete||!im.naturalWidth)).map(im=>im.getAttribute('src')));
+            const bad=await imageReadiness(page);
             report.browsers.push({tribe:s.spec.tribe,device,view,failedImages:bad});
+            if(!bad.length){
+              // Raw candidate compositions, never published automatically.
+              const name=s.spec.tribe+'-'+device+'-'+view+'.png';
+              await page.screenshot({path:path.join(staging,name),animations:'disabled',scale:'css'});
+              const after=await imageReadiness(page);
+              report.browsers.push({tribe:s.spec.tribe,device,view,failedImages:after});
+              if(!after.length)report.captures.push(name);
+            }
           }
           report.errors.push(...errors.map(e=>({tribe:s.spec.tribe,device,error:e})));
           report.browsers.push({tribe:s.spec.tribe,device,failedArt:[...failed]});
@@ -162,6 +192,12 @@ async function main(){
     assert.deepEqual(report.errors,[],'Browser runtime errors');
     const missing=report.browsers.flatMap(r=>[...(r.failedImages||[]),...(r.failedArt||[])]);
     assert.deepEqual([...new Set(missing)],[],'Missing visible/loaded preview artwork');
+    assert.equal(report.captures.length,45,'Expected 3 tribes x 3 devices x 5 views');
+    // Promote candidates only after every fixture and image gate passes.
+    const {cp}=require('node:fs/promises');
+    await cp(staging,path.join(output,'candidates'),{recursive:true});
+    report.ready=true;
+    console.log('Verified candidate captures: '+report.captures.length);
   }finally{
     await writeFile(path.join(output,'demo-report.json'),JSON.stringify(report,null,2));
     if(db)db.close();
