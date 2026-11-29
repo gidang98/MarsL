@@ -127,8 +127,21 @@ async function browserSmoke(base) {
           return document.querySelector('.report-body').getAnimations().length===1;
         }),device+' low-intensity report reveal');
         await page.emulateMedia({reducedMotion:'reduce'});
-        await page.waitForFunction(()=>document.documentElement.getAttribute('data-juice')==='off' &&
-          !document.querySelector('.report-body').getAnimations().length);
+        try {
+          // Media preference changes do not have to coincide with an animation frame.
+          await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            document.documentElement.getAttribute('data-juice') === 'off' &&
+            !document.querySelector('.report-body').getAnimations().length, null,
+          { polling: 50, timeout: 8000 });
+        } catch (error) {
+          const state = await page.evaluate(() => ({
+            preference: matchMedia('(prefers-reduced-motion: reduce)').matches,
+            mode: document.documentElement.getAttribute('data-juice'),
+            hidden: document.hidden,
+            reportAnimations: document.querySelector('.report-body')?.getAnimations().length
+          }));
+          throw new Error(device + ' reduced-motion transition: ' + JSON.stringify(state), { cause: error });
+        }
         assert.deepEqual(errors,[],device+' browser runtime errors');
         console.log(device+' phase 2 motion, viewport cap, low intensity and reduced motion passed');
       }
