@@ -19450,7 +19450,7 @@ function cmdPost(body, msg) { post("/api/commanders", body, function () { if (ms
 // ---------- the hunt ----------
 function huntHpClass(f) { return f > 0.5 ? "hpg" : f > 0.25 ? "hpy" : "hpr"; }
 function hitTxt(x) { return x < 1 ? x.toFixed(2) : String(Math.round(x * 10) / 10); }
-var hunt = { data: null, at: 0, timer: 0, view: "main", sel: {}, extra: 0, pend: 0, inflight: false, lastTap: 0, anim: 0 };
+var hunt = { data: null, at: 0, timer: 0, view: "main", sel: {}, extra: 0, pend: 0, inflight: false, syncing: false, lastTap: 0, anim: 0 };
 // the hunt bar runs on this device between server answers: the commander's own damage grows every moment and every strike counts at once
 function huntDmgNow() {
   var o = hunt.data.opponent;
@@ -19466,28 +19466,37 @@ function huntPaint() {
   var bar = document.getElementById("hunt-hpbar");
   if (bar) { bar.classList.remove("hpg", "hpy", "hpr"); bar.classList.add(huntHpClass(left)); bar.style.setProperty("--g", left * 100 + "%"); }
   if (txt) txt.textContent = "❤️ " + Math.max(0, Math.ceil(o.hp - d)) + " / " + o.hp + " HP";
-  if (d >= o.hp && !hunt.inflight && !hunt.done) { hunt.done = true; huntFlush(); setTimeout(openHunt, 250); }
+  if ((d >= o.hp || Date.now() - hunt.at >= hunt.data.nextMs) && !hunt.inflight && !hunt.syncing && !hunt.done) { hunt.done = true; huntFlush(); setTimeout(function () { if (!hunt.inflight) huntSync(); }, 250); }
 }
 function huntFlush() {
-  if (hunt.inflight || !hunt.pend) return;
-  var n = hunt.pend; hunt.pend = 0; hunt.inflight = true;
-  fetch("/api/hunt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tap", n: n }) })
+  if (hunt.inflight || hunt.syncing || !hunt.pend || !hunt.data) return;
+  var n = hunt.pend, encounter = hunt.data.opponent.encounter; hunt.pend = 0; hunt.inflight = true;
+  fetch("/api/hunt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tap", n: n, encounter: encounter }) })
     .then(function (r) { return r.json(); })
     .catch(function () { return {}; })
     .then(function () { hunt.inflight = false; huntSync(); });
 }
 // asks the server for the real numbers without redrawing the whole window, so a run of taps is never interrupted
+function huntTake(j) {
+  var changed = !hunt.data || j.opponent.encounter !== hunt.data.opponent.encounter || j.opponent.key !== hunt.data.opponent.key;
+  if (changed) hunt.pend = 0; // queued strikes belong only to the old encounter
+  hunt.data = j; hunt.at = Date.now(); hunt.extra = hunt.pend * j.tap.dmg; hunt.done = false;
+  return changed;
+}
 function huntSync() {
+  if (hunt.inflight || hunt.syncing || !sheet || sheet.kind !== "hunt") return;
+  hunt.syncing = true;
   fetch("/api/hunt").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j || !sheet || sheet.kind !== "hunt") return;
-    var changed = !hunt.data || j.opponent.key !== hunt.data.opponent.key || j.opponent.won !== hunt.data.opponent.won;
-    hunt.data = j; hunt.at = Date.now(); hunt.extra = hunt.pend * j.tap.dmg; hunt.done = false;
-    if (changed) renderSheet(); else huntPaint();
-    if (hunt.pend) huntFlush();
+    if (huntTake(j)) renderSheet(); else huntPaint();
+  }).catch(function () {}).finally(function () {
+    hunt.syncing = false;
+    if (hunt.pend && sheet && sheet.kind === "hunt") huntFlush();
   });
 }
 function huntStrike() {
   if (!hunt.data || hunt.data.opponent.won) return;
+  if (Date.now() - hunt.at >= hunt.data.nextMs || huntDmgNow() >= hunt.data.opponent.hp) { huntSync(); return; }
   var now = performance.now(), cd = hunt.data.tap.cd;
   if (now - hunt.lastTap < cd * 0.9) return; // about as fast as fingers go; the server enforces the same pace
   hunt.lastTap = now;
@@ -19516,10 +19525,12 @@ function walletSheet() {
   return h;
 }
 function openHunt() {
+  if (hunt.syncing || hunt.inflight) return;
   if (!sheet || sheet.kind !== "hunt") hunt.view = "main";
+  hunt.syncing = true;
   fetch("/api/hunt").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j) { toast("⚠️ You need a commander to hunt"); return; }
-    hunt.data = j; hunt.at = Date.now(); hunt.extra = hunt.pend * j.tap.dmg; hunt.done = false;
+    huntTake(j);
     if (sheet && sheet.kind === "hunt") renderSheet(); else openSheet("hunt", null);
     clearInterval(hunt.timer); clearInterval(hunt.anim);
     hunt.timer = setInterval(function () {
@@ -19529,7 +19540,10 @@ function openHunt() {
       openHunt();
     }, 5000);
     hunt.anim = setInterval(function () { if (!document.hidden) huntPaint(); }, 100);
-  }).catch(function () { toast("⚠️ The server does not answer"); });
+  }).catch(function () { toast("⚠️ The server does not answer"); }).finally(function () {
+    hunt.syncing = false;
+    if (hunt.pend && sheet && sheet.kind === "hunt") huntFlush();
+  });
 }
 var SHINY_NAMES = ["", "Silver", "Gold", "Diamond", "Rainbow"];
 // the index: every creature there is, grouped by rarity; the ones not caught yet keep their name secret
