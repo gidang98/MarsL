@@ -158,6 +158,8 @@ async function main(){
             }
             return u.protocol==='data:'||u.protocol==='blob:'?route.continue():route.abort();
           });
+          const skipTour = await ctx.request.post(base+'/api/onboard', {data:{do:'off'}});
+          assert.ok(skipTour.ok(), 'Demo onboarding could not be dismissed');
           await page.goto(base+'/',{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>window.__marslUp===1&&window.data&&document.body.classList.contains('in'),{},{timeout:45000});
           for(const view of ['resources','buildings','troops','map','commander']){
@@ -171,6 +173,7 @@ async function main(){
             if(!bad.length){
               // Raw candidate compositions, never published automatically.
               const name=s.spec.tribe+'-'+device+'-'+view+'.png';
+              assert.equal(await page.locator('.onb.on:visible').count(),0,'Tour covers preview');
               await page.screenshot({path:path.join(staging,name),animations:'disabled',scale:'css'});
               const after=await imageReadiness(page);
               report.browsers.push({tribe:s.spec.tribe,device,view,failedImages:after});
