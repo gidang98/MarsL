@@ -10,7 +10,8 @@ fi
 
 previous_run=$1
 current_run=$2
-pillow_python=$(realpath "$3")
+pillow_python=$(realpath --no-symlinks -- "$3")
+"$pillow_python" -c 'from PIL import Image'
 repo=${GITHUB_REPOSITORY:?Set GITHUB_REPOSITORY to the MarsL repository}
 work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/marsl-combined-rollback.XXXXXX")
 trap 'rm -rf "$work"' EXIT
