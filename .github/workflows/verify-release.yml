@@ -17,7 +17,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,6 +56,23 @@ jobs:
         with:
           name: landing-baseline
           path: ${{ runner.temp }}/landing-baseline
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Provision current preview artwork
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'feature/landing-previews-128' }}
+        run: node scripts/provision-preview-art.js "$RUNNER_TEMP/landing-demo"
+      - name: Validate isolated three-tribe demo
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'feature/landing-previews-128' }}
+        run: node scripts/prepare-landing-demo.js "$RUNNER_TEMP/landing-demo"
+        env:
+          NODE_PATH: ${{ runner.temp }}/marsl-browser/node_modules
+      - name: Upload demo readiness report
+        if: ${{ always() && github.event_name == 'pull_request' && github.head_ref == 'feature/landing-previews-128' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: landing-demo
+          path: ${{ runner.temp }}/landing-demo
           if-no-files-found: warn
           retention-days: 14
 
