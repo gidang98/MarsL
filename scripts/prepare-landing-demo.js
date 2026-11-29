@@ -158,8 +158,7 @@ async function main(){
             }
             return u.protocol==='data:'||u.protocol==='blob:'?route.continue():route.abort();
           });
-          const skipTour = await ctx.request.post(base+'/api/onboard', {data:{do:'off'}});
-          assert.ok(skipTour.ok(), 'Demo onboarding could not be dismissed');
+          await request(ctx, base, '/api/onboard', {do:'off'});
           await page.goto(base+'/',{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>window.__marslUp===1&&window.data&&document.body.classList.contains('in'),{},{timeout:45000});
           for(const view of ['resources','buildings','troops','map','commander']){
