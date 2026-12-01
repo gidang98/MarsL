@@ -11,6 +11,7 @@
 //
 //  3. CSS: a style rule is game-only when its selector (without :hover, ::before and the like) matches nothing in any snapshot,
 //     in day and night, light and dark, and every motion setting. Those rules leave the start page's stylesheet (lib/css-split.js).
+//  4. Icons: a drawn icon (gi-…) that no public screen shows leaves the start page's icon sprite and arrives with the game file.
 //
 // Dev only. Needs acorn and playwright (not dependencies of the game):
 //   NODE_PATH=/path/with/acorn+playwright node scripts/plan-lazy-chunks.js
@@ -225,7 +226,11 @@ function closure(main, called) {
   let css = '';
   for (const [, v] of page.assets) if (v.extension === 'css' && v.body.length > css.length) css = v.body;
   const cssGame = await gameOnlyCss(css, snaps);
+  const sprite = (/<svg id="gi-sprite"[\s\S]*?<\/svg>/.exec(page.html) || [''])[0];
+  const used = new Set();
+  for (const html of snaps) for (const m of html.replace(sprite, '').matchAll(/href="#(gi-[\w-]+)"/g)) used.add(m[1]);
+  const icons = [...sprite.matchAll(/<symbol id="(gi-[\w-]+)"/g)].map((m) => m[1]).filter((id) => !used.has(id)).sort();
   const note = 'Made by scripts/plan-lazy-chunks.js: top-level functions the start page, signup and login never need. Anything not listed stays in the public core.';
-  fs.writeFileSync(path.join(root, 'lib', 'lazy-plan.json'), JSON.stringify({ note, game, css: cssGame }).replace(/","/g, '",\n"') + '\n');
-  console.log('public screens ran ' + called.size + ' functions; ' + game.length + ' go into the game chunk; ' + cssGame.length + ' of ' + new Set(styleRules(css)).size + ' CSS selectors are game-only (' + snaps.length + ' snapshots)');
+  fs.writeFileSync(path.join(root, 'lib', 'lazy-plan.json'), JSON.stringify({ note, game, css: cssGame, icons }).replace(/","/g, '",\n"') + '\n');
+  console.log('public screens ran ' + called.size + ' functions; ' + game.length + ' go into the game chunk; ' + cssGame.length + ' of ' + new Set(styleRules(css)).size + ' CSS selectors and ' + icons.length + ' icons are game-only (' + snaps.length + ' snapshots)');
 })();

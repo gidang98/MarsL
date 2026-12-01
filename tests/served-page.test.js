@@ -45,6 +45,17 @@ describe('served page', () => {
     assert.ok(js.includes('var LZ_CSS = "/game-assets/' + full[0] + '"'));
   });
 
+  test('the start page carries only the icons it shows; the rest come with the game file', () => {
+    const sprite = /<svg id="gi-sprite"[\s\S]*?<\/svg>/.exec(page.html)[0];
+    const kept = [...sprite.matchAll(/<symbol id="(gi-[\w-]+)"/g)].map((m) => m[1]);
+    const late = [...game[1].body.matchAll(/\\u003csymbol id=\\"(gi-[\w-]+)\\"/g)].map((m) => m[1]);
+    assert.ok(kept.length > 10 && late.length > kept.length, kept.length + ' kept, ' + late.length + ' late');
+    assert.equal(new Set([...kept, ...late]).size, kept.length + late.length, 'an icon is in both places');
+    assert.match(game[1].body, /\nLZ_icons\("/);
+    for (const id of ['gi-wood', 'gi-stone', 'gi-metal', 'gi-food']) assert.ok(kept.includes(id) || late.includes(id), id);
+    for (const m of page.html.replace(sprite, '').matchAll(/href="#(gi-[\w-]+)"/g)) assert.ok(kept.includes(m[1]), m[1] + ' is used by the page itself');
+  });
+
   test('returning players request the game file from the first script in <head>', () => {
     assert.ok(page.html.includes('var lzg="/game-assets/' + game[0] + '"'));
     assert.ok(page.html.indexOf('lzg=') < page.html.indexOf('<script src="/game-assets/'));

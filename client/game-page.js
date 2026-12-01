@@ -8565,6 +8565,8 @@ function LZ_style(done) {
     if (core && core.parentNode) core.parentNode.insertBefore(ln, core.nextSibling); else document.head.appendChild(ln);
   })();
 }
+// the drawn icons the start page never shows arrive with the game chunk and join the sprite
+function LZ_icons(markup) { var d = document.querySelector("#gi-sprite defs"); if (d) d.insertAdjacentHTML("beforeend", markup); }
 // the English key list of the translator arrives with the game chunk
 function GTR_KEYS(keys) { for (var i = 0; i < keys.length; i++) if (!GTR[keys[i]]) GTR[keys[i]] = []; }
 // visitors: the game file comes when the browser is idle (not on a data saver connection), or at once when they reach for the game
@@ -10004,11 +10006,6 @@ var CX_GROUP = { hq: "core", hub: "core", bunker: "core", outpost: "core",
   warehouse: "eco", granary: "eco", market: "eco", sawmill: "eco", kiln: "eco", foundry: "eco", bakery: "eco",
   barracks: "mil", workshop: "mil", hangar: "mil", lab: "mil", weaponry: "mil", wall: "mil", hospital: "mil" };
 var CX_COL = { core: ["#B7A6FF", "#8C73FF", "#6A4CE0"], eco: ["#FFE08A", "#F2BD3A", "#C98A34"], mil: ["#FF9C8E", "#FF6A57", "#D9402F"], new: ["#F4F0F8", "#D9D1E6", "#B9AECD"] };
-function cxIso(i, j, z) { return [190 + (i - j) * 27, 58 + (i + j) * 13.5 - (z || 0)]; }
-function cxBox(i0, j0, i1, j1, z, dep, c) {
-  var n = cxIso(i0, j0, z), e = cxIso(i1, j0, z), s = cxIso(i1, j1, z), w = cxIso(i0, j1, z);
-  return fxPoly([w, s, [s[0], s[1] + dep], [w[0], w[1] + dep]], c[1]) + fxPoly([s, e, [e[0], e[1] + dep], [s[0], s[1] + dep]], c[2]) + fxPoly([n, e, s, w], c[0]);
-}
 function lotCell(slot) { return slot === 0 ? [2, 2] : slot <= 8 ? CX_RING1[slot - 1] : CX_RING2[(slot - 9) % 12]; }
 // a small level tag: white = level, mint arrow = can upgrade now, sunflower = max, dashed = being built
 function fxTag(x0, y0, level, cls, attr) {
