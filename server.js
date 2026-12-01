@@ -6,6 +6,7 @@
 
 const express = require("express");
 const runtimeTiming = require("./lib/runtime-timing")();
+const { splitLazy } = require("./lib/lazy-chunks");
 const nextRouteTime = require("./game/trade-schedule");
 const crypto = require("crypto");
 const path = require("path");
@@ -18324,7 +18325,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
-  {v:"1.0.595",date:"2026-12-01",title:"A lighter start",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll."]]]},
+  {v:"1.0.595",date:"2026-12-01",title:"A lighter start",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The wiki, battle simulator, casino, auction, codex and commander sheets are separate downloads that arrive once the colony is on screen, so the first download is about 55 KB smaller."]]]},
   {v:"1.0.592",date:"2026-11-29",title:"Player safety, colony previews and battle reports",groups:[["Interface",["Explore current colony, troop and commander previews on the start page.","Compact battle report titles keep target names together."]],["Accounts",["Account deletion retries worlds that are temporarily unreachable and removes player names from archived results." ]],["Player safety",["Block senders and report individual messages from your inbox.","The casino is paused by default."]]]},
   {v:"1.0.590",date:"2026-11-28",title:"A livelier colony and map",groups:[["Game feel",["Tribe-specific colony ambience and mascot reactions to progress and incoming trouble.","Subtle battle report reveals, clearer movement markers and gentler weather effects that follow the Game Feel settings."]]]},
   {v:"1.0.589",date:"2026-11-28",title:"Safer signup and complete local fonts",groups:[["Accounts",["New accounts require a valid birth date showing that the player is at least 13. The date is checked transiently and is not saved."]],["Privacy and legal",["All interface fonts and language subsets are bundled locally with their licenses. The legal page now includes designated copyright-agent contact details and official registration guidance.","The privacy page explains the transient age check and distinguishes in-game battle replays from browsing-session recording. MarsL has no browsing-session replay service, marketing email flow or paid subscription renewal flow."]]]},
@@ -24410,6 +24411,23 @@ function renderGamePage() {
     .split("__ARTV__").join(ART_VERSION)
     .split("__SHOTV__").join(GAME_VERSION)
     .replace(/<(style|script)>\n([\s\S]*?)\n<\/\1>/g, (_, tag, body) => {
+      // 🧩 the big systems nobody needs at start come as chunk files of their own (lib/lazy-chunks.js); if the script ever has an
+      // unexpected shape the split is skipped and the page ships whole
+      if (tag === "script" && body.includes("/*LZFILES*/{}")) {
+        let split = null;
+        try { split = splitLazy(body); } catch (e) { split = null; }
+        if (split) {
+          const files = {};
+          for (const key of Object.keys(split.chunks)) {
+            const chunkBody = split.chunks[key];
+            const chunkHash = crypto.createHash("sha256").update(chunkBody).digest("hex").slice(0, 32);
+            const chunkName = "lz-" + key + "-" + chunkHash + ".js";
+            assets.set(chunkName, { body: chunkBody, extension: "js", etag: 'W/"' + chunkHash + '"' });
+            files[key] = "/game-assets/" + chunkName;
+          }
+          body = split.core.split("/*LZFILES*/{}").join(JSON.stringify(files));
+        } else console.error("[lazy-chunks] the game script was not split");
+      }
       const hash = crypto.createHash("sha256").update(body).digest("hex");
       const extension = tag === "style" ? "css" : "js";
       const filename = hash + "." + extension;

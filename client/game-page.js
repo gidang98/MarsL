@@ -8438,6 +8438,49 @@ function gtrLoad(code, done) {
     document.head.appendChild(s);
   })();
 }
+// Big systems nobody needs at start (wiki, simulator, casino, auction, codex, commanders) are served as chunk files. The page keeps a stub
+// for each of their functions (added when the page is served, see lib/lazy-chunks.js); the first call fetches the chunk, then runs the real one.
+var LZ_FILES = /*LZFILES*/{}; // chunk name -> file
+var LZ_st = {};
+function LZ_load(ch, done) {
+  var src = LZ_FILES[ch];
+  if (!src || LZ_st[ch] === 1) return done && done();
+  var fresh = !LZ_st[ch];
+  if (fresh) LZ_st[ch] = [];
+  if (LZ_st[ch].push) { if (done) LZ_st[ch].push(done); }
+  if (!fresh) return;
+  var tries = 0;
+  (function go() {
+    var sc = document.createElement("script");
+    sc.src = tries ? src + "?r=" + tries : src;
+    sc.onload = function () { var q = LZ_st[ch]; LZ_st[ch] = 1; q.forEach(function (f) { f(); }); };
+    sc.onerror = function () {
+      if (++tries < 3) return setTimeout(go, tries * 1200);
+      LZ_st[ch] = 0;
+      try { if (typeof toast === "function") toast("Could not load this part of the game. Check the connection and try again."); } catch (e) {}
+    };
+    document.head.appendChild(sc);
+  })();
+}
+function LZ_stub(ch, name, html, self, args) {
+  var f = window[name];
+  if (LZ_st[ch] === 1 && f && !f.__lz) return f.apply(self, args);
+  LZ_load(ch, function () {
+    if (html) { try { if (data && sheet) renderSheet(); } catch (e) {} return; }
+    var g = window[name];
+    if (g && !g.__lz) g.apply(self, args);
+  });
+  return html ? '<p class="empty">Loading…</p>' : undefined;
+}
+// once the colony is on screen, the chunks arrive one at a time while the browser is idle, so opening them later is instant
+function LZ_warm() {
+  var names = Object.keys(LZ_FILES), i = 0;
+  (function next() {
+    if (i >= names.length) return;
+    var run = function () { LZ_load(names[i++], function () { setTimeout(next, 400); }); };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 10000 }); else setTimeout(run, 3000);
+  })();
+}
 var translationCatalog = Object.keys(GTR);
 var LANG_IDX = { de: 0, it: 1, fr: 2, tr: 3, es: 4, ru: 5, vi: 6, pt: 7, id: 8, pl: 9, cs: 10, sk: 11 };
 var trMiss = {}; // phrases the player met that have no translation yet
@@ -20284,6 +20327,7 @@ function loadColony(auto, startup) {
       tickAt = Date.now();
       renderColony(d);
       if (first && !d.tutorial && !d.onboarding && tut.step < 0) setTimeout(startTutorial, 600);
+      if (first) LZ_warm();
     });
   }).catch(function (err) { if (startup) throw err; if (!auto) toast('Could not refresh. Check your connection and try again.'); }).finally(function () { if (request === colonyRequest) colonyLoading = false; });
 }
