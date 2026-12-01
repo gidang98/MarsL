@@ -406,8 +406,8 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .hbar { height: 10px; border-radius: 6px; background: var(--surface-2, #f2e8dd); overflow: hidden; }
   .hbar i { display: block; height: 100%; border-radius: 6px; }
   .hbar.hp i { background: #e0483d; } .hbar.hp.ok i { background: #3fae4f; } .hbar.xp i { background: #e6a417; }
-  .hpts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 10px; text-align: center; }
-  .hpts div { padding: 6px 2px; background: var(--surface-2, #f2e8dd); border-radius: var(--radius-sm); }
+  .hpts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 10px; text-align: center; }
+  .hpts div { min-width: 0; overflow-wrap: anywhere; padding: 6px 2px; background: var(--surface-2, #f2e8dd); border-radius: var(--radius-sm); }
   .hpts b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
   .hpts small { display: block; font-size: 11px; opacity: 0.7; }
   .herotoggle { display: flex; align-items: center; gap: 10px; width: 100%; margin: 8px 0 4px; padding: 8px 12px; font: inherit; color: var(--ink); text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
@@ -1866,9 +1866,10 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .advtop b { display: block; }
   .advtop small { opacity: .65; }
   .advstats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
-  .advgo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .advgo .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; line-height: 1.2; white-space: normal; }
-  .advgo .btn small { font-size: 11px; font-weight: 500; opacity: .75; }
+  .advgo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .advgo .btn.small { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-width: 0; min-height: 48px; height: auto; padding: 5px 4px; margin: 0; font-size: 13px; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .advgo .btn.small small { font-size: 11px; font-weight: 500; line-height: 1.15; opacity: .9; }
+  .advgo .btn.small:disabled { box-shadow: none; }
   .hrespec { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 10px; }
   .hrespec .costs { margin: 0; }
   .stash-grid { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
@@ -5059,7 +5060,11 @@ function fresh(force){
   var u=new URL(location.href);
   if(!force&&u.searchParams.has("_marsl_reload"))return false;
   u.searchParams.set("_marsl_reload",Date.now().toString(36));
-  location.replace(u.href);return true;
+  location.replace(u.href);
+  // a reload that never leaves this page (seen in WebKit) is tried once more as a normal navigation, then the player gets Try again
+  setTimeout(function(){u.searchParams.set("_marsl_reload",Date.now().toString(36));location.assign(u.href);
+    setTimeout(showFailure,10000);},8000);
+  return true;
 }
 function showFailure(){
   var a=document.getElementById("app");if(!a)return;
@@ -6251,6 +6256,15 @@ function trHtml(h) {
 // GTR: English text (numbers written as #) -> [de, it, fr, tr, es]
 var GTR = {
 /*GTR*/
+"Loading…": ["Wird geladen …", "Caricamento…", "Chargement…", "Yükleniyor…", "Cargando…", "Загрузка…", "Đang tải…", "Carregando…", "Memuat…", "Wczytywanie…", "Načítání…", "Načítava sa…"],
+"Retry": ["Erneut versuchen", "Riprova", "Réessayer", "Tekrar dene", "Reintentar", "Повторить", "Thử lại", "Tentar de novo", "Coba lagi", "Spróbuj ponownie", "Zkusit znovu", "Skúsiť znova"],
+"The game files could not be loaded": ["Die Spieldateien konnten nicht geladen werden", "Impossibile caricare i file del gioco", "Les fichiers du jeu n'ont pas pu être chargés", "Oyun dosyaları yüklenemedi", "No se pudieron cargar los archivos del juego", "Не удалось загрузить файлы игры", "Không thể tải tệp trò chơi", "Não foi possível carregar os arquivos do jogo", "File game tidak dapat dimuat", "Nie udało się wczytać plików gry", "Soubory hry se nepodařilo načíst", "Súbory hry sa nepodarilo načítať"],
+"Could not load this part of the game. Check the connection and try again.": ["Dieser Teil des Spiels konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.", "Impossibile caricare questa parte del gioco. Controlla la connessione e riprova.", "Impossible de charger cette partie du jeu. Vérifie la connexion et réessaie.", "Oyunun bu bölümü yüklenemedi. Bağlantını kontrol edip tekrar dene.", "No se pudo cargar esta parte del juego. Revisa la conexión e inténtalo de nuevo.", "Не удалось загрузить эту часть игры. Проверь подключение и попробуй снова.", "Không thể tải phần này của trò chơi. Hãy kiểm tra kết nối và thử lại.", "Não foi possível carregar esta parte do jogo. Verifique a conexão e tente de novo.", "Bagian game ini tidak dapat dimuat. Periksa koneksi lalu coba lagi.", "Nie udało się wczytać tej części gry. Sprawdź połączenie i spróbuj ponownie.", "Tuto část hry se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.", "Túto časť hry sa nepodarilo načítať. Skontroluj pripojenie a skús to znova."],
+"The server does not answer": ["Der Server antwortet nicht", "Il server non risponde", "Le serveur ne répond pas", "Sunucu yanıt vermiyor", "El servidor no responde", "Сервер не отвечает", "Máy chủ không phản hồi", "O servidor não responde", "Server tidak merespons", "Serwer nie odpowiada", "Server neodpovídá", "Server neodpovedá"],
+"Teamwork": ["Teamarbeit", "Lavoro di squadra", "Travail d'équipe", "Takım çalışması", "Trabajo en equipo", "Командная работа", "Làm việc nhóm", "Trabalho em equipe", "Kerja sama tim", "Praca zespołowa", "Týmová spolupráce", "Tímová spolupráca"],
+"Delivered by": ["Geliefert von", "Consegnato da", "Livré par", "Teslim eden", "Entregado por", "Доставили", "Được giao bởi", "Entregue por", "Dikirim oleh", "Dostarczone przez", "Doručili", "Doručili"],
+"A pylon shows how much of the charge each of your alliance members delivered (top five), and how much is still on the road, so you can split the rest between you.": ["Ein Pylon zeigt, wie viel der Ladung jedes Mitglied deiner Allianz geliefert hat (die besten fünf) und wie viel noch unterwegs ist, damit ihr den Rest untereinander aufteilen könnt.", "Un pilone mostra quanta parte della carica ha consegnato ogni membro della tua alleanza (i primi cinque) e quanta è ancora in viaggio, così potete dividervi il resto.", "Un pylône indique quelle part de la charge chaque membre de ton alliance a livrée (les cinq premiers) et combien est encore en route, pour que vous puissiez vous partager le reste.", "Bir pilon, ittifak üyelerinin her birinin yükün ne kadarını teslim ettiğini (ilk beş) ve ne kadarının hâlâ yolda olduğunu gösterir; böylece kalanı aranızda paylaşabilirsiniz.", "Un pilón muestra cuánta carga ha entregado cada miembro de tu alianza (los cinco primeros) y cuánta sigue en camino, para que podáis repartiros el resto.", "Пилон показывает, сколько заряда доставил каждый участник твоего альянса (первая пятёрка) и сколько ещё в пути, чтобы вы могли разделить остаток между собой.", "Trụ năng lượng cho biết mỗi thành viên liên minh của bạn đã giao bao nhiêu điện tích (năm người dẫn đầu) và còn bao nhiêu đang trên đường, để các bạn chia nhau phần còn lại.", "Um pilar mostra quanto da carga cada membro da sua aliança entregou (os cinco primeiros) e quanto ainda está a caminho, para que vocês dividam o restante.", "Pilon menunjukkan berapa banyak muatan yang dikirim setiap anggota aliansimu (lima teratas) dan berapa yang masih dalam perjalanan, sehingga kalian bisa membagi sisanya.", "Pylon pokazuje, ile ładunku dostarczył każdy członek twojego sojuszu (pierwsza piątka) i ile jest jeszcze w drodze, abyście mogli podzielić się resztą.", "Pylon ukazuje, kolik náboje doručil každý člen tvé aliance (prvních pět) a kolik je ještě na cestě, abyste si zbytek mohli rozdělit.", "Pylón ukazuje, koľko náboja doručil každý člen tvojej aliancie (prvých päť) a koľko je ešte na ceste, aby ste si zvyšok mohli rozdeliť."],
+"A developed Chicken colony": ["Eine ausgebaute Hühnerkolonie", "Una colonia di polli sviluppata", "Une colonie de poulets développée", "Gelişmiş bir Tavuk kolonisi", "Una colonia de gallinas desarrollada", "Развитая колония кур", "Một thuộc địa Gà đã phát triển", "Uma colônia de Galinhas desenvolvida", "Koloni Ayam yang sudah berkembang", "Rozbudowana kolonia Kur", "Rozvinutá kolonie Slepic", "Rozvinutá kolónia Sliepok"],
 "Rename your colony": ["Kolonie umbenennen", "Rinomina la colonia", "Renommer la colonie", "Koloniyi yeniden adlandır", "Renombrar la colonia", "Переименовать колонию", "Đổi tên thuộc địa", "Renomear a colônia", "Ganti nama koloni", "Zmień nazwę kolonii", "Přejmenovat kolonii", "Premenovať kolóniu"],
 "Humans": ["Menschen", "Umani", "Humains", "İnsanlar", "Humanos", "Люди", "Con người", "Humanos", "Manusia", "Ludzie", "Lidé", "Ľudia"],
 "Running game version": ["Laufende Spielversion", "Versione di gioco in uso", "Version du jeu en cours", "Çalışan oyun sürümü", "Versión del juego en uso", "Текущая версия игры", "Phiên bản trò chơi đang chạy", "Versão do jogo em execução", "Versi game yang berjalan", "Działająca wersja gry", "Běžící verze hry", "Bežiaca verzia hry"],
@@ -13508,7 +13522,7 @@ function sendSheet(d) {
   }
   if (heroCanGo(d, t)) {
     var hb = d.hero.bonus;
-    h += '<button class="herotoggle' + (sendHero ? " on" : "") + '" data-send-hero="1"><span>🎖️</span><span class="grow"><b>' + esc(d.hero.name) + " goes</b><small>⚔️ " + d.hero.points.atk + (hb.atk ? " +" + hb.atk + "%" : "") + " attack · +" + hb.carry + "% carry</small></span><span class='ht-box'>" + (sendHero ? "✓" : "") + "</span></button>";
+    h += '<button class="herotoggle' + (sendHero ? " on" : "") + '" data-send-hero="1"><span>🎖️</span><span class="grow"><b>' + esc(d.hero.name) + " goes</b><small>⚔️ " + d.hero.points.atk + (hb.atk ? " +" + heroDisplayNumber(hb.atk) + "%" : "") + " attack · +" + heroDisplayNumber(hb.carry) + "% carry</small></span><span class='ht-box'>" + (sendHero ? "✓" : "") + "</span></button>";
     if (sendHero && d.hero.orders) {
       var colonyTarget = !t.mine && !t.zone && !t.landmark && !t.camp && !t.settle && !t.meteor && t.id;
       h += '<div class="orders" role="group" aria-label="Battle order"><span class="ord-l">' + '📯' + ' Order</span>';
@@ -15529,6 +15543,10 @@ function heroGearLine(it, rar) {
 function heroBar(cls, now, max) {
   return '<div class="hbar ' + cls + '"><i style="width:' + (max ? Math.min(100, Math.round((now / max) * 100)) : 100) + '%"></i></div>';
 }
+function heroDisplayNumber(value, digits) {
+  var n = Number(value);
+  return Number.isFinite(n) ? String(Number(n.toFixed(digits == null ? 1 : digits))) : '0';
+}
 function heroSheet(d) {
   var H = d.hero;
   if (!H) return '<p class="empty">No commander yet.</p>';
@@ -15543,7 +15561,7 @@ function heroSheet(d) {
   }
   h += '<div class="hvit"><div class="hvit-row" title="Health"><span>❤️</span>' + heroBar("hp" + (H.hp >= H.hpMax * 0.5 ? " ok" : ""), H.hp, H.hpMax) + "<b>" + H.hp + " / " + H.hpMax + "</b>" + "<small>+" + H.regen + " per " + dayLenText() + "" + (H.hpFullIn ? " · full in " + shortTime(H.hpFullIn) : "") + "</small></div>";
   h += '<div class="hvit-row" title="Experience"><span>⭐</span>' + heroBar("xp", H.need ? H.xp : 1, H.need || 1) + "<b>" + (H.need ? H.xp + " / " + H.need + " xp" : "max") + "</b></div></div>";
-  h += '<div class="hpts"><div title="Its own attack, plus a bonus for the army it leads"><b>⚔️ ' + H.points.atk + "</b><small>attack" + (H.bonus.atk ? " +" + H.bonus.atk + "%" : "") + "</small></div>" + '<div title="Its own defense at home"><b>🛡️ ' + H.points.def + "</b><small>defense" + (H.bonus.def ? " +" + H.bonus.def + "%" : "") + '</small></div><div title="Carry of the army it leads"><b>' + '🎒' + ' +' + H.bonus.carry + '%</b><small>carry</small></div><div title="Own production where it is stationed"><b>⛏️ ' + H.bonus.prod + "</b><small>/h +" + (H.bonus.prodPct || 0) + "%</small></div></div>";
+  h += '<div class="hpts"><div title="Its own attack, plus a bonus for the army it leads"><b>⚔️ ' + heroDisplayNumber(H.points.atk, 0) + "</b><small>attack" + (H.bonus.atk ? " +" + heroDisplayNumber(H.bonus.atk) + "%" : "") + "</small></div>" + '<div title="Its own defense at home"><b>🛡️ ' + heroDisplayNumber(H.points.def, 0) + "</b><small>defense" + (H.bonus.def ? " +" + heroDisplayNumber(H.bonus.def) + "%" : "") + '</small></div><div title="Carry of the army it leads"><b>' + '🎒' + ' +' + heroDisplayNumber(H.bonus.carry) + '%</b><small>carry</small></div><div title="Own production where it is stationed"><b>⛏️ ' + heroDisplayNumber(H.bonus.prod) + "</b><small>/h +" + heroDisplayNumber(H.bonus.prodPct || 0) + "%</small></div></div>";
   if (H.commander) {
     var C = H.commander;
     h += '<div class="hcred" title="Your active commander earns Star Credits all the time: they arrive on their own while you play, and while you are away they pile up here, up to ' + shortTime(C.capMs) + ' of production"><div class="hc-info"><span>🎫</span><div class="hc-num"><b>' + C.pending + " / " + C.cap + "</b><small>+" + Math.round(C.rate * 24 * 10) / 10 + "/day" + (C.full ? " · full" : "") + '</small></div></div><button class="btn small" type="button" data-hero-collect="1"' + (C.pending < 1 ? " disabled" : "") + '>Collect</button><div class="hc-btns"><button class="btn small ghost" type="button" data-cmd-open="1" title="Your commanders and the shop">🎖️ ' + esc(C.name) + '</button><button class="btn small ghost" type="button" data-hunt-open="1" title="Fight for creatures">🐾 Hunt</button></div></div>';
@@ -19595,7 +19613,7 @@ function cmdPost(body, msg) { post("/api/commanders", body, function () { if (ms
 // ---------- the hunt ----------
 function huntHpClass(f) { return f > 0.5 ? "hpg" : f > 0.25 ? "hpy" : "hpr"; }
 function hitTxt(x) { return x < 1 ? x.toFixed(2) : String(Math.round(x * 10) / 10); }
-var hunt = { data: null, at: 0, timer: 0, view: "main", sel: {}, extra: 0, pend: 0, inflight: false, lastTap: 0, anim: 0 };
+var hunt = { data: null, at: 0, timer: 0, view: "main", sel: {}, extra: 0, pend: 0, inflight: false, syncing: false, lastTap: 0, anim: 0 };
 // the hunt bar runs on this device between server answers: the commander's own damage grows every moment and every strike counts at once
 function huntDmgNow() {
   var o = hunt.data.opponent;
@@ -19611,28 +19629,37 @@ function huntPaint() {
   var bar = document.getElementById("hunt-hpbar");
   if (bar) { bar.classList.remove("hpg", "hpy", "hpr"); bar.classList.add(huntHpClass(left)); bar.style.setProperty("--g", left * 100 + "%"); }
   if (txt) txt.textContent = "❤️ " + Math.max(0, Math.ceil(o.hp - d)) + " / " + o.hp + " HP";
-  if (d >= o.hp && !hunt.inflight && !hunt.done) { hunt.done = true; huntFlush(); setTimeout(openHunt, 250); }
+  if ((d >= o.hp || Date.now() - hunt.at >= hunt.data.nextMs) && !hunt.inflight && !hunt.syncing && !hunt.done) { hunt.done = true; huntFlush(); setTimeout(function () { if (!hunt.inflight) huntSync(); }, 250); }
 }
 function huntFlush() {
-  if (hunt.inflight || !hunt.pend) return;
-  var n = hunt.pend; hunt.pend = 0; hunt.inflight = true;
-  fetch("/api/hunt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tap", n: n }) })
+  if (hunt.inflight || hunt.syncing || !hunt.pend || !hunt.data) return;
+  var n = hunt.pend, encounter = hunt.data.opponent.encounter; hunt.pend = 0; hunt.inflight = true;
+  fetch("/api/hunt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tap", n: n, encounter: encounter }) })
     .then(function (r) { return r.json(); })
     .catch(function () { return {}; })
     .then(function () { hunt.inflight = false; huntSync(); });
 }
 // asks the server for the real numbers without redrawing the whole window, so a run of taps is never interrupted
+function huntTake(j) {
+  var changed = !hunt.data || j.opponent.encounter !== hunt.data.opponent.encounter || j.opponent.key !== hunt.data.opponent.key;
+  if (changed) hunt.pend = 0; // queued strikes belong only to the old encounter
+  hunt.data = j; hunt.at = Date.now(); hunt.extra = hunt.pend * j.tap.dmg; hunt.done = false;
+  return changed;
+}
 function huntSync() {
+  if (hunt.inflight || hunt.syncing || !sheet || sheet.kind !== "hunt") return;
+  hunt.syncing = true;
   fetch("/api/hunt").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j || !sheet || sheet.kind !== "hunt") return;
-    var changed = !hunt.data || j.opponent.key !== hunt.data.opponent.key || j.opponent.won !== hunt.data.opponent.won;
-    hunt.data = j; hunt.at = Date.now(); hunt.extra = hunt.pend * j.tap.dmg; hunt.done = false;
-    if (changed) renderSheet(); else huntPaint();
-    if (hunt.pend) huntFlush();
+    if (huntTake(j)) renderSheet(); else huntPaint();
+  }).catch(function () {}).finally(function () {
+    hunt.syncing = false;
+    if (hunt.pend && sheet && sheet.kind === "hunt") huntFlush();
   });
 }
 function huntStrike() {
   if (!hunt.data || hunt.data.opponent.won) return;
+  if (Date.now() - hunt.at >= hunt.data.nextMs || huntDmgNow() >= hunt.data.opponent.hp) { huntSync(); return; }
   var now = performance.now(), cd = hunt.data.tap.cd;
   if (now - hunt.lastTap < cd * 0.9) return; // about as fast as fingers go; the server enforces the same pace
   hunt.lastTap = now;
@@ -19661,10 +19688,12 @@ function walletSheet() {
   return h;
 }
 function openHunt() {
+  if (hunt.syncing || hunt.inflight) return;
   if (!sheet || sheet.kind !== "hunt") hunt.view = "main";
+  hunt.syncing = true;
   fetch("/api/hunt").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j) { toast("⚠️ You need a commander to hunt"); return; }
-    hunt.data = j; hunt.at = Date.now(); hunt.extra = hunt.pend * j.tap.dmg; hunt.done = false;
+    huntTake(j);
     if (sheet && sheet.kind === "hunt") renderSheet(); else openSheet("hunt", null);
     clearInterval(hunt.timer); clearInterval(hunt.anim);
     hunt.timer = setInterval(function () {
@@ -19674,7 +19703,10 @@ function openHunt() {
       openHunt();
     }, 5000);
     hunt.anim = setInterval(function () { if (!document.hidden) huntPaint(); }, 100);
-  }).catch(function () { toast("⚠️ The server does not answer"); });
+  }).catch(function () { toast("⚠️ The server does not answer"); }).finally(function () {
+    hunt.syncing = false;
+    if (hunt.pend && sheet && sheet.kind === "hunt") huntFlush();
+  });
 }
 var SHINY_NAMES = ["", "Silver", "Gold", "Diamond", "Rainbow"];
 // the index: every creature there is, grouped by rarity; the ones not caught yet keep their name secret

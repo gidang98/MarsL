@@ -559,7 +559,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.595";
+const GAME_VERSION = "1.0.596";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -16240,7 +16240,8 @@ app.post("/api/commanders", requireLogin, (req, res) => {
 //  Every HUNT_MS (real time, any game speed) an opponent appears for your
 //  commander. The commander strikes by itself; tapping Strike adds extra
 //  hits. Bring its HP to 0 before the next one appears and the creature
-//  joins your collection; otherwise the fight is skipped. Creatures are
+//  joins your collection; an early catch starts a fresh five-minute window.
+//  Otherwise the fight is skipped. Creatures are
 //  their own collection and cannot be used as commanders. While you are
 //  away, up to HUNT_BACK_SLOTS missed windows are worked out when you come
 //  back: only the automatic strikes count and only half of the opponents
@@ -16360,16 +16361,27 @@ const HERO_BONUS_CAP = 35; // in fights between players the attack and defense b
 const HUNT_ATK_CAP = HERO_BONUS_CAP + 15; // the hunt lets them add up to 50%
 function huntAtk(h) { return Math.max(1, Math.round((heroPoints(h).atk / speedScale()) * (1 + layered(heroAtkRaw(h), personaBonus(h).atk, HUNT_ATK_CAP) / 100))); }
 // works out finished windows and the one in progress; saves when anything changed
+// The shadow is also a migration guard if an older release writes this roster after rollback.
+function huntLegacyShadow(hu) {
+  return JSON.stringify([hu.lastSlot, hu.seenSlot, hu.wonSlot, hu.tapDmg, hu.tapAt, hu.tapCredit, hu.pity, hu.meterZero, hu.meter]);
+}
 function huntSync(userId, now, hero) {
   const h = hero || heroOf(userId, now);
   const r = rosterOf(userId, now);
   if (!h || !r) return null;
-  const cur = Math.floor(now / HUNT_MS);
-  const hu = r.hunt || (r.hunt = { lastSlot: cur - 1, seenSlot: -1, tapDmg: 0, tapAt: 0, wonSlot: -1, kills: {}, log: [] });
+  const wallSlot = Math.floor(now / HUNT_MS);
+  const hu = r.hunt || (r.hunt = { lastSlot: wallSlot - 1, seenSlot: -1, tapDmg: 0, tapAt: 0, wonSlot: -1, kills: {}, log: [] });
+  // Keep the rolling clock separate from legacy wall-clock fields so older releases can still read this roster.
+  let clock = hu.clock;
+  let dirty = false;
+  if (!clock || clock.shadow !== huntLegacyShadow(hu) || !Number.isSafeInteger(clock.offset)) {
+    clock = hu.clock = { offset: 0, lastSlot: Number.isSafeInteger(hu.lastSlot) ? hu.lastSlot : wallSlot - 1, seenSlot: hu.seenSlot, wonSlot: hu.wonSlot, tapDmg: hu.tapDmg || 0, tapAt: hu.tapAt || 0, tapCredit: hu.tapCredit || 0, pity: hu.pity, meterZero: hu.meterZero };
+    dirty = true;
+  }
+  let cur = Math.max(Number.isSafeInteger(clock.seenSlot) ? clock.seenSlot : -1, Math.floor((now - clock.offset) / HUNT_MS));
   if (!hu.slots) { hu.slots = []; hu.cashAcc = 0; hu.cashAt = now; }
   const base = huntAtk(h);
   const atk = Math.max(1, Math.round(base * (1 + helperPower(r))));
-  let dirty = false;
   if (hu.slots.length > HUNT_SLOTS) { hu.slots.length = HUNT_SLOTS; dirty = true; } // 1.0.396: five slots now
   if (!hu.found) { hu.found = {}; Object.keys(hu.kills).forEach((k) => { if (hu.kills[k] > 0) hu.found[k] = 1; }); dirty = true; }
   if (!hu.auto) hu.auto = {};
@@ -16377,7 +16389,7 @@ function huntSync(userId, now, hero) {
   // 1.0.397: a catch is sold at once when its rarity is on auto-sell; with a full bag a new catch is lost
   const award = (key, slot) => {
     const cr = CREATURES[key];
-    hu.found[key] = 1; hu.found[cr.base || key] = 1; hu.wonSlot = slot; dirty = true;
+    hu.found[key] = 1; hu.found[cr.base || key] = 1; clock.wonSlot = slot; hu.wonSlot = wallSlot; dirty = true;
     let sold = 0, lost = false;
     if (!cr.tier && hu.auto[cr.rarity]) sold = creatureSell(key); // shiny catches are never auto-sold
     else if (huntBagUsed(hu) >= HUNT_BAG) { if (cr.tier) sold = creatureSell(key); else lost = true; } // a shiny catch with a full bag is sold instead of lost
@@ -16385,7 +16397,7 @@ function huntSync(userId, now, hero) {
     earned += sold;
     hu.log.unshift({ key, at: now, sold, lost });
     hu.log.length = Math.min(hu.log.length, 8);
-    if (hu.pity && hu.pity.slot === slot) { hu.meter = 0; hu.meterZero = slot; } // catching the meter's own prize empties it
+    if (clock.pity && clock.pity.slot === slot) { hu.meter = 0; clock.meterZero = slot; hu.meterZero = wallSlot; } // catching the meter's own prize empties it
   };
   // what you could beat with a good round of tapping: decides which rarity the full meter brings
   const tapPerk = Math.min(100, cmdPerk(r, "tap") + heroGearStats(h).tap);
@@ -16393,32 +16405,53 @@ function huntSync(userId, now, hero) {
   const bestPrize = huntPrizeRarity(reach);
   if (typeof hu.meter !== "number") { hu.meter = 0; dirty = true; }
   const opponentFor = (slot, online) => {
-    if (hu.pity && hu.pity.slot === slot) return hu.pity.key; // fixed once chosen, also after the catch
+    if (clock.keySlot === slot && CREATURES[clock.key]) return clock.key;
+    if (clock.pity && clock.pity.slot === slot) return clock.pity.key; // fixed once chosen, also after the catch
     if (hu.meter >= HUNT_METER) {
       const k = huntPrizePick(userId, slot, online ? reach : atk * HUNT_AUTO);
-      if (k) { hu.pity = { slot, key: k }; dirty = true; return k; }
+      if (k) { clock.pity = { slot, key: k }; dirty = true; return k; }
     }
     return huntOpponent(userId, slot);
   };
-  const windowDone = (slot, online) => { if (hu.meterZero !== slot) { hu.meter = Math.min(HUNT_METER, hu.meter + (online ? 1 : 0.5)); dirty = true; } };
-  for (let slot = Math.max(hu.lastSlot + 1, cur - HUNT_BACK_SLOTS); slot < cur; slot++) {
-    const online = slot === hu.seenSlot;
-    if (hu.wonSlot === slot) { windowDone(slot, online); continue; }
+  const windowDone = (slot, online) => { if (clock.meterZero !== slot) { hu.meter = Math.min(HUNT_METER, hu.meter + (online ? 1 : 0.5)); dirty = true; } };
+  for (let slot = Math.max(clock.lastSlot + 1, cur - HUNT_BACK_SLOTS); slot < cur; slot++) {
+    const online = slot === clock.seenSlot;
+    if (clock.wonSlot === slot) { windowDone(slot, online); continue; }
     if (!online && huntRng(userId, slot, 1) >= Math.min(0.9, HUNT_OFFLINE_SPAWN + huntSpawnBonus() + cmdPerk(r, "spawn") / 100)) { windowDone(slot, online); continue; }
     const key = opponentFor(slot, online);
-    if (atk * HUNT_AUTO + (online ? hu.tapDmg : 0) >= creatureHp(key)) award(key, slot);
+    if (atk * HUNT_AUTO + (online ? clock.tapDmg : 0) >= creatureHp(key)) award(key, slot);
     windowDone(slot, online);
   }
-  if (hu.lastSlot !== cur - 1) { hu.lastSlot = cur - 1; dirty = true; }
-  if (hu.seenSlot !== cur) { hu.seenSlot = cur; hu.tapDmg = 0; hu.tapAt = 0; dirty = true; }
-  const key = opponentFor(cur, true);
-  const hp = creatureHp(key);
-  const into = now - cur * HUNT_MS;
-  let dmg = Math.min(hp, atk * HUNT_AUTO * (into / HUNT_MS) + hu.tapDmg);
-  if (hu.wonSlot !== cur && dmg >= hp) award(key, cur);
+  if (clock.lastSlot !== cur - 1) { clock.lastSlot = cur - 1; dirty = true; }
+  if (clock.seenSlot !== cur) { clock.seenSlot = cur; clock.tapDmg = 0; dirty = true; }
+  const choose = () => {
+    const k = opponentFor(cur, true);
+    if (clock.keySlot !== cur || clock.key !== k) { clock.keySlot = cur; clock.key = k; dirty = true; }
+    return k;
+  };
+  let key = choose(), hp = creatureHp(key);
+  let into = Math.max(0, Math.min(HUNT_MS, now - (cur * HUNT_MS + clock.offset)));
+  let dmg = Math.min(hp, atk * HUNT_AUTO * (into / HUNT_MS) + clock.tapDmg);
+  // A catch is awarded once, then starts a new independent encounter. Do not carry damage
+  // or refill the global tap-rate bucket, and do not simulate an unlimited chain while offline.
+  if (clock.wonSlot !== cur && dmg >= hp) award(key, cur);
+  if (clock.wonSlot === cur) {
+    windowDone(cur, true);
+    cur++;
+    clock.offset = now - cur * HUNT_MS;
+    clock.lastSlot = cur - 1; clock.seenSlot = cur; clock.tapDmg = 0;
+    clock.pity = null;
+    key = choose(); hp = creatureHp(key); dmg = 0; into = 0; dirty = true;
+  }
+  // Conservative legacy checkpoint: on downgrade do not replay already processed windows
+  // or transfer damage to a different creature. Detect legacy writes on re-upgrade.
+  hu.lastSlot = wallSlot - 1; hu.seenSlot = wallSlot; hu.tapDmg = 0;
+  hu.tapAt = clock.tapAt; hu.tapCredit = clock.tapCredit; delete hu.pity;
+  const shadow = huntLegacyShadow(hu);
+  if (clock.shadow !== shadow) { clock.shadow = shadow; dirty = true; }
   if (dirty) db.prepare("UPDATE users SET roster = ? WHERE id = ?").run(JSON.stringify(r), userId);
   if (earned) addCash(userId, earned);
-  return { r, h, hu, atk, base, cur, key, hp, bestPrize, dmg: hu.wonSlot === cur ? hp : dmg, won: hu.wonSlot === cur, nextMs: (cur + 1) * HUNT_MS - now };
+  return { r, h, hu, clock, atk, base, cur, key, hp, bestPrize, dmg, won: false, encounter: String(cur) + ":" + String(cur * HUNT_MS + clock.offset), nextMs: HUNT_MS - into };
 }
 // Space-Cash from the creatures in the slots flows into the balance second by second (worked out whenever
 // it is looked at). Time away counts in full for 4 hours, then at half speed for 8 more (awayMs). The part of a unit that has not
@@ -16454,7 +16487,7 @@ function huntView(userId, now) {
   if (!S) return null;
   const c = CREATURES[S.key];
   return {
-    opponent: { key: S.key, name: c.name, icon: c.icon, rarity: c.rarity, tier: c.tier || 0, hp: S.hp, dmg: Math.floor(S.dmg), won: S.won, need: Math.ceil(S.hp / HUNT_AUTO), dmgExact: Math.round(S.dmg * 100) / 100, autoRate: Math.round(S.atk * HUNT_AUTO / (HUNT_MS / 1000) * 1000) / 1000, reach: S.atk * HUNT_AUTO + HUNT_TAP_REACH_S * HUNT_TAP_RATE * huntTapDmg(S) >= S.hp },
+    opponent: { encounter: S.encounter, key: S.key, name: c.name, icon: c.icon, rarity: c.rarity, tier: c.tier || 0, hp: S.hp, dmg: Math.floor(S.dmg), won: S.won, need: Math.ceil(S.hp / HUNT_AUTO), dmgExact: Math.round(S.dmg * 100) / 100, autoRate: Math.round(S.atk * HUNT_AUTO / (HUNT_MS / 1000) * 1000) / 1000, reach: S.atk * HUNT_AUTO + HUNT_TAP_REACH_S * HUNT_TAP_RATE * huntTapDmg(S) >= S.hp },
     atk: S.atk,
     meter: { n: Math.floor(S.hu.meter || 0), of: HUNT_METER, best: S.bestPrize >= 0 ? CREATURE_RARITIES[S.bestPrize] : null },
     nextMs: S.nextMs, windowMs: HUNT_MS,
@@ -16523,18 +16556,18 @@ app.post("/api/hunt", requireLogin, (req, res) => {
     return res.json({ ok: true });
   }
   if (b.action !== "tap") return res.status(400).json({ error: "Unknown action" });
-  if (S.won) return res.status(400).json({ error: "This one is already beaten" });
+  if (b.encounter !== S.encounter) return res.status(409).json({ error: "That encounter has ended. Refresh the hunt", encounter: S.encounter });
   // taps arrive in small batches; the server banks strikes at HUNT_TAP_RATE per second (up to HUNT_TAP_BURST) and counts what was earned
   const want = Math.max(1, Math.min(HUNT_TAP_BURST, Math.floor(Number(b.n) || 1)));
-  const credit = S.hu.tapAt ? Math.min(HUNT_TAP_BURST, (S.hu.tapCredit || 0) + (now - S.hu.tapAt) / HUNT_TAP_CD) : HUNT_TAP_BURST;
+  const credit = S.clock.tapAt ? Math.min(HUNT_TAP_BURST, (S.clock.tapCredit || 0) + Math.max(0, now - S.clock.tapAt) / HUNT_TAP_CD) : HUNT_TAP_BURST;
   const hits = Math.min(want, Math.floor(credit));
   if (hits < 1) return res.status(400).json({ error: "Your commander is catching its breath" });
-  S.hu.tapDmg += hits * huntTapDmg(S);
-  S.hu.tapCredit = credit - hits;
-  S.hu.tapAt = now;
+  S.clock.tapDmg += hits * huntTapDmg(S);
+  S.clock.tapCredit = credit - hits;
+  S.clock.tapAt = now;
   db.prepare("UPDATE users SET roster = ? WHERE id = ?").run(JSON.stringify(S.r), uid);
-  huntSync(uid, now); // a finishing blow counts at once
-  res.json({ ok: true, hits });
+  const next = huntSync(uid, now); // a finishing blow starts a new encounter at once
+  res.json({ ok: true, hits, encounter: next.encounter });
 });
 function heroView(userId, colonyId, now) {
   const h = heroOf(userId, now);
@@ -18382,6 +18415,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.596",date:"2026-12-01",title:"A faster Hunt, a compact commander and a sturdier start",groups:[["Hunt",["Defeat a creature early and the next opponent appears with a fresh five-minute timer."]],["Interface",["Commander bonuses display rounded values, and Safe and Risky adventure buttons fit neatly on small screens."]],["Reliability",["If an outdated page cannot reload itself after an update, it tries once more and then offers Try again instead of waiting forever."]],["Languages",["The Aurora teamwork texts, loading notes and connection messages are translated into all 12 languages."]]]},
   {v:"1.0.595",date:"2026-12-01",title:"A lighter start and Aurora teamwork",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The start page, signup and login download about a third of what they did (code and styles for those screens only); the rest of the game follows quietly in the background, so Play is still instant.","Returning players load the page and the game in parallel. The wiki, simulator, casino, auction, codex and commander sheets arrive once the colony is on screen.","Start-page translations now come with the chosen language only."]],["Project Aurora",["Each pylon window shows which alliance members delivered how much (top five) next to the en-route and still-needed amounts, so the team can split the rest.","Standings, ley lines and en-route cargo are read with far fewer database queries, and the 30-second Aurora clock only looks at the flag holder's alliance."]]]},
   {v:"1.0.592",date:"2026-11-29",title:"Player safety, colony previews and battle reports",groups:[["Interface",["Explore current colony, troop and commander previews on the start page.","Compact battle report titles keep target names together."]],["Accounts",["Account deletion retries worlds that are temporarily unreachable and removes player names from archived results." ]],["Player safety",["Block senders and report individual messages from your inbox.","The casino is paused by default."]]]},
   {v:"1.0.590",date:"2026-11-28",title:"A livelier colony and map",groups:[["Game feel",["Tribe-specific colony ambience and mascot reactions to progress and incoming trouble.","Subtle battle report reveals, clearer movement markers and gentler weather effects that follow the Game Feel settings."]]]},

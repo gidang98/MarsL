@@ -4,12 +4,16 @@
 
 - Source of truth: [main](https://github.com/gidang98/MarsL/tree/main). Check HEAD and GAME_VERSION in server.js before editing. Never reuse a release number for a different commit.
 - Active task ledger: [#108](https://github.com/gidang98/MarsL/issues/108). Shared AI claims/handoffs: [#1](https://github.com/gidang98/MarsL/issues/1). Read latest comments before starting, before integrating and before deploying. Record blockers and verification evidence there; do not make a main-only documentation commit that triggers a same-version deployment.
-- Latest successful production deployment: 1.0.590, commit 960aaa6b, [run 46172318302](https://github.com/gidang98/MarsL/actions/runs/46172318302), all three worlds. Check the ledger for newer verification.
+- Latest successful production deployment: 1.0.595, commit 7ae52b6a, [run 46683394075](https://github.com/gidang98/MarsL/actions/runs/46683394075), all three worlds. Check the ledger for newer verification.
 - Use Node 22, npm ci, npm test, node --check server.js, node scripts/build-release.js, node --check dist/server.js, node scripts/smoke-release.js. PR verification additionally runs mobile Chromium and WebKit with BROWSER_SMOKE=1. Use isolated temporary data, never production databases for tests.
 - Source: server.js (game/backend/version/patch notes), client/game-page.js (active browser template), scripts/build-release.js (standalone dist/server.js). Search symbols with bounded reads. Never deploy a scratch copy.
 - Main pushes automatically deploy to all three servers. Manual verify is read-only. Merge only reviewed, tested, fresh candidates; do not merge outdated release branches wholesale.
 
 ## Current release scope
+
+1.0.596 candidate (former PR #133, renumbered after 1.0.595): compact commander display and rolling Hunt encounters. Server-side encounter IDs reject stale tap batches; the five-minute clock restarts on a catch without carrying damage or refilling tap credits. Offline catch-up remains bounded. A legacy wall-clock checkpoint protects the roster against replay on code rollback. Verify the candidate and live release before updating the production marker.
+
+1.0.595 startup split: `lib/lazy-chunks.js` serves the game script as a public core (start page, signup, login, server choice) plus a `game` chunk and per-sheet chunks; `lib/css-split.js` serves the start page a stylesheet without game-only rules, and the complete one loads with the game file. Both use `lib/lazy-plan.json`. Anything not on the plan stays in the core, so new code is safe; after larger start-page or login changes run `NODE_PATH=<acorn+playwright> node scripts/plan-lazy-chunks.js` (tests report a stale plan). Smoke boots a logged-in game on Chromium and WebKit.
 
 1.0.592 combines compact battle report titles, landing previews captured from isolated demo accounts, and the hosted archive rollback rehearsal. Use the manual landing capture workflow to refresh previews. The release also includes the account erasure and player safety changes from PR #127. Check issue #108 for the verified production revision.
 
