@@ -12413,6 +12413,8 @@ db.exec(`
 
 addColumn("aurora_charge", "secured", "INTEGER NOT NULL DEFAULT 0");
 addColumn("movements", "aurora_meta", "TEXT");
+// who in an alliance delivered how much to which pylon (so teammates see who is pulling and who could still help)
+db.exec("CREATE TABLE IF NOT EXISTS aurora_gift (season INTEGER NOT NULL, alliance_id INTEGER NOT NULL, pylon TEXT NOT NULL, user_id INTEGER NOT NULL, amount INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (season, alliance_id, pylon, user_id))");
 function auroraDefaultHours() { return Math.max(2, Math.round(AURORA_IGNITE_HOURS / Math.max(1, Math.sqrt(PRODUCTION_SPEED / 10)))); }
 function auroraGraceMs() { return Math.max(120000, Math.round(15 * 60000 / Math.max(1, Math.sqrt(PRODUCTION_SPEED / 10)))); }
 // The same speed-neutral goal for every alliance: three typical main colonies
@@ -12439,11 +12441,26 @@ function ensureAuroraBudget(se, now) {
   writeSeason(se);
   return se.pylonBudget;
 }
+// resources on the road to the pylons, per alliance and pylon: one query for all of them, kept for two seconds
+let incomingCache = { at: 0, season: -1, map: null };
+function incomingMap(se, now) {
+  if (incomingCache.map && incomingCache.season === se.number && now - incomingCache.at < 2000) return incomingCache.map;
+  const map = new Map();
+  for (const m of db.prepare("SELECT loot, aurora_meta, target_x, target_y FROM movements WHERE target_kind = 'pylon' AND mission = 'trade' AND phase = 'out'").all()) {
+    try {
+      const meta = JSON.parse(m.aurora_meta || "null");
+      if (!meta || meta.season !== se.number) continue;
+      const k = meta.aid + "|" + m.target_x + "|" + m.target_y;
+      map.set(k, (map.get(k) || 0) + lootTotal(JSON.parse(m.loot)));
+    } catch (e) {}
+  }
+  incomingCache = { at: now, season: se.number, map };
+  return map;
+}
 function pylonIncoming(se, aid, key) {
   const p = PYLONS.find((x) => x.key === key);
   if (!p) return 0;
-  return db.prepare("SELECT loot, aurora_meta FROM movements WHERE target_kind = 'pylon' AND mission = 'trade' AND phase = 'out' AND target_x = ? AND target_y = ?").all(p.x, p.y)
-    .reduce((n, m) => { try { const meta = JSON.parse(m.aurora_meta || 'null'); return n + (meta && meta.season === se.number && meta.aid === aid ? lootTotal(JSON.parse(m.loot)) : 0); } catch (e) { return n; } }, 0);
+  return incomingMap(se, Date.now()).get(aid + "|" + p.x + "|" + p.y) || 0;
 }
 
 function auroraSeason() {
@@ -12488,33 +12505,43 @@ function leyLines(now) {
     byAlly.get(r.aid).push({ x: r.x, y: r.y });
   }
   const out = new Map();
-  for (const [aid, cols] of byAlly) {
-    // walk from the Landing Zone outwards
-    const reached = [{ x: 0, y: 0 }];
-    const left = cols.slice();
-    for (let i = 0; i < reached.length; i++) {
-      const a = reached[i];
-      for (let j = left.length - 1; j >= 0; j--) {
-        if (Math.hypot(left[j].x - a.x, left[j].y - a.y) <= AURORA_LINK) reached.push(left.splice(j, 1)[0]);
-      }
-    }
-    const pylons = {};
-    for (const p of PYLONS) {
-      let best = Infinity;
-      for (const r of reached) best = Math.min(best, Math.hypot(r.x - p.x, r.y - p.y));
-      // the colonies NOT on the line yet also tell you where the gap is
-      let near = Infinity;
-      for (const c of cols) near = Math.min(near, Math.hypot(c.x - p.x, c.y - p.y));
-      pylons[p.key] = { linked: best <= AURORA_LINK, gap: Math.max(0, Math.ceil(best - AURORA_LINK)), nearOwn: near };
-    }
-    out.set(aid, { pylons, chain: reached.length - 1 });
-  }
+  for (const [aid, cols] of byAlly) out.set(aid, leyChain(cols));
   leyCache = { at: now, data: out };
   return out;
 }
+// the ley line of one alliance: from the Landing Zone outwards over colonies at most AURORA_LINK tiles apart
+function leyChain(cols) {
+  const reached = [{ x: 0, y: 0 }];
+  const left = cols.slice();
+  for (let i = 0; i < reached.length; i++) {
+    const a = reached[i];
+    for (let j = left.length - 1; j >= 0; j--) {
+      if (Math.hypot(left[j].x - a.x, left[j].y - a.y) <= AURORA_LINK) reached.push(left.splice(j, 1)[0]);
+    }
+  }
+  const pylons = {};
+  for (const p of PYLONS) {
+    let best = Infinity;
+    for (const r of reached) best = Math.min(best, Math.hypot(r.x - p.x, r.y - p.y));
+    // the colonies NOT on the line yet also tell you where the gap is
+    let near = Infinity;
+    for (const c of cols) near = Math.min(near, Math.hypot(c.x - p.x, c.y - p.y));
+    pylons[p.key] = { linked: best <= AURORA_LINK, gap: Math.max(0, Math.ceil(best - AURORA_LINK)), nearOwn: near };
+  }
+  return { pylons, chain: reached.length - 1 };
+}
+// one alliance only (what a player or the clock needs): its own colonies, not the whole server, kept for five seconds
+const leyOneCache = new Map();
 function leyOf(aid, now) {
-  const l = leyLines(now).get(aid);
-  if (l) return l;
+  const hit = leyOneCache.get(aid);
+  if (hit && now - hit.at < 5000) return hit.data;
+  const cols = db.prepare("SELECT colonies.x, colonies.y FROM colonies JOIN alliance_members ON alliance_members.user_id = colonies.user_id WHERE alliance_members.alliance_id = ?").all(aid);
+  let data = cols.length ? leyChain(cols) : null;
+  if (!data) data = leyNone();
+  leyOneCache.set(aid, { at: now, data });
+  return data;
+}
+function leyNone() { // an alliance without colonies: nothing is linked
   const pylons = {};
   for (const p of PYLONS) pylons[p.key] = { linked: false, gap: Math.ceil(Math.hypot(p.x, p.y) - AURORA_LINK), nearOwn: Infinity };
   return { pylons, chain: 0 };
@@ -12528,23 +12555,32 @@ function auroraTeams(se, now) {
   return teamsCache.data;
 }
 function auroraTeamsNow(se, now) {
-  const ids = db.prepare("SELECT DISTINCT alliance_id AS aid FROM aurora_charge WHERE season = ?").all(se.number).map((r) => r.aid);
-  for (const aid of leyLines(now).keys()) if (!ids.includes(aid)) ids.push(aid);
+  // everything in two queries (the charges of all alliances and the alliances themselves), not four per alliance
+  const charges = new Map();
+  for (const r of db.prepare("SELECT alliance_id AS aid, pylon, amount, locked FROM aurora_charge WHERE season = ?").all(se.number)) {
+    if (!charges.has(r.aid)) charges.set(r.aid, {});
+    charges.get(r.aid)[r.pylon] = r;
+  }
+  const alive = new Map(db.prepare("SELECT id, name, tag FROM alliances").all().map((a) => [a.id, a]));
+  const leys = leyLines(now); // all alliances at once: one query
+  const ids = Array.from(charges.keys());
+  for (const aid of leys.keys()) if (!charges.has(aid)) ids.push(aid);
+  const need = ensureAuroraBudget(se, now);
   const z = zoneRow();
   const zoneAlly = allyIdOf(zoneHolderUser(z));
   return ids
-    .filter((aid) => db.prepare("SELECT 1 FROM alliances WHERE id = ?").get(aid))
+    .filter((aid) => alive.has(aid))
     .map((aid) => {
-      const need = pylonNeed(se, aid, now);
-      const ley = leyOf(aid, now);
+      const a = alive.get(aid);
+      const ley = leys.get(aid) || leyNone();
       let charged = 0, linked = 0, pct = 0;
       for (const p of PYLONS) {
-        const c = chargeRow(se.number, aid, p.key);
+        const c = (charges.get(aid) || {})[p.key] || { amount: 0, locked: 0 };
         if (c.locked) charged += 1;
         if (ley.pylons[p.key].linked) linked += 1;
         pct += c.locked ? 1 : Math.min(1, c.amount / need);
       }
-      return { aid, name: allianceName(aid), charged, linked, zone: zoneAlly === aid, pct: Math.round((pct / PYLONS.length) * 100) };
+      return { aid, name: "[" + a.tag + "] " + a.name, charged, linked, zone: zoneAlly === aid, pct: Math.round((pct / PYLONS.length) * 100) };
     })
     .filter((t) => t.pct > 0 || t.linked > 0 || t.zone)
     .sort((a, b) => b.charged + b.linked + (b.zone ? 1 : 0) - (a.charged + a.linked + (a.zone ? 1 : 0)) || b.pct - a.pct);
@@ -12556,8 +12592,9 @@ function auroraTick() {
   if (!se) return;
   const now = Date.now();
   ensureAuroraBudget(se, now);
-  leyCache.at = 0; teamsCache.at = 0;
   const aid = allyIdOf(zoneHolderUser(zoneRow()));
+  if (!aid && !se.ignition) return; // nobody holds the flag and nothing is burning: nothing to check (and nothing to write)
+  if (aid) leyOneCache.delete(aid); // the clock always looks at the links as they are right now
   const ley = aid ? leyOf(aid, now) : null;
   const ready = !!aid && PYLONS.every((p) => chargeRow(se.number, aid, p.key).locked && ley.pylons[p.key].linked);
   let ig = se.ignition;
@@ -12643,12 +12680,13 @@ function pylonMapInfo(userId, now, targeted) {
   const aid = allyIdOf(userId);
   const need = run && aid ? pylonNeed(se, aid, now) : 0;
   const ley = run && aid ? leyOf(aid, now) : null;
+  const givers = run && aid ? giversOf(se, aid, userId, now) : null;
   return PYLONS.map((p) => {
     const o = { key: p.key, name: p.name, x: p.x, y: p.y, active: !!run, link: AURORA_LINK, targeted: targeted ? targeted.has(p.x + "|" + p.y) : false };
     if (!run) return o;
     if (aid) {
       const c = chargeRow(se.number, aid, p.key);
-      Object.assign(o, { mine: true, amount: c.locked ? need : Math.min(c.amount, need), need, secured: c.locked ? need : c.secured || 0, incoming: pylonIncoming(se, aid, p.key), locked: !!c.locked, linked: ley.pylons[p.key].linked, gap: ley.pylons[p.key].gap });
+      Object.assign(o, { mine: true, givers: givers(p.key), amount: c.locked ? need : Math.min(c.amount, need), need, secured: c.locked ? need : c.secured || 0, incoming: pylonIncoming(se, aid, p.key), locked: !!c.locked, linked: ley.pylons[p.key].linked, gap: ley.pylons[p.key].gap });
     }
     // who else is charging here (public: the towers glow)
     const rows = db.prepare("SELECT alliance_id AS aid, amount, locked, secured FROM aurora_charge WHERE season = ? AND pylon = ? AND (amount > 0 OR locked = 1) ORDER BY locked DESC, amount DESC LIMIT 4").all(se.number, p.key);
@@ -12694,11 +12732,25 @@ app.post("/api/aurora/charge", requireLogin, (req, res) => {
                               target_kind, target_x, target_y, loot, merchants, aurora_meta)
        VALUES (?, 0, 'trade', '{}', ?, ?, ?, 'out', ?, 'pylon', ?, ?, ?, ?, ?)`
     ).run(colony.id, now, now + trip, now + 2 * trip, now + trip, p.x, p.y, JSON.stringify(goods), need, JSON.stringify({ season: se.number, aid }));
+    incomingCache.at = 0;
     return null;
   });
 });
 
+// who delivered how much (top five per pylon), for the alliance's own pylon window
+const giftCache = new Map();
+function giversOf(se, aid, userId, now) {
+  let hit = giftCache.get(aid);
+  if (!hit || hit.season !== se.number || now - hit.at > 5000) {
+    const by = {};
+    for (const r of db.prepare("SELECT pylon, user_id, amount FROM aurora_gift WHERE season = ? AND alliance_id = ? AND amount > 0 ORDER BY amount DESC").all(se.number, aid)) (by[r.pylon] = by[r.pylon] || []).push({ id: r.user_id, name: usernameOf(r.user_id), amount: r.amount });
+    hit = { at: now, season: se.number, by };
+    giftCache.set(aid, hit);
+  }
+  return (key) => (hit.by[key] || []).slice(0, 5).map((g) => ({ name: g.name, amount: g.amount, me: g.id === userId }));
+}
 function resolvePylonCharge(m) {
+  incomingCache.at = 0;
   const T = m.arrive_at;
   const cache = colonyCache(T);
   const from = cache.get(m.attacker_id);
@@ -12720,6 +12772,10 @@ function resolvePylonCharge(m) {
       const level = c.amount + used;
       const locked = level >= need;
       setCharge(se.number, aid, p.key, level, locked, locked ? need : Math.floor(Math.floor(level / need * 4) * need / 4));
+      if (used > 0) {
+        db.prepare("INSERT INTO aurora_gift (season, alliance_id, pylon, user_id, amount) VALUES (?, ?, ?, ?, ?) ON CONFLICT(season, alliance_id, pylon, user_id) DO UPDATE SET amount = amount + excluded.amount").run(se.number, aid, p.key, from.userId, used);
+        giftCache.delete(aid);
+      }
       text = locked ? "⚡ " + p.name + " is FULLY CHARGED and locked for your alliance!" : p.name + " is now at " + Math.floor((level / need) * 100) + "%.";
       if (locked) {
         for (const mem of allianceMembers(aid)) if (mem.id !== from.userId) addReport(mem.id, T, "⚡", tt("{0} charged", shortColonyName(p.name)), { mission: "aurora", flavor: usernameOf(from.userId) + " delivered the last load. Your alliance's " + p.name + " can't be drained anymore." });
@@ -18326,7 +18382,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
-  {v:"1.0.595",date:"2026-12-01",title:"A lighter start",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The start page, signup and login download about a third of what they did (code and styles for those screens only); the rest of the game follows quietly in the background, so Play is still instant.","Returning players load the page and the game in parallel. The wiki, simulator, casino, auction, codex and commander sheets arrive once the colony is on screen.","Start-page translations now come with the chosen language only."]]]},
+  {v:"1.0.595",date:"2026-12-01",title:"A lighter start and Aurora teamwork",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The start page, signup and login download about a third of what they did (code and styles for those screens only); the rest of the game follows quietly in the background, so Play is still instant.","Returning players load the page and the game in parallel. The wiki, simulator, casino, auction, codex and commander sheets arrive once the colony is on screen.","Start-page translations now come with the chosen language only."]],["Project Aurora",["Each pylon window shows which alliance members delivered how much (top five) next to the en-route and still-needed amounts, so the team can split the rest.","Standings, ley lines and en-route cargo are read with far fewer database queries, and the 30-second Aurora clock only looks at the flag holder's alliance."]]]},
   {v:"1.0.592",date:"2026-11-29",title:"Player safety, colony previews and battle reports",groups:[["Interface",["Explore current colony, troop and commander previews on the start page.","Compact battle report titles keep target names together."]],["Accounts",["Account deletion retries worlds that are temporarily unreachable and removes player names from archived results." ]],["Player safety",["Block senders and report individual messages from your inbox.","The casino is paused by default."]]]},
   {v:"1.0.590",date:"2026-11-28",title:"A livelier colony and map",groups:[["Game feel",["Tribe-specific colony ambience and mascot reactions to progress and incoming trouble.","Subtle battle report reveals, clearer movement markers and gentler weather effects that follow the Game Feel settings."]]]},
   {v:"1.0.589",date:"2026-11-28",title:"Safer signup and complete local fonts",groups:[["Accounts",["New accounts require a valid birth date showing that the player is at least 13. The date is checked transiently and is not saved."]],["Privacy and legal",["All interface fonts and language subsets are bundled locally with their licenses. The legal page now includes designated copyright-agent contact details and official registration guidance.","The privacy page explains the transient age check and distinguishes in-game battle replays from browsing-session recording. MarsL has no browsing-session replay service, marketing email flow or paid subscription renewal flow."]]]},
