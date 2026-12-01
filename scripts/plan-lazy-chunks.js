@@ -4,9 +4,13 @@
 //
 //  1. Renders the real page and opens it in Chromium with a mocked API (new visitor, logged-in account, verify/forgot/appeal,
 //     language switches, desktop and phone), clicks everything on those screens and records which functions ran (V8 coverage).
+//     It also keeps a snapshot of every screen state it saw.
 //  2. Adds every function the public code uses for its value, until nothing changes (acorn). Calls whose result is not used,
 //     and callbacks, can safely go through a stub. Bodies of event handlers are left out: a stub reached inside an event
 //     replays the event once the game file is there (LZ_guard).
+//
+//  3. CSS: a style rule is game-only when its selector (without :hover, ::before and the like) matches nothing in any snapshot,
+//     in day and night, light and dark, and every motion setting. Those rules leave the start page's stylesheet (lib/css-split.js).
 //
 // Dev only. Needs acorn and playwright (not dependencies of the game):
 //   NODE_PATH=/path/with/acorn+playwright node scripts/plan-lazy-chunks.js
@@ -19,6 +23,7 @@ const crypto = require('crypto');
 const acorn = require('acorn');
 const { chromium } = require('playwright');
 const { CHUNKS, ALWAYS_CORE } = require('../lib/lazy-chunks');
+const { styleRules } = require('../lib/css-split');
 
 const root = path.resolve(__dirname, '..');
 function renderWhole() {
@@ -26,7 +31,7 @@ function renderWhole() {
   const a = src.indexOf('function renderGamePage()');
   const b = src.indexOf('\n}\n', a) + 3;
   const ctx = {
-    splitLazy: () => null, PAGE: require('../client/game-page')({}, {}), crypto, gamePage: null, GAME_VERSION: 'T', ART_VERSION: '1',
+    splitLazy: () => null, splitCss: () => null, lazyPlan: { css: [] }, PAGE: require('../client/game-page')({}, {}), crypto, gamePage: null, GAME_VERSION: 'T', ART_VERSION: '1',
     thisServerName: () => 'S', artJson: () => '{"v":"1","t":{}}',
     LANDING_TRIBES: '[{"key":"human","name":"Humans"},{"key":"chicken","name":"Chickens"},{"key":"alien","name":"Aliens"}]',
     TR_LANG_ORDER: ['de', 'it', 'fr', 'tr', 'es', 'ru', 'vi', 'pt', 'id', 'pl', 'cs', 'sk'],
@@ -44,6 +49,7 @@ function serve(page, state) {
       r.writeHead(200, { 'content-type': as.extension === 'css' ? 'text/css' : 'text/javascript' });
       return r.end(as.body);
     }
+    if (p === '/api/config' && state.configFails) return json({ error: 'down' }, 503);
     if (p === '/api/config') return json({ invite: false, emailRequired: false, version: 'T', server: 's1', hub: null, gateway: false, accounts: true, servers: [{ id: 's1', name: 'Ares', stage: 'live', here: true, open: true, version: 'T', players: 12, online: 3 }, { id: 's2', name: 'Phobos', stage: 'soon', here: false, open: false, url: null }] });
     if (p === '/api/acct') return json(state.acct || { ok: false });
     if (p === '/api/music') return json({ tracks: [] });
@@ -60,6 +66,8 @@ async function coverage(page) {
   { const re = /\nfunction (\w+)\(/g; let m; while ((m = re.exec(main))) tops.set(m.index + 1, m[1]); }
   const called = new Set();
   const errors = [];
+  const snaps = new Set([page.html]); // the page before any script ran: the boot screen
+  const snap = async (pg) => { try { snaps.add(await pg.evaluate(() => document.documentElement.outerHTML)); } catch (e) { /* navigating */ } };
   const browser = await chromium.launch();
   async function flow(name, state, act) {
     const s = serve(page, state);
@@ -72,8 +80,13 @@ async function coverage(page) {
     await pg.goto(s.url);
     await pg.waitForFunction('window.__marslUp===1');
     await pg.waitForTimeout(700);
+    await snap(pg);
     try { await act(pg); } catch (e) { errors.push(name + ' act: ' + e); }
     await pg.waitForTimeout(500);
+    await snap(pg);
+    // states the crawl may not catch on its own: a toast, the bar while the game file loads
+    await pg.evaluate(() => { try { toast('Saved', true); } catch (e) {} document.body.classList.add('lz-wait'); }).catch(() => {});
+    await snap(pg);
     const { result } = await cdp.send('Profiler.takePreciseCoverage');
     for (const sc of result) {
       if (!sc.url.includes('/game-assets/') || sc.url.includes('gtr-')) continue;
@@ -96,6 +109,7 @@ async function coverage(page) {
           else await el.click({ timeout: 800 });
         } catch (e) { /* hidden or detached meanwhile */ }
         await pg.waitForTimeout(120);
+        await snap(pg);
         did = true;
         break;
       }
@@ -115,6 +129,7 @@ async function coverage(page) {
     for (const b of await pg.$$('#app form button:visible')) try { await b.click({ timeout: 500 }); } catch (e) { /* gone */ }
     await pg.keyboard.press('Enter').catch(() => {});
     await pg.waitForTimeout(300);
+    await snap(pg);
   }
   for (const vp of [{ width: 1200, height: 900 }, { width: 390, height: 844 }]) {
     await flow('visitor', { vp }, (pg) => clickAll(pg, 40));
@@ -122,10 +137,44 @@ async function coverage(page) {
     await flow('login', { vp }, async (pg) => { await pg.click('[data-landing="login"]'); await pg.waitForTimeout(300); await fillForms(pg); await clickAll(pg, 25); });
     await flow('account', { vp, acct: { ok: true, name: 'Tester', email: 'a@b.cd', info: { s1: { has: true, name: 'Tester', tribe: 'human' } } } }, async (pg) => { await clickAll(pg, 25); await fillForms(pg); });
     for (const lang of ['de', 'fr', 'ru']) await flow('lang-' + lang, { vp }, async (pg) => { await pg.click('[data-langmore]').catch(() => {}); await pg.click('[data-lang="' + lang + '"]').catch(() => {}); await pg.waitForTimeout(600); await clickAll(pg, 10); });
+    await flow('config-fails', { vp, configFails: true }, (pg) => pg.waitForTimeout(8000));
     for (const mode of ['verify', 'forgot', 'appeal']) await flow(mode, { vp }, async (pg) => { await pg.evaluate((m) => { authMode = m; renderAuth(); }, mode); await pg.waitForTimeout(200); await fillForms(pg); await clickAll(pg, 10); });
   }
   await browser.close();
-  return { main, called, errors };
+  return { main, called, errors, snaps: [...snaps] };
+}
+
+async function gameOnlyCss(css, snaps) {
+  const preludes = [...new Set(styleRules(css))];
+  const browser = await chromium.launch();
+  const pg = await (await browser.newContext()).newPage();
+  await pg.setContent('<!doctype html><title>x</title>');
+  const unused = await pg.evaluate(({ preludes, snaps }) => {
+    const docs = snaps.map((html) => new DOMParser().parseFromString(html, 'text/html'));
+    const strip = (sel) => sel
+      .replace(/::?[a-zA-Z-]+(?!\()/g, (m) => (/^:(root|scope)$/.test(m) ? m : ''))
+      .replace(/:(?:not|is|where|has)\(\s*\)/g, '')
+      .trim() || '*';
+    const matches = (prelude) => prelude.split(/,(?![^(]*\))/).some((sel) => {
+      const q = strip(sel);
+      try { return docs.some((d) => d.querySelector(q)); } catch (e) { return true; } // a selector the browser cannot test stays
+    });
+    let left = preludes.filter((p) => !matches(p));
+    // selectors that depend on the page-wide state: try every combination of sky, dark mode, motion and the body flags
+    const state = /html|body|:root|dark-mode|data-sky|data-juice|typing|noscroll|landshake|lz-wait/;
+    for (const sky of ['day', 'night']) for (const dark of [false, true]) for (const juice of ['full', 'low', 'off']) {
+      for (const d of docs) {
+        d.documentElement.setAttribute('data-sky', sky);
+        d.documentElement.setAttribute('data-juice', juice);
+        d.documentElement.classList.toggle('dark-mode', dark);
+        ['dark-mode', 'typing', 'noscroll', 'landshake', 'lz-wait'].forEach((c) => d.body.classList.toggle(c, dark));
+      }
+      left = left.filter((p) => !(state.test(p) && matches(p)));
+    }
+    return left;
+  }, { preludes, snaps });
+  await browser.close();
+  return unused;
 }
 
 function closure(main, called) {
@@ -169,10 +218,14 @@ function closure(main, called) {
 }
 
 (async () => {
-  const { main, called, errors } = await coverage(renderWhole());
+  const page = renderWhole();
+  const { main, called, errors, snaps } = await coverage(page);
   if (errors.length) { console.error(errors.slice(0, 10).join('\n')); process.exit(1); }
   const game = closure(main, called);
+  let css = '';
+  for (const [, v] of page.assets) if (v.extension === 'css' && v.body.length > css.length) css = v.body;
+  const cssGame = await gameOnlyCss(css, snaps);
   const note = 'Made by scripts/plan-lazy-chunks.js: top-level functions the start page, signup and login never need. Anything not listed stays in the public core.';
-  fs.writeFileSync(path.join(root, 'lib', 'lazy-plan.json'), JSON.stringify({ note, game }).replace(/","/g, '",\n"') + '\n');
-  console.log('public screens ran ' + called.size + ' functions; ' + game.length + ' go into the game chunk');
+  fs.writeFileSync(path.join(root, 'lib', 'lazy-plan.json'), JSON.stringify({ note, game, css: cssGame }).replace(/","/g, '",\n"') + '\n');
+  console.log('public screens ran ' + called.size + ' functions; ' + game.length + ' go into the game chunk; ' + cssGame.length + ' of ' + new Set(styleRules(css)).size + ' CSS selectors are game-only (' + snaps.length + ' snapshots)');
 })();

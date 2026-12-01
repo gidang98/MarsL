@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
-const { splitLazy } = require('../lib/lazy-chunks');
+const { splitLazy, plan: lazyPlan } = require('../lib/lazy-chunks');
+const { splitCss } = require('../lib/css-split');
 
 function render() {
   const src = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8');
@@ -13,7 +14,7 @@ function render() {
   const b = src.indexOf('\n}\n', a) + 3;
   const PAGE = require('../client/game-page')({}, {});
   const ctx = {
-    splitLazy, PAGE, crypto, gamePage: null, GAME_VERSION: 'T', ART_VERSION: '1', thisServerName: () => 'S', LANDING_TRIBES: '[]', artJson: () => '{"v":"1","t":{}}',
+    splitLazy, splitCss, lazyPlan, PAGE, crypto, gamePage: null, GAME_VERSION: 'T', ART_VERSION: '1', thisServerName: () => 'S', LANDING_TRIBES: '[]', artJson: () => '{"v":"1","t":{}}',
     TR_LANG_ORDER: ['de', 'it', 'fr', 'tr', 'es', 'ru', 'vi', 'pt', 'id', 'pl', 'cs', 'sk'],
   };
   return new Function(...Object.keys(ctx), src.slice(a, b) + ';return renderGamePage();')(...Object.values(ctx));
@@ -31,6 +32,17 @@ describe('served page', () => {
     for (const [name, asset] of files) if (asset.extension === 'js') new Function(asset.body), name;
     const gz = zlib.gzipSync(core[1].body).length;
     assert.ok(gz < 160000, 'public core is ' + gz + ' bytes gzipped');
+  });
+
+  test('the start page links a smaller stylesheet; the complete one comes with the game file', () => {
+    const full = files.find(([k]) => k.startsWith('lz-css-'));
+    assert.ok(full, 'complete stylesheet');
+    const link = /<link rel="stylesheet" href="\/game-assets\/([0-9a-f]{64}\.css)">/.exec(page.html);
+    const core = page.assets.get(link[1]).body;
+    assert.ok(core.length < full[1].body.length * 0.4, 'start page stylesheet ' + core.length + ' of ' + full[1].body.length);
+    assert.ok(page.html.includes('var lzc="/game-assets/' + full[0] + '"'));
+    const js = files.find(([, v]) => v.body.includes('LZ_init('))[1].body;
+    assert.ok(js.includes('var LZ_CSS = "/game-assets/' + full[0] + '"'));
   });
 
   test('returning players request the game file from the first script in <head>', () => {

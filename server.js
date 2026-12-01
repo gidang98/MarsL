@@ -6,7 +6,8 @@
 
 const express = require("express");
 const runtimeTiming = require("./lib/runtime-timing")();
-const { splitLazy } = require("./lib/lazy-chunks");
+const { splitLazy, plan: lazyPlan } = require("./lib/lazy-chunks");
+const { splitCss } = require("./lib/css-split");
 const nextRouteTime = require("./game/trade-schedule");
 const crypto = require("crypto");
 const path = require("path");
@@ -18325,7 +18326,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
-  {v:"1.0.595",date:"2026-12-01",title:"A lighter start",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The start page, signup and login load about three times faster: visitors download only what those screens need, and the game follows quietly in the background so Play is still instant.","Returning players load the page and the game in parallel. The wiki, simulator, casino, auction, codex and commander sheets arrive once the colony is on screen.","Start-page translations now come with the chosen language only."]]]},
+  {v:"1.0.595",date:"2026-12-01",title:"A lighter start",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The start page, signup and login download about a third of what they did (code and styles for those screens only); the rest of the game follows quietly in the background, so Play is still instant.","Returning players load the page and the game in parallel. The wiki, simulator, casino, auction, codex and commander sheets arrive once the colony is on screen.","Start-page translations now come with the chosen language only."]]]},
   {v:"1.0.592",date:"2026-11-29",title:"Player safety, colony previews and battle reports",groups:[["Interface",["Explore current colony, troop and commander previews on the start page.","Compact battle report titles keep target names together."]],["Accounts",["Account deletion retries worlds that are temporarily unreachable and removes player names from archived results." ]],["Player safety",["Block senders and report individual messages from your inbox.","The casino is paused by default."]]]},
   {v:"1.0.590",date:"2026-11-28",title:"A livelier colony and map",groups:[["Game feel",["Tribe-specific colony ambience and mascot reactions to progress and incoming trouble.","Subtle battle report reveals, clearer movement markers and gentler weather effects that follow the Game Feel settings."]]]},
   {v:"1.0.589",date:"2026-11-28",title:"Safer signup and complete local fonts",groups:[["Accounts",["New accounts require a valid birth date showing that the player is at least 13. The date is checked transiently and is not saved."]],["Privacy and legal",["All interface fonts and language subsets are bundled locally with their licenses. The legal page now includes designated copyright-agent contact details and official registration guidance.","The privacy page explains the transient age check and distinguishes in-game battle replays from browsing-session recording. MarsL has no browsing-session replay service, marketing email flow or paid subscription renewal flow."]]]},
@@ -24414,7 +24415,7 @@ function renderGamePage() {
     }
   }
   if (i18n) { const at = source.indexOf("/*I18N*/") + 8; source = source.slice(0, at) + JSON.stringify(i18n).slice(1, -1) + source.slice(at); }
-  let gameFile = "";
+  let gameFile = "", cssFile = "";
   let html = source.split("/*GTRFILES*/{}").join(JSON.stringify(gtrFiles)).split("__VER__").join(GAME_VERSION)
     .split("__SRV__").join(thisServerName())
     .split("__TRIBES__").join(LANDING_TRIBES)
@@ -24422,6 +24423,19 @@ function renderGamePage() {
     .split("__ARTV__").join(ART_VERSION)
     .split("__SHOTV__").join(GAME_VERSION)
     .replace(/<(style|script)>\n([\s\S]*?)\n<\/\1>/g, (_, tag, body) => {
+      // 🎨 the start page links a stylesheet without the game-only rules; the complete one comes with the game file (lib/css-split.js)
+      if (tag === "style" && body.length > 100000 && !cssFile) {
+        let core = null;
+        try { core = splitCss(body, lazyPlan.css); } catch (e) { core = null; }
+        if (core) {
+          const fullHash = crypto.createHash("sha256").update(body).digest("hex").slice(0, 32);
+          const fullName = "lz-css-" + fullHash + ".css";
+          assets.set(fullName, { body, extension: "css", etag: 'W/"' + fullHash + '"' });
+          cssFile = "/game-assets/" + fullName;
+          body = core;
+        }
+      }
+      if (tag === "script") body = body.split('/*LZCSS*/""').join(JSON.stringify(cssFile));
       // 🧩 the big systems nobody needs at start come as chunk files of their own (lib/lazy-chunks.js); if the script ever has an
       // unexpected shape the split is skipped and the page ships whole
       if (tag === "script" && body.includes("/*LZFILES*/{}")) {
@@ -24458,7 +24472,7 @@ function renderGamePage() {
       return tag === "style" ? '<link rel="stylesheet" href="' + url + '">' : '<script src="' + url + '" onerror="marslLoad(this)" onload="marslScriptLoaded()"></script>';
     });
   // returning players ask for the game file together with the page (see the first script in <head>)
-  html = html.split('/*LZGAME*/""').join(JSON.stringify(gameFile));
+  html = html.split('/*LZGAME*/""').join(JSON.stringify(gameFile)).split('/*LZCSS*/""').join(JSON.stringify(gameFile ? cssFile : ""));
 
   gamePage = { html, assets };
   return gamePage;

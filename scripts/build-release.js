@@ -8,7 +8,8 @@ const imports = new Map([
   ['const nextRouteTime = require("./game/trade-schedule");', 'const nextRouteTime = ' + require('../game/trade-schedule').toString() + ';'],
   ['const PAGE = require("./client/game-page")(TRIBES, MONSTERS);', 'const PAGE = (' + gamePageTemplate.toString() + ')(TRIBES, MONSTERS);'],
   ['const { createGateway } = require("./lib/gateway");', 'const { createGateway } = (function () { var module = { exports: {} }; ' + fs.readFileSync(path.join(__dirname, '..', 'lib', 'gateway.js'), 'utf8') + '\nreturn module.exports; })();'],
-  ['const { splitLazy } = require("./lib/lazy-chunks");', 'const { splitLazy } = (function () { var module = { exports: {} }; ' + fs.readFileSync(path.join(__dirname, '..', 'lib', 'lazy-chunks.js'), 'utf8').replace("require('./lazy-plan.json')", () => JSON.stringify(require('../lib/lazy-plan.json'))) + '\nreturn module.exports; })();'],
+  ['const { splitCss } = require("./lib/css-split");', 'const { splitCss } = (function () { var module = { exports: {} }; ' + fs.readFileSync(path.join(__dirname, '..', 'lib', 'css-split.js'), 'utf8') + '\nreturn module.exports; })();'],
+  ['const { splitLazy, plan: lazyPlan } = require("./lib/lazy-chunks");', 'const { splitLazy, plan: lazyPlan } = (function () { var module = { exports: {} }; ' + fs.readFileSync(path.join(__dirname, '..', 'lib', 'lazy-chunks.js'), 'utf8').replace("require('./lazy-plan.json')", () => JSON.stringify(require('../lib/lazy-plan.json'))) + '\nreturn module.exports; })();'],
   ['const battleOdds = require("./game/battle-odds");', 'const battleOdds = ' + require('../game/battle-odds').toString() + ';'],
 ]);
 let source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');

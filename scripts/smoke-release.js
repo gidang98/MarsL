@@ -51,7 +51,7 @@ async function browserSmoke(base, playerCookies) {
       assert.equal(errors.length,0,device+': '+errors.join('; '));
       assert.ok(!new URL(page.url()).searchParams.has('_marsl_reload'));
       // the start page ships without the game code (lib/lazy-chunks.js): nothing behind the login is fetched before the browser is idle
-      const lazy = await page.evaluate(() => ({ split: !!(window.LZ_FILES && LZ_FILES.game), early: performance.getEntriesByType('resource').some(r => /\/lz-game-/.test(r.name) && r.startTime < 300) }));
+      const lazy = await page.evaluate(() => ({ split: !!(window.LZ_FILES && LZ_FILES.game && window.LZ_CSS), early: performance.getEntriesByType('resource').some(r => /\/lz-(game|css)-/.test(r.name) && r.startTime < 300) }));
       assert.ok(lazy.split, device + ': the game script was not split');
       assert.ok(!lazy.early, device + ': the game file was fetched eagerly for a visitor');
       await page.locator('[data-landing="register"]').first().click();
@@ -172,8 +172,8 @@ async function browserSmoke(base, playerCookies) {
         const gameErrors = []; gp.on('pageerror', e => gameErrors.push(String(e)));
         await gp.goto(base + '/', { waitUntil: 'domcontentloaded' });
         await gp.waitForFunction(() => window.__marslUp === 1 && document.body.classList.contains('in') && !!document.querySelector('[data-view]'), {}, { timeout: 45000 });
-        const boot = await gp.evaluate(() => ({ preload: !!document.querySelector('link[rel=preload][href*="lz-game-"]'), game: LZ_st.game === 1 }));
-        assert.ok(boot.preload && boot.game, device + ' returning player game file: ' + JSON.stringify(boot));
+        const boot = await gp.evaluate(() => ({ preload: !!document.querySelector('link[rel=preload][href*="lz-game-"]') && !!document.querySelector('link[rel=preload][href*="lz-css-"]'), game: LZ_st.game === 1, css: !!document.querySelector('link[rel=stylesheet][href*="lz-css-"]') }));
+        assert.ok(boot.preload && boot.game && boot.css, device + ' returning player game file: ' + JSON.stringify(boot));
         const views = await gp.evaluate(() => [...new Set([...document.querySelectorAll('nav [data-view], .nav [data-view]')].map(b => b.getAttribute('data-view')))]);
         assert.ok(views.length >= 3, device + ' game navigation: ' + views.join(','));
         for (const v of views) {

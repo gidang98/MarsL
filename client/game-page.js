@@ -5,7 +5,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f2784b">
-<script>try{var hh=new Date().getHours();document.documentElement.setAttribute("data-sky",hh>=20||hh<6?"night":"day")}catch(e){}try{var lzg=/*LZGAME*/"";if(lzg&&(sessionStorage.getItem("marsl_play")==="1"||localStorage.getItem("marsl_known")==="1")){var lzp=document.createElement("link");lzp.rel="preload";lzp.as="script";lzp.href=lzg;document.head.appendChild(lzp)}}catch(e){}</script>
+<script>try{var hh=new Date().getHours();document.documentElement.setAttribute("data-sky",hh>=20||hh<6?"night":"day")}catch(e){}try{var lzg=/*LZGAME*/"";if(lzg&&(sessionStorage.getItem("marsl_play")==="1"||localStorage.getItem("marsl_known")==="1")){var lzp=document.createElement("link");lzp.rel="preload";lzp.as="script";lzp.href=lzg;document.head.appendChild(lzp);var lzc=/*LZCSS*/"";if(lzc){var lzs=document.createElement("link");lzs.rel="preload";lzs.as="style";lzs.href=lzc;document.head.appendChild(lzs)}}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -8451,6 +8451,7 @@ function gtrLoad(code, done) {
 // the chunk is there. Called inside a click, key or form event, the whole event is replayed once the chunk is there, so nothing
 // half-runs. A sheet that is drawn too early shows "Loading…" and is drawn again.
 var LZ_FILES = /*LZFILES*/{}; // chunk name -> file
+var LZ_CSS = /*LZCSS*/"";    // the complete stylesheet (the page links one without the game-only rules), loaded with the game file
 var LZ_st = LZ_st || {};     // chunk name -> [callbacks] while loading, 1 when there, 0 when it failed
 var LZ_ev = 0, LZ_WAIT = { lz: 1 }, LZ_miss = null;
 function LZ_init(map, html) {
@@ -8521,16 +8522,33 @@ function LZ_load(ch, done) {
   if (!src || LZ_st[ch] === 1) return done && done(true);
   if (LZ_st[ch] && LZ_st[ch].push) { if (done) LZ_st[ch].push(done); return; }
   LZ_st[ch] = done ? [done] : [];
+  // the game file only counts as there together with the complete stylesheet
+  var parts = ch === "game" && LZ_CSS ? 2 : 1, okAll = true;
+  var part = function (ok) { okAll = okAll && ok; if (--parts) return; var q = LZ_st[ch]; LZ_st[ch] = okAll ? 1 : 0; q.forEach(function (f) { f(okAll); }); };
+  if (parts === 2) LZ_style(part);
   var tries = 0;
   (function go() {
     var sc = document.createElement("script");
     sc.src = tries ? src + "?r=" + tries : src;
-    sc.onload = function () { var q = LZ_st[ch]; LZ_st[ch] = 1; q.forEach(function (f) { f(true); }); };
+    sc.onload = function () { part(true); };
     sc.onerror = function () {
       if (++tries < 3) return setTimeout(go, tries * 1200);
-      var q = LZ_st[ch]; LZ_st[ch] = 0; q.forEach(function (f) { f(false); });
+      part(false);
     };
     document.head.appendChild(sc);
+  })();
+}
+// the complete stylesheet goes right after the page's own one, so every rule keeps its place in the cascade
+function LZ_style(done) {
+  var tries = 0;
+  (function go() {
+    var core = document.querySelector('link[rel="stylesheet"][href^="/game-assets/"]');
+    var ln = document.createElement("link");
+    ln.rel = "stylesheet";
+    ln.href = tries ? LZ_CSS + "?r=" + tries : LZ_CSS;
+    ln.onload = function () { done(true); };
+    ln.onerror = function () { ln.remove(); if (++tries < 3) return setTimeout(go, tries * 1200); done(false); };
+    if (core && core.parentNode) core.parentNode.insertBefore(ln, core.nextSibling); else document.head.appendChild(ln);
   })();
 }
 // the English key list of the translator arrives with the game chunk
