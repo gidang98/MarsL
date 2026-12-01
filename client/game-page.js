@@ -5,7 +5,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f2784b">
-<script>try{var hh=new Date().getHours();document.documentElement.setAttribute("data-sky",hh>=20||hh<6?"night":"day")}catch(e){}</script>
+<script>try{var hh=new Date().getHours();document.documentElement.setAttribute("data-sky",hh>=20||hh<6?"night":"day")}catch(e){}try{var lzg=/*LZGAME*/"";if(lzg&&(sessionStorage.getItem("marsl_play")==="1"||localStorage.getItem("marsl_known")==="1")){var lzp=document.createElement("link");lzp.rel="preload";lzp.as="script";lzp.href=lzg;document.head.appendChild(lzp);var lzc=/*LZCSS*/"";if(lzc){var lzs=document.createElement("link");lzs.rel="preload";lzs.as="style";lzs.href=lzc;document.head.appendChild(lzs)}}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4295,11 +4295,17 @@ body.trmode #app, body.trmode #side { cursor: text; }
   body.landing .sky .hill, body.landing .sky .crater, body.landing .sky .rover, body.landing .sky .ufo, body.landing .sky .rocket-bg, body.landing .sky .hopper, body.landing .sky .sun, body.landing .sky .moon { display: none; }
   @media (max-width: 700px) {
     body.landing .sky { background-image: url("/art/bg-login-m.webp?v=__ARTV__"); }
-    .boot { background-image: linear-gradient(180deg, rgba(20, 10, 40, 0) 55%, rgba(20, 10, 40, .72) 100%), url("/art/bg-loading-m.webp?v=__ARTV__"); }
   }
+  /* a thin bar at the top while the game file is still on its way after Play or Log in */
+  body.lz-wait { cursor: progress; }
+  body.lz-wait::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9999; background: linear-gradient(90deg, transparent, #ffd23f 40%, #f2784b 60%, transparent); background-size: 200% 100%; animation: lzbar 1.1s linear infinite; }
+  @keyframes lzbar { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+  @media (prefers-reduced-motion: reduce) { body.lz-wait::before { animation: none; background: #ffd23f; opacity: .8; } }
   .boot.fail { align-items: center; padding: 16px; }
   .boot.fail .panel { max-width: 360px; text-align: center; color: var(--ink); text-shadow: none; }
   .boot { position: fixed; inset: 0; z-index: 50; background: linear-gradient(180deg, rgba(20, 10, 40, 0) 55%, rgba(20, 10, 40, .72) 100%), #1b1330 url("/art/bg-loading.webp?v=__ARTV__") center / cover no-repeat; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14vh; color: #fff; font-weight: 800; text-shadow: 0 2px 6px #000; }
+  /* after the base rule, so phones fetch only the portrait picture */
+  @media (max-width: 700px) { .boot { background-image: linear-gradient(180deg, rgba(20, 10, 40, 0) 55%, rgba(20, 10, 40, .72) 100%), url("/art/bg-loading-m.webp?v=__ARTV__"); } }
   body:not(.landing) .sky .hill, body:not(.landing) .sky .crater, body:not(.landing) .sky .rover, body:not(.landing) .sky .ufo, body:not(.landing) .sky .rocket-bg, body:not(.landing) .sky .hopper { display: none; }
   @media (max-aspect-ratio: 1/1) {
     body:not(.landing) .sky { background-image: url("/art/backdrop-day-m.webp?v=__ARTV__"); }
@@ -5647,7 +5653,7 @@ function tickerPace() {
 // 🌍 Languages: the start page and the login screens can be shown in six languages.
 // Texts are looked up by their English wording, so the English code stays the source.
 var LANG_NAMES = { en: "English", de: "Deutsch", it: "Italiano", fr: "Français", tr: "Türkçe", es: "Español", ru: "Русский", vi: "Tiếng Việt", pt: "Português (Brasil)", id: "Bahasa Indonesia", pl: "Polski", cs: "Čeština", sk: "Slovenčina" };
-var I18N = {
+var I18N = {/*I18N*/
  "de": {
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Baue eine Kolonie.<br>Stelle ein Heer auf.<br>Gewinne den Mars gemeinsam.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, catch raiders in your traps and team up with an alliance to light the Aurora over Mars.": "Ein kostenloses Strategiespiel im Browser. Baue Weltraumkartoffeln an, trainiere Truthahn-Panzer, überfalle Monsterlager und verbünde dich mit einer Allianz, um die Aurora über dem Mars zu entzünden.",
@@ -6212,7 +6218,7 @@ var I18N = {
   "🔑 Log in": "🔑 Prihlásiť sa",
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nikdy nepoužívaj dôležité heslo! Vyber si také, ktoré nepoužívaš nikde inde."
  }
-};
+/*I18N_END*/};
 var activeLanguage;
 var translationRevision = 0;
 function curLang() {
@@ -8437,6 +8443,143 @@ function gtrLoad(code, done) {
     document.head.appendChild(s);
   })();
 }
+// 🧩 Code that is not needed yet comes as chunk files (lib/lazy-chunks.js, made when the page is served):
+//  • "game": everything behind the login. Visitors get only the start page and signup; the game file follows while they read
+//    (when the browser is idle, or at once when they reach for Play or Log in). Returning players request it together with this file.
+//  • the wiki, simulator, casino, auction, codex and commander sheets come when first opened, or idle once the colony is on screen.
+// Each function that lives in a chunk has a stub here (LZ_init). Called outside an event, the stub runs the real function as soon as
+// the chunk is there. Called inside a click, key or form event, the whole event is replayed once the chunk is there, so nothing
+// half-runs. A sheet that is drawn too early shows "Loading…" and is drawn again.
+var LZ_FILES = /*LZFILES*/{}; // chunk name -> file
+var LZ_CSS = /*LZCSS*/"";    // the complete stylesheet (the page links one without the game-only rules), loaded with the game file
+var LZ_st = LZ_st || {};     // chunk name -> [callbacks] while loading, 1 when there, 0 when it failed
+var LZ_ev = 0, LZ_WAIT = { lz: 1 }, LZ_miss = null;
+function LZ_init(map, html) {
+  LZ_st = LZ_st || {};
+  Object.keys(map).forEach(function (ch) {
+    map[ch].split(",").forEach(function (name) {
+      if (typeof window[name] === "function" && !window[name].__lz) return;
+      var f = function () { return LZ_stub(ch, name, html.indexOf("," + name + ",") >= 0, this, arguments); };
+      f.__lz = 1;
+      window[name] = f;
+    });
+  });
+  LZ_guard(document);
+  LZ_guard(window);
+}
+// event handlers run through a guard: a stub reached inside an event stops it, and the event runs again once its chunk is there
+function LZ_guard(target) {
+  var add = target.addEventListener, rem = target.removeEventListener, wrapped = new WeakMap();
+  target.addEventListener = function (type, fn, opt) {
+    if (typeof fn !== "function") return add.call(this, type, fn, opt);
+    var w = wrapped.get(fn);
+    if (!w) {
+      w = function (e) {
+        LZ_ev++;
+        var before = LZ_miss;
+        LZ_miss = null;
+        try { return fn.call(this, e); }
+        catch (x) {
+          if (x !== LZ_WAIT) throw x;
+          if (e && e.type === "submit" && e.preventDefault) e.preventDefault();
+        } finally {
+          LZ_ev--;
+          var ch = LZ_miss, self = this;
+          LZ_miss = before;
+          if (ch) LZ_need(ch, function () { fn.call(self, e); });
+        }
+      };
+      wrapped.set(fn, w);
+    }
+    return add.call(this, type, w, opt);
+  };
+  target.removeEventListener = function (type, fn, opt) { return rem.call(this, type, (typeof fn === "function" && wrapped.get(fn)) || fn, opt); };
+}
+function LZ_stub(ch, name, html, self, args) {
+  var f = window[name];
+  if (f && !f.__lz) return f.apply(self, args); // the chunk is there (a stub kept somewhere still works)
+  if (html) {
+    LZ_need(ch, function () { try { if (typeof renderSheet === "function" && data && sheet) renderSheet(); } catch (e) {} });
+    return '<p class="empty">Loading…</p>';
+  }
+  if (LZ_ev) { LZ_miss = LZ_miss || ch; throw LZ_WAIT; }
+  LZ_need(ch, function () { var g = window[name]; if (g && !g.__lz) g.apply(self, args); });
+}
+// runs done() once the chunk is there; the game chunk shows a quiet progress bar when it takes a moment, and a Retry if it fails
+function LZ_need(ch, done) {
+  if (!LZ_FILES[ch] || LZ_st[ch] === 1) return done && done();
+  var slow = ch === "game" ? setTimeout(function () { document.body.classList.add("lz-wait"); }, 300) : 0;
+  LZ_load(ch, function (ok) {
+    clearTimeout(slow);
+    if (ch === "game") document.body.classList.remove("lz-wait");
+    if (ok) return done && done();
+    if (ch === "game" && typeof showStartupError === "function") return showStartupError(new Error("The game files could not be loaded"), function () { LZ_need(ch, done); });
+    try { toast("Could not load this part of the game. Check the connection and try again."); } catch (e) {}
+  });
+}
+function LZ_load(ch, done) {
+  var src = LZ_FILES[ch];
+  if (!src || LZ_st[ch] === 1) return done && done(true);
+  if (LZ_st[ch] && LZ_st[ch].push) { if (done) LZ_st[ch].push(done); return; }
+  LZ_st[ch] = done ? [done] : [];
+  // the game file only counts as there together with the complete stylesheet
+  var parts = ch === "game" && LZ_CSS ? 2 : 1, okAll = true;
+  var part = function (ok) { okAll = okAll && ok; if (--parts) return; var q = LZ_st[ch]; LZ_st[ch] = okAll ? 1 : 0; q.forEach(function (f) { f(okAll); }); };
+  if (parts === 2) LZ_style(part);
+  var tries = 0;
+  (function go() {
+    var sc = document.createElement("script");
+    sc.src = tries ? src + "?r=" + tries : src;
+    sc.onload = function () { part(true); };
+    sc.onerror = function () {
+      if (++tries < 3) return setTimeout(go, tries * 1200);
+      part(false);
+    };
+    document.head.appendChild(sc);
+  })();
+}
+// the complete stylesheet goes right after the page's own one, so every rule keeps its place in the cascade
+function LZ_style(done) {
+  var tries = 0;
+  (function go() {
+    var core = document.querySelector('link[rel="stylesheet"][href^="/game-assets/"]');
+    var ln = document.createElement("link");
+    ln.rel = "stylesheet";
+    ln.href = tries ? LZ_CSS + "?r=" + tries : LZ_CSS;
+    ln.onload = function () { done(true); };
+    ln.onerror = function () { ln.remove(); if (++tries < 3) return setTimeout(go, tries * 1200); done(false); };
+    if (core && core.parentNode) core.parentNode.insertBefore(ln, core.nextSibling); else document.head.appendChild(ln);
+  })();
+}
+// the English key list of the translator arrives with the game chunk
+function GTR_KEYS(keys) { for (var i = 0; i < keys.length; i++) if (!GTR[keys[i]]) GTR[keys[i]] = []; }
+// visitors: the game file comes when the browser is idle (not on a data saver connection), or at once when they reach for the game
+var LZ_visit = false;
+function LZ_visitor() {
+  if (LZ_visit || !LZ_FILES.game) return;
+  LZ_visit = true;
+  var go = function () { LZ_load("game"); };
+  ["pointerdown", "focusin", "keydown"].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      var el = e.target && e.target.closest && e.target.closest("[data-landing], #authform, .auth, .srv-card, [data-srv]");
+      if (el) go();
+    }, { capture: true, passive: true });
+  });
+  var save = navigator.connection && navigator.connection.saveData;
+  if (save) return;
+  var idle = function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 6000 }); else setTimeout(go, 3000); };
+  if (document.readyState === "complete") setTimeout(idle, 1500); else addEventListener("load", function () { setTimeout(idle, 1500); });
+}
+// once the colony is on screen, the sheet chunks arrive one at a time while the browser is idle, so opening them later is instant
+function LZ_warm() {
+  var names = Object.keys(LZ_FILES).filter(function (k) { return k !== "game"; }), i = 0;
+  if (navigator.connection && navigator.connection.saveData) return;
+  (function next() {
+    if (i >= names.length) return;
+    var run = function () { LZ_load(names[i++], function () { setTimeout(next, 400); }); };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 10000 }); else setTimeout(run, 3000);
+  })();
+}
 var translationCatalog = Object.keys(GTR);
 var LANG_IDX = { de: 0, it: 1, fr: 2, tr: 3, es: 4, ru: 5, vi: 6, pt: 7, id: 8, pl: 9, cs: 10, sk: 11 };
 var trMiss = {}; // phrases the player met that have no translation yet
@@ -8625,7 +8768,7 @@ function langPicker(compact) {
 var landing = true;
 var LP_TRIBES = __TRIBES__;
 function lpPhone(name, alt, cls) {
-  return '<figure class="lp-phone' + (cls ? " " + cls : "") + '"><img src="/shots/' + name + '.webp?v=__SHOTV__" width="540" height="1080" alt="' + alt + '"' + (cls === "lp-front" ? "" : ' loading="lazy"') + "></figure>";
+  return '<figure class="lp-phone' + (cls ? " " + cls : "") + '"><img src="/shots/' + name + '.webp?v=__SHOTV__" width="540" height="1080" decoding="async" alt="' + alt + '"' + (cls === "lp-front" ? "" : ' loading="lazy"') + "></figure>";
 }
 function renderLanding() {
   document.body.classList.add("landing");
@@ -8641,7 +8784,7 @@ function renderLanding() {
   (config.servers || []).forEach(function (s) { lpOn += s.online || 0; lpAll += s.players || 0; });
   if (lpAll >= 50) h += '<p class="lp-live"><i></i>' + (lpOn >= 5 ? lpOn.toLocaleString("en-US") + " colonists online now · " : "") + lpAll.toLocaleString("en-US") + " colonists have landed</p>";
   h += langPicker(true);
-  h += '</div><div class="lp-art"><img class="lp-hero-img" src="/art/' + (FX_ART.t["bg-login"] ? "bg-login" : "hero") + '.webp?v=' + FX_ART.v + '" width="1531" height="1027" alt="Chickens, humans and aliens clash across the red sands of Mars">' + lpPhone("colony", "A developed Chicken colony", "lp-front") + "</div></section>";
+  h += '</div><div class="lp-art"><picture>' + (FX_ART.t["bg-login-m"] ? '<source media="(max-width:700px)" srcset="/art/bg-login-m.webp?v=' + FX_ART.v + '">' : "") + '<img class="lp-hero-img" fetchpriority="high" decoding="async" src="/art/' + (FX_ART.t["bg-login"] ? "bg-login" : "hero") + '.webp?v=' + FX_ART.v + '" width="1531" height="1027" alt="Chickens, humans and aliens clash across the red sands of Mars"></picture>' + lpPhone("colony", "A developed Chicken colony", "lp-front") + "</div></section>";
 
   var steps = [
     ["fields", "Build up", "Twelve fields around your dome produce wood, stone, metal and food around the clock, even while you sleep. Plan the next upgrades and they start by themselves."],
@@ -8665,7 +8808,7 @@ function renderLanding() {
   h += '<section class="lp-band"><h3>Pick the tribe that fits your day</h3><div class="lp-tribes">';
   LP_TRIBES.forEach(function (t) {
     var pl = t.play || { level: 1, effort: "" };
-    h += '<button type="button" class="lp-tribe" data-lp-tribe="' + t.key + '"><img class="lp-colony-preview" src="/shots/' + t.key + '.webp?v=__SHOTV__" width="740" height="370" alt="' + esc(t.name) + ' colony" loading="lazy">';
+    h += '<button type="button" class="lp-tribe" data-lp-tribe="' + t.key + '"><img class="lp-colony-preview" decoding="async" src="/shots/' + t.key + '.webp?v=__SHOTV__" width="740" height="370" alt="' + esc(t.name) + ' colony" loading="lazy">';
     h += "<b>" + esc(t.name) + (pl.level === 1 ? ' <em class="lp-best">Best first pick</em>' : "") + "</b>";
     h += '<span class="lp-lv lv' + pl.level + '">' + ["", "●○○ Easy", "●●○ Medium", "●●● Hard"][pl.level] + "</span>";
     h += "<p>" + esc(t.desc) + "</p>";
@@ -8915,6 +9058,7 @@ var hopState = null; // { t: link, name: main account name } while the tribe is 
 // new login always starts at the server selection)
 function playFlag(on) {
   try { if (on) sessionStorage.setItem("marsl_play", "1"); else sessionStorage.removeItem("marsl_play"); } catch (e) {}
+  try { if (on) localStorage.setItem("marsl_known", "1"); } catch (e) {}
 }
 function playing() {
   try { return sessionStorage.getItem("marsl_play") === "1"; } catch (e) { return false; }
@@ -8937,7 +9081,7 @@ function apost(url, body, after) {
 }
 function loadAcct() {
   srvJoin = false;
-  fetch("/api/acct").then(function (r) { return r.json(); }).then(function (d) { acct = d; renderAuth(); }).catch(function () { acct = { ok: false }; renderAuth(); });
+  fetch("/api/acct").then(function (r) { return r.json(); }).then(function (d) { acct = d; try { if (d && d.ok) localStorage.setItem("marsl_known", "1"); else localStorage.removeItem("marsl_known"); } catch (e) {} renderAuth(); }).catch(function () { acct = { ok: false }; renderAuth(); });
 }
 function hopTo(id) {
   apost("/api/hop", { server: id }, function (d) { if (d && d.url) { srvRemember(id); location.href = d.url; } });
@@ -14139,7 +14283,9 @@ function musicStep() {
   var nowT = Date.now(), cs = musicScene();
   if (cs !== MUSIC.cand) { MUSIC.cand = cs; MUSIC.since = nowT; }
   if (!MUSIC.stable || (MUSIC.cand !== MUSIC.stable && nowT - MUSIC.since >= 700)) MUSIC.stable = MUSIC.cand;
-  var w = MUSIC.on && sound.on && ctx ? musicWant(MUSIC.stable) : null, want = w ? w.key : "";
+  // a song is only fetched once the page has settled (a few seconds after the first tap, and after the colony has loaded), so it never competes with registration or startup
+  var calm = MUSIC.calmAt && nowT >= MUSIC.calmAt && (!loggedIn || !!data);
+  var w = MUSIC.on && sound.on && ctx && calm ? musicWant(MUSIC.stable) : null, want = w ? w.key : "";
   if (w && !MUSIC.live[want] && MUSIC.pool) {
     // a free player from the pool (each was started inside a tap, which is what iPhones require)
     var slot = null;
@@ -14203,19 +14349,21 @@ document.addEventListener("input", function (e) {
       MUSIC.pool = [];
       for (var i = 0; i < 3; i++) {
         var el = new Audio(), g = ctx.createGain();
-        g.gain.value = 0; el.preload = "auto"; el.setAttribute("playsinline", ""); el.src = SILENT;
+        g.gain.value = 0; el.preload = "none"; el.setAttribute("playsinline", ""); el.src = SILENT;
         try { ctx.createMediaElementSource(el).connect(g); g.connect(sound.master || ctx.destination); } catch (e) { MUSIC.pool = null; return; }
         var pr = el.play(); if (pr && pr.catch) pr.catch(function () {});
         MUSIC.pool.push({ el: el, g: g, busy: false });
       }
     }
     MUSIC.unlocked = true;
+    if (!MUSIC.calmAt) MUSIC.calmAt = Date.now() + (loggedIn ? 2500 : 6000);
     if (ctx.state === "running") evs.forEach(function (e) { document.removeEventListener(e, unlock, true); });
   }
   evs.forEach(function (e) { document.addEventListener(e, unlock, true); });
   document.addEventListener("visibilitychange", function () { MUSIC.hid = document.hidden; if (!document.hidden) MUSIC.dk = 0; else musicStep(); }); // coming back to the tab, the music eases in
   setInterval(function () { if (!document.hidden) musicStep(); }, 100);
-  musicLoad();
+  // the song list is a small request, but it still waits until the page is idle
+  if (window.requestIdleCallback) requestIdleCallback(musicLoad, { timeout: 4000 }); else setTimeout(musicLoad, 2500);
 })();
 
 // =====================================================================
@@ -18494,6 +18642,7 @@ function wikiChapter(W, tab) {
       rows: [
         ["Charge", "Everybody sends resources to the 4 🗼 pylons. Keep a few defenders at your colonies near them."],
         ["Link", "Colonies at most " + W.aurora.link + " tiles apart from the pylon to the 🚩. A broken link pauses ignition; after a recovery window it decays at half speed. A rival starting ignition replaces your progress."],
+        ["Teamwork", "A pylon shows how much of the charge each of your alliance members delivered (top five), and how much is still on the road, so you can split the rest between you."],
         ["Hold", "Fill the 🚩 with the best defenders you have, and keep reinforcements ready."],
         ["Sabotage", "Raid enemy pylons that are not finished yet to drain up to " + W.aurora.drain + "% of them."],
       ],
@@ -19249,6 +19398,7 @@ function pylonTileInfo(p, dist) {
   }
   (p.others || []).forEach(function (o) { facts.push(fact("👥 " + esc(o.name) + " " + (o.locked ? "⚡ full" : o.pct + "%"), o.locked ? "" : "gold", "Another alliance charging here")); });
   h += tipFacts(facts);
+  if (p.mine && p.givers && p.givers.length) h += '<p class="tip-note">👥 Delivered by ' + p.givers.map(function (g) { return (g.me ? "<b>You</b> " : esc(g.name) + " ") + shortNum(g.amount); }).join(" · ") + "</p>";
   if (!p.mine) {
     h += '<p class="tip-note">Only alliances can charge the pylons. Join or found one to take part.</p>';
   } else if (!p.locked) {
@@ -20279,6 +20429,7 @@ function loadColony(auto, startup) {
       tickAt = Date.now();
       renderColony(d);
       if (first && !d.tutorial && !d.onboarding && tut.step < 0) setTimeout(startTutorial, 600);
+      if (first) LZ_warm();
     });
   }).catch(function (err) { if (startup) throw err; if (!auto) toast('Could not refresh. Check your connection and try again.'); }).finally(function () { if (request === colonyRequest) colonyLoading = false; });
 }
@@ -22675,10 +22826,10 @@ function startGame() {
       setTimeout(function () { toast("✅ Email confirmed. Welcome to Mars!"); }, 1500);
     }
     tribes = LP_TRIBES;
-    if (hopState) return hopEnter("");
-    if (config.accounts && !playing()) return renderAuth();
+    if (hopState) { LZ_need("game", function () { hopEnter(""); }); return; }
+    if (config.accounts && !playing()) { renderAuth(); LZ_visitor(); return; }
     startupStage = "colony data";
-    return loadColony(false, true);
+    LZ_need("game", function () { loadColony(false, true); });
   }).catch(function (err) { showStartupError(err, startGame); });
 }
 gtrLoad(curLang(), startGame);

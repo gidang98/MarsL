@@ -25,6 +25,9 @@ for (const bundle of bundles) {
   for (const cssName of bundle.css) {
     const sourcePath = path.join(packageDir, cssName);
     let css = fs.readFileSync(sourcePath, 'utf8');
+    // every browser the game supports reads WOFF2, so the older WOFF copies are dropped from the CSS and from the folder
+    css = css.replace(/,\s*url\(['"]?[^)'"]+\.woff['"]?\)\s*format\(['"]woff['"]\)/g, '');
+    assert.ok(!/\.woff['")]/.test(css), bundle.package + '/' + cssName + ' still references a .woff file');
     const references = [...css.matchAll(/url\(['"]?(\.\/files\/[^)'"?]+)['"]?\)/g)].map(match => match[1]);
     assert.ok(references.length > 0, bundle.package + '/' + cssName + ' has no font files');
     for (const reference of references) {

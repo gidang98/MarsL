@@ -17,7 +17,7 @@ async function freePort() {
   return port;
 }
 
-async function browserSmoke(base) {
+async function browserSmoke(base, playerCookies) {
   const { chromium, webkit, devices } = require('playwright');
   for (const [engine, device] of [[chromium,'Pixel 7'],[webkit,'iPhone 13']]) {
     const browser=await engine.launch({headless:true});
@@ -37,9 +37,23 @@ async function browserSmoke(base) {
         return route.continue();
       });
       await page.goto(base+'/',{waitUntil:'domcontentloaded'});
-      await page.waitForFunction(()=>window.__marslUp===1 && !!document.querySelector('#app .lp, #app .panel.auth:not(.boot .auth)'),{},{timeout:45000});
+      try {
+        await page.waitForFunction(()=>window.__marslUp===1 && !!document.querySelector('#app .lp, #app .panel.auth:not(.boot .auth)'),{},{timeout:45000});
+      } catch (error) {
+        // say what the page was doing, so a slow or stuck start can be told apart from a broken one
+        const state = await page.evaluate(() => ({
+          url: location.href, up: window.__marslUp || 0, ready: document.readyState,
+          app: (document.getElementById('app') || {}).innerText?.slice(0, 160),
+          assets: performance.getEntriesByType('resource').filter(r => r.name.includes('/game-assets/') || r.name.includes('/api/')).map(r => new URL(r.name).pathname.slice(0, 40) + ' ' + Math.round(r.startTime) + '+' + Math.round(r.duration) + 'ms ' + (r.responseStatus || '')),
+        })).catch(e => ({ evaluate: String(e) }));
+        throw new Error(device + ' start page did not come up: ' + JSON.stringify(state) + ' errors: ' + errors.join('; '), { cause: error });
+      }
       assert.equal(errors.length,0,device+': '+errors.join('; '));
       assert.ok(!new URL(page.url()).searchParams.has('_marsl_reload'));
+      // the start page ships without the game code (lib/lazy-chunks.js): nothing behind the login is fetched before the browser is idle
+      const lazy = await page.evaluate(() => ({ split: !!(window.LZ_FILES && LZ_FILES.game && window.LZ_CSS), early: performance.getEntriesByType('resource').some(r => /\/lz-(game|css)-/.test(r.name) && r.startTime < 300) }));
+      assert.ok(lazy.split, device + ': the game script was not split');
+      assert.ok(!lazy.early, device + ': the game file was fetched eagerly for a visitor');
       await page.locator('[data-landing="register"]').first().click();
       await page.waitForSelector('#authform #dob');
       const ageControl = await page.locator('#dob').evaluate(input => {
@@ -54,6 +68,8 @@ async function browserSmoke(base) {
       assert.ok(ageControl.required && ageControl.max === ageControl.expectedMax && ageControl.rejectsUnderage && ageControl.acceptsBoundary, device + ' age control');
       const fontOrigins = await page.evaluate(() => performance.getEntriesByType('resource').filter(r => /\/fonts(?:\.css|\/)/.test(r.name)).map(r => new URL(r.name).origin));
       assert.ok(fontOrigins.every(origin => origin === new URL(base).origin), device + ' external font request');
+      // the checks below call game functions directly, so the game file must be there first
+      await page.evaluate(() => new Promise((resolve, reject) => { LZ_need('game', resolve); setTimeout(() => reject(new Error('game file timeout')), 30000); }));
       if (process.env.BUILDING_ART_SMOKE === '1') {
         // Use the real building-list renderer and stylesheet with isolated fixture data.
         const fixtures = require('../assets/buildings/manifest.json').sprites;
@@ -128,10 +144,11 @@ async function browserSmoke(base) {
         }),device+' low-intensity report reveal');
         await page.emulateMedia({reducedMotion:'reduce'});
         try {
-          // Media preference changes do not have to coincide with an animation frame.
-          await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          // Media preference changes do not have to coincide with an animation frame, but the browser only delivers the
+          // change event during a rendering update: ask for a frame on every check so an idle page cannot hold it back.
+          await page.waitForFunction(() => { requestAnimationFrame(() => {}); return matchMedia('(prefers-reduced-motion: reduce)').matches &&
             document.documentElement.getAttribute('data-juice') === 'off' &&
-            !document.querySelector('.report-body').getAnimations().length, null,
+            !document.querySelector('.report-body').getAnimations().length; }, null,
           { polling: 50, timeout: 8000 });
         } catch (error) {
           const state = await page.evaluate(() => ({
@@ -147,6 +164,32 @@ async function browserSmoke(base) {
       }
       await context.close();
       console.log(device+' browser stale-shell recovery passed');
+      if (playerCookies) {
+        // a returning player: the game file comes together with the page, the colony opens, every view and the lazy sheets work
+        const game = await browser.newContext({ ...devices[device] });
+        await game.addCookies(playerCookies.split(/;\s*/).filter(Boolean).map(pair => { const i = pair.indexOf('='); return { name: pair.slice(0, i), value: pair.slice(i + 1), url: base }; }));
+        await game.addInitScript(() => { try { sessionStorage.setItem('marsl_play', '1'); } catch (e) {} });
+        const gp = await game.newPage();
+        const gameErrors = []; gp.on('pageerror', e => gameErrors.push(String(e)));
+        await gp.goto(base + '/', { waitUntil: 'domcontentloaded' });
+        await gp.waitForFunction(() => window.__marslUp === 1 && document.body.classList.contains('in') && !!document.querySelector('[data-view]'), {}, { timeout: 45000 });
+        const boot = await gp.evaluate(() => ({ preload: !!document.querySelector('link[rel=preload][href*="lz-game-"]') && !!document.querySelector('link[rel=preload][href*="lz-css-"]'), game: LZ_st.game === 1, css: !!document.querySelector('link[rel=stylesheet][href*="lz-css-"]') }));
+        assert.ok(boot.preload && boot.game && boot.css, device + ' returning player game file: ' + JSON.stringify(boot));
+        const views = await gp.evaluate(() => [...new Set([...document.querySelectorAll('nav [data-view], .nav [data-view]')].map(b => b.getAttribute('data-view')))]);
+        assert.ok(views.length >= 3, device + ' game navigation: ' + views.join(','));
+        for (const v of views) {
+          await gp.locator('nav [data-view="' + v + '"], .nav [data-view="' + v + '"]').first().click();
+          await gp.waitForTimeout(500);
+        }
+        await gp.evaluate(() => new Promise(resolve => { LZ_warm(); (function wait() { if (Object.keys(LZ_FILES).every(k => LZ_st[k] === 1)) return resolve(); setTimeout(wait, 100); })(); }));
+        const stubs = await gp.evaluate(() => Object.keys(window).filter(k => { try { return typeof window[k] === 'function' && window[k].__lz; } catch (e) { return false; } }));
+        assert.deepEqual(stubs, [], device + ' functions still waiting for a chunk');
+        await gp.evaluate(() => { openSheet('overview', null); });
+        await gp.waitForTimeout(400);
+        assert.deepEqual(gameErrors, [], device + ' game runtime errors');
+        await game.close();
+        console.log(device + ' returning player: ' + views.length + ' views, all lazy chunks and no runtime errors');
+      }
     } finally {await browser.close();}
   }
 }
@@ -369,7 +412,7 @@ async function smoke(serverId) {
       assert.equal(archive.prepare("SELECT id FROM accounts WHERE username = 'SafetySender'").get(), undefined);
       assert.equal(archive.prepare("SELECT COUNT(*) AS n FROM player_reports WHERE message_id = ?").get(delivered.id).n, 0);
     } finally { archive.close(); }
-    if (process.env.BROWSER_SMOKE === '1') await browserSmoke(base);
+    if (process.env.BROWSER_SMOKE === '1') await browserSmoke(base, colony.cookies);
     console.log(serverId + ' ' + config.version + ' boot, assets, authenticated pages, indexes, unread bulk action and owner timings passed');
   } catch (error) {
     console.error(output.replace(/Owner code:.*$/gm, 'Owner code: [redacted]'));
