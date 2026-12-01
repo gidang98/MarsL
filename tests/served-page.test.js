@@ -1,0 +1,53 @@
+// tests/served-page.test.js - the page as the server delivers it: public core, chunk files and one file per language
+const { test, describe } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const zlib = require('zlib');
+const { splitLazy } = require('../lib/lazy-chunks');
+
+function render() {
+  const src = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8');
+  const a = src.indexOf('function renderGamePage()');
+  const b = src.indexOf('\n}\n', a) + 3;
+  const PAGE = require('../client/game-page')({}, {});
+  const ctx = {
+    splitLazy, PAGE, crypto, gamePage: null, GAME_VERSION: 'T', ART_VERSION: '1', thisServerName: () => 'S', LANDING_TRIBES: '[]', artJson: () => '{"v":"1","t":{}}',
+    TR_LANG_ORDER: ['de', 'it', 'fr', 'tr', 'es', 'ru', 'vi', 'pt', 'id', 'pl', 'cs', 'sk'],
+  };
+  return new Function(...Object.keys(ctx), src.slice(a, b) + ';return renderGamePage();')(...Object.values(ctx));
+}
+
+describe('served page', () => {
+  const page = render();
+  const files = [...page.assets.entries()];
+  const core = files.find(([k, v]) => v.extension === 'js' && /^[0-9a-f]{64}\.js$/.test(k) && v.body.includes('LZ_init('));
+  const game = files.find(([k]) => k.startsWith('lz-game-'));
+
+  test('the page is split into a public core and a game file', () => {
+    assert.ok(core, 'public core');
+    assert.ok(game, 'game file');
+    for (const [name, asset] of files) if (asset.extension === 'js') new Function(asset.body), name;
+    const gz = zlib.gzipSync(core[1].body).length;
+    assert.ok(gz < 160000, 'public core is ' + gz + ' bytes gzipped');
+  });
+
+  test('returning players request the game file from the first script in <head>', () => {
+    assert.ok(page.html.includes('var lzg="/game-assets/' + game[0] + '"'));
+    assert.ok(page.html.indexOf('lzg=') < page.html.indexOf('<script src="/game-assets/'));
+  });
+
+  test('each language file carries its own start-page table; the core carries none', () => {
+    assert.ok(!core[1].body.includes('Baue eine Kolonie'), 'start-page translations left in the core');
+    const de = files.find(([k]) => k.startsWith('gtr-de-'))[1].body;
+    assert.ok(de.startsWith('GTR_LOAD(0,'));
+    assert.match(de, /\nI18N\["de"\]=\{"\\u003ch2>Build a colony\./);
+    assert.ok(de.includes('Baue eine Kolonie'));
+  });
+
+  test('the English key list travels with the game file', () => {
+    assert.match(game[1].body, /\nGTR_KEYS\(\["/);
+    assert.ok(!/"Rename your colony":\[\]/.test(core[1].body));
+  });
+});

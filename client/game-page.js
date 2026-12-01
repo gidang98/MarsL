@@ -5,7 +5,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f2784b">
-<script>try{var hh=new Date().getHours();document.documentElement.setAttribute("data-sky",hh>=20||hh<6?"night":"day")}catch(e){}</script>
+<script>try{var hh=new Date().getHours();document.documentElement.setAttribute("data-sky",hh>=20||hh<6?"night":"day")}catch(e){}try{var lzg=/*LZGAME*/"";if(lzg&&(sessionStorage.getItem("marsl_play")==="1"||localStorage.getItem("marsl_known")==="1")){var lzp=document.createElement("link");lzp.rel="preload";lzp.as="script";lzp.href=lzg;document.head.appendChild(lzp)}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4296,6 +4296,11 @@ body.trmode #app, body.trmode #side { cursor: text; }
   @media (max-width: 700px) {
     body.landing .sky { background-image: url("/art/bg-login-m.webp?v=__ARTV__"); }
   }
+  /* a thin bar at the top while the game file is still on its way after Play or Log in */
+  body.lz-wait { cursor: progress; }
+  body.lz-wait::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9999; background: linear-gradient(90deg, transparent, #ffd23f 40%, #f2784b 60%, transparent); background-size: 200% 100%; animation: lzbar 1.1s linear infinite; }
+  @keyframes lzbar { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+  @media (prefers-reduced-motion: reduce) { body.lz-wait::before { animation: none; background: #ffd23f; opacity: .8; } }
   .boot.fail { align-items: center; padding: 16px; }
   .boot.fail .panel { max-width: 360px; text-align: center; color: var(--ink); text-shadow: none; }
   .boot { position: fixed; inset: 0; z-index: 50; background: linear-gradient(180deg, rgba(20, 10, 40, 0) 55%, rgba(20, 10, 40, .72) 100%), #1b1330 url("/art/bg-loading.webp?v=__ARTV__") center / cover no-repeat; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14vh; color: #fff; font-weight: 800; text-shadow: 0 2px 6px #000; }
@@ -5648,7 +5653,7 @@ function tickerPace() {
 // 🌍 Languages: the start page and the login screens can be shown in six languages.
 // Texts are looked up by their English wording, so the English code stays the source.
 var LANG_NAMES = { en: "English", de: "Deutsch", it: "Italiano", fr: "Français", tr: "Türkçe", es: "Español", ru: "Русский", vi: "Tiếng Việt", pt: "Português (Brasil)", id: "Bahasa Indonesia", pl: "Polski", cs: "Čeština", sk: "Slovenčina" };
-var I18N = {
+var I18N = {/*I18N*/
  "de": {
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Baue eine Kolonie.<br>Stelle ein Heer auf.<br>Gewinne den Mars gemeinsam.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, catch raiders in your traps and team up with an alliance to light the Aurora over Mars.": "Ein kostenloses Strategiespiel im Browser. Baue Weltraumkartoffeln an, trainiere Truthahn-Panzer, überfalle Monsterlager und verbünde dich mit einer Allianz, um die Aurora über dem Mars zu entzünden.",
@@ -6213,7 +6218,7 @@ var I18N = {
   "🔑 Log in": "🔑 Prihlásiť sa",
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nikdy nepoužívaj dôležité heslo! Vyber si také, ktoré nepoužívaš nikde inde."
  }
-};
+/*I18N_END*/};
 var activeLanguage;
 var translationRevision = 0;
 function curLang() {
@@ -8438,43 +8443,119 @@ function gtrLoad(code, done) {
     document.head.appendChild(s);
   })();
 }
-// Big systems nobody needs at start (wiki, simulator, casino, auction, codex, commanders) are served as chunk files. The page keeps a stub
-// for each of their functions (added when the page is served, see lib/lazy-chunks.js); the first call fetches the chunk, then runs the real one.
+// 🧩 Code that is not needed yet comes as chunk files (lib/lazy-chunks.js, made when the page is served):
+//  • "game": everything behind the login. Visitors get only the start page and signup; the game file follows while they read
+//    (when the browser is idle, or at once when they reach for Play or Log in). Returning players request it together with this file.
+//  • the wiki, simulator, casino, auction, codex and commander sheets come when first opened, or idle once the colony is on screen.
+// Each function that lives in a chunk has a stub here (LZ_init). Called outside an event, the stub runs the real function as soon as
+// the chunk is there. Called inside a click, key or form event, the whole event is replayed once the chunk is there, so nothing
+// half-runs. A sheet that is drawn too early shows "Loading…" and is drawn again.
 var LZ_FILES = /*LZFILES*/{}; // chunk name -> file
-var LZ_st = {};
+var LZ_st = LZ_st || {};     // chunk name -> [callbacks] while loading, 1 when there, 0 when it failed
+var LZ_ev = 0, LZ_WAIT = { lz: 1 }, LZ_miss = null;
+function LZ_init(map, html) {
+  LZ_st = LZ_st || {};
+  Object.keys(map).forEach(function (ch) {
+    map[ch].split(",").forEach(function (name) {
+      if (typeof window[name] === "function" && !window[name].__lz) return;
+      var f = function () { return LZ_stub(ch, name, html.indexOf("," + name + ",") >= 0, this, arguments); };
+      f.__lz = 1;
+      window[name] = f;
+    });
+  });
+  LZ_guard(document);
+  LZ_guard(window);
+}
+// event handlers run through a guard: a stub reached inside an event stops it, and the event runs again once its chunk is there
+function LZ_guard(target) {
+  var add = target.addEventListener, rem = target.removeEventListener, wrapped = new WeakMap();
+  target.addEventListener = function (type, fn, opt) {
+    if (typeof fn !== "function") return add.call(this, type, fn, opt);
+    var w = wrapped.get(fn);
+    if (!w) {
+      w = function (e) {
+        LZ_ev++;
+        var before = LZ_miss;
+        LZ_miss = null;
+        try { return fn.call(this, e); }
+        catch (x) {
+          if (x !== LZ_WAIT) throw x;
+          if (e && e.type === "submit" && e.preventDefault) e.preventDefault();
+        } finally {
+          LZ_ev--;
+          var ch = LZ_miss, self = this;
+          LZ_miss = before;
+          if (ch) LZ_need(ch, function () { fn.call(self, e); });
+        }
+      };
+      wrapped.set(fn, w);
+    }
+    return add.call(this, type, w, opt);
+  };
+  target.removeEventListener = function (type, fn, opt) { return rem.call(this, type, (typeof fn === "function" && wrapped.get(fn)) || fn, opt); };
+}
+function LZ_stub(ch, name, html, self, args) {
+  var f = window[name];
+  if (f && !f.__lz) return f.apply(self, args); // the chunk is there (a stub kept somewhere still works)
+  if (html) {
+    LZ_need(ch, function () { try { if (typeof renderSheet === "function" && data && sheet) renderSheet(); } catch (e) {} });
+    return '<p class="empty">Loading…</p>';
+  }
+  if (LZ_ev) { LZ_miss = LZ_miss || ch; throw LZ_WAIT; }
+  LZ_need(ch, function () { var g = window[name]; if (g && !g.__lz) g.apply(self, args); });
+}
+// runs done() once the chunk is there; the game chunk shows a quiet progress bar when it takes a moment, and a Retry if it fails
+function LZ_need(ch, done) {
+  if (!LZ_FILES[ch] || LZ_st[ch] === 1) return done && done();
+  var slow = ch === "game" ? setTimeout(function () { document.body.classList.add("lz-wait"); }, 300) : 0;
+  LZ_load(ch, function (ok) {
+    clearTimeout(slow);
+    if (ch === "game") document.body.classList.remove("lz-wait");
+    if (ok) return done && done();
+    if (ch === "game" && typeof showStartupError === "function") return showStartupError(new Error("The game files could not be loaded"), function () { LZ_need(ch, done); });
+    try { toast("Could not load this part of the game. Check the connection and try again."); } catch (e) {}
+  });
+}
 function LZ_load(ch, done) {
   var src = LZ_FILES[ch];
-  if (!src || LZ_st[ch] === 1) return done && done();
-  var fresh = !LZ_st[ch];
-  if (fresh) LZ_st[ch] = [];
-  if (LZ_st[ch].push) { if (done) LZ_st[ch].push(done); }
-  if (!fresh) return;
+  if (!src || LZ_st[ch] === 1) return done && done(true);
+  if (LZ_st[ch] && LZ_st[ch].push) { if (done) LZ_st[ch].push(done); return; }
+  LZ_st[ch] = done ? [done] : [];
   var tries = 0;
   (function go() {
     var sc = document.createElement("script");
     sc.src = tries ? src + "?r=" + tries : src;
-    sc.onload = function () { var q = LZ_st[ch]; LZ_st[ch] = 1; q.forEach(function (f) { f(); }); };
+    sc.onload = function () { var q = LZ_st[ch]; LZ_st[ch] = 1; q.forEach(function (f) { f(true); }); };
     sc.onerror = function () {
       if (++tries < 3) return setTimeout(go, tries * 1200);
-      LZ_st[ch] = 0;
-      try { if (typeof toast === "function") toast("Could not load this part of the game. Check the connection and try again."); } catch (e) {}
+      var q = LZ_st[ch]; LZ_st[ch] = 0; q.forEach(function (f) { f(false); });
     };
     document.head.appendChild(sc);
   })();
 }
-function LZ_stub(ch, name, html, self, args) {
-  var f = window[name];
-  if (LZ_st[ch] === 1 && f && !f.__lz) return f.apply(self, args);
-  LZ_load(ch, function () {
-    if (html) { try { if (data && sheet) renderSheet(); } catch (e) {} return; }
-    var g = window[name];
-    if (g && !g.__lz) g.apply(self, args);
+// the English key list of the translator arrives with the game chunk
+function GTR_KEYS(keys) { for (var i = 0; i < keys.length; i++) if (!GTR[keys[i]]) GTR[keys[i]] = []; }
+// visitors: the game file comes when the browser is idle (not on a data saver connection), or at once when they reach for the game
+var LZ_visit = false;
+function LZ_visitor() {
+  if (LZ_visit || !LZ_FILES.game) return;
+  LZ_visit = true;
+  var go = function () { LZ_load("game"); };
+  ["pointerdown", "focusin", "keydown"].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      var el = e.target && e.target.closest && e.target.closest("[data-landing], #authform, .auth, .srv-card, [data-srv]");
+      if (el) go();
+    }, { capture: true, passive: true });
   });
-  return html ? '<p class="empty">Loading…</p>' : undefined;
+  var save = navigator.connection && navigator.connection.saveData;
+  if (save) return;
+  var idle = function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 6000 }); else setTimeout(go, 3000); };
+  if (document.readyState === "complete") setTimeout(idle, 1500); else addEventListener("load", function () { setTimeout(idle, 1500); });
 }
-// once the colony is on screen, the chunks arrive one at a time while the browser is idle, so opening them later is instant
+// once the colony is on screen, the sheet chunks arrive one at a time while the browser is idle, so opening them later is instant
 function LZ_warm() {
-  var names = Object.keys(LZ_FILES), i = 0;
+  var names = Object.keys(LZ_FILES).filter(function (k) { return k !== "game"; }), i = 0;
+  if (navigator.connection && navigator.connection.saveData) return;
   (function next() {
     if (i >= names.length) return;
     var run = function () { LZ_load(names[i++], function () { setTimeout(next, 400); }); };
@@ -8959,6 +9040,7 @@ var hopState = null; // { t: link, name: main account name } while the tribe is 
 // new login always starts at the server selection)
 function playFlag(on) {
   try { if (on) sessionStorage.setItem("marsl_play", "1"); else sessionStorage.removeItem("marsl_play"); } catch (e) {}
+  try { if (on) localStorage.setItem("marsl_known", "1"); } catch (e) {}
 }
 function playing() {
   try { return sessionStorage.getItem("marsl_play") === "1"; } catch (e) { return false; }
@@ -8981,7 +9063,7 @@ function apost(url, body, after) {
 }
 function loadAcct() {
   srvJoin = false;
-  fetch("/api/acct").then(function (r) { return r.json(); }).then(function (d) { acct = d; renderAuth(); }).catch(function () { acct = { ok: false }; renderAuth(); });
+  fetch("/api/acct").then(function (r) { return r.json(); }).then(function (d) { acct = d; try { if (d && d.ok) localStorage.setItem("marsl_known", "1"); else localStorage.removeItem("marsl_known"); } catch (e) {} renderAuth(); }).catch(function () { acct = { ok: false }; renderAuth(); });
 }
 function hopTo(id) {
   apost("/api/hop", { server: id }, function (d) { if (d && d.url) { srvRemember(id); location.href = d.url; } });
@@ -22724,10 +22806,10 @@ function startGame() {
       setTimeout(function () { toast("✅ Email confirmed. Welcome to Mars!"); }, 1500);
     }
     tribes = LP_TRIBES;
-    if (hopState) return hopEnter("");
-    if (config.accounts && !playing()) return renderAuth();
+    if (hopState) { LZ_need("game", function () { hopEnter(""); }); return; }
+    if (config.accounts && !playing()) { renderAuth(); LZ_visitor(); return; }
     startupStage = "colony data";
-    return loadColony(false, true);
+    LZ_need("game", function () { loadColony(false, true); });
   }).catch(function (err) { showStartupError(err, startGame); });
 }
 gtrLoad(curLang(), startGame);

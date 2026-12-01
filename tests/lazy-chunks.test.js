@@ -2,7 +2,8 @@
 const { test, describe } = require('node:test');
 const assert = require('node:assert');
 const vm = require('node:vm');
-const { splitLazy, chunkOf, HTML_RETURN } = require('../lib/lazy-chunks');
+const { splitLazy, chunkOf, HTML_RETURN, CHUNKS, ALWAYS_CORE } = require('../lib/lazy-chunks');
+const plan = require('../lib/lazy-plan.json');
 
 const page = require('../client/game-page')({}, {});
 const main = /<script>\n((?:if \(window\.__marslUp\)[^\n]*\n)?[\s\S]*?\/\*LZFILES\*\/\{\}[\s\S]*?)\n<\/script>\s*<\/body>/.exec(page);
@@ -12,19 +13,24 @@ describe('lazy chunks', () => {
     assert.ok(main, 'main game script not found');
     const out = splitLazy(main[1]);
     assert.ok(out, 'splitLazy must accept the real script');
-    assert.deepEqual(Object.keys(out.chunks).sort(), ['auction', 'casino', 'codex', 'commanders', 'guide', 'sim']);
+    assert.deepEqual(Object.keys(out.chunks).sort(), ['auction', 'casino', 'codex', 'commanders', 'game', 'guide', 'sim']);
+    assert.ok(out.core.startsWith('LZ_init('), 'the stubs must be made before anything else runs');
   });
 
   test('the core and every chunk are valid scripts and nothing is lost or doubled', () => {
     const out = splitLazy(main[1]);
     for (const code of [out.core, ...Object.values(out.chunks)]) new vm.Script(code);
-    const all = Object.values(out.names).flat();
-    assert.equal(new Set(all).size, all.length, 'a function was cut twice');
+    const all = [...new Set(Object.values(out.names).flat())];
+    // a name declared twice (the later one wins) must stay together, in its order, in one chunk
+    for (const name of all) assert.equal(Object.keys(out.names).filter((k) => out.names[k].includes(name)).length, 1, name + ' is split across chunks');
     for (const name of all) {
       const defs = (out.core.match(new RegExp('\\nfunction ' + name + '\\(', 'g')) || []).length;
-      assert.equal(defs, 1, name + ' must keep exactly one stub in the core');
+      assert.equal(defs, 0, name + ' must not stay in the core');
       const real = Object.values(out.chunks).filter((c) => new RegExp('(^|\\n)function ' + name + '\\(').test(c)).length;
       assert.equal(real, 1, name + ' must be defined in exactly one chunk');
+      const before = (main[1].match(new RegExp('\\nfunction ' + name + '\\(', 'g')) || []).length;
+      const after = (Object.values(out.chunks).join('').match(new RegExp('(^|\\n)function ' + name + '\\(', 'g')) || []).length;
+      assert.equal(after, before, name + ' lost a declaration');
     }
     // the chunks hold function declarations only
     for (const [key, code] of Object.entries(out.chunks)) {
@@ -39,7 +45,8 @@ describe('lazy chunks', () => {
     const coreOnly = out.core.slice(0, stubsAt);
     // used for its value only inside the controls of a sheet that is drawn by the same chunk, so the chunk is always there by then
     const SHEET_ONLY = new Set(['simFresh']);
-    for (const name of Object.values(out.names).flat()) {
+    const sheetNames = Object.keys(out.names).filter((k) => k !== 'game').map((k) => out.names[k]).flat();
+    for (const name of sheetNames) {
       if (HTML_RETURN.test(name) || SHEET_ONLY.has(name)) continue;
       const re = new RegExp('(^|[^\\w.$])' + name + '\\(', 'g');
       let m;
@@ -52,8 +59,20 @@ describe('lazy chunks', () => {
     }
   });
 
+  test('the game plan is current and never lists what must stay', () => {
+    const fns = new Set([...main[1].matchAll(/\nfunction (\w+)\(/g)].map((m) => m[1]));
+    const stale = plan.game.filter((n) => !fns.has(n));
+    assert.ok(stale.length <= plan.game.length * 0.1, 'lib/lazy-plan.json is out of date, run scripts/plan-lazy-chunks.js: ' + stale.slice(0, 10).join(', '));
+    for (const n of plan.game) {
+      assert.ok(!ALWAYS_CORE.test(n), n + ' must stay in the core');
+      assert.ok(!Object.values(CHUNKS).some((re) => re.test(n)), n + ' belongs to a sheet chunk');
+    }
+    for (const n of ['renderLanding', 'renderAuth', 'submitAuth', 'renderServers', 'setHTML', 'esc', 'trStr', 'toast']) assert.ok(!plan.game.includes(n), n + ' is needed by the start page');
+  });
+
   test('a script of an unexpected shape is left whole', () => {
     assert.equal(splitLazy('\nfunction wikiSheet() {\nvar x = 1;\nvar y = 2;\n'), null);
+    assert.equal(splitLazy('\nfunction wikiSheet() {\n  var s = `\n}\n`;\n}\n'), null, 'a cut inside a template string is refused');
     assert.equal(splitLazy('\nfunction wikiSheet() {\nreturn 1;\nlet z;\n}\n'), null);
   });
 

@@ -18325,7 +18325,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
-  {v:"1.0.595",date:"2026-12-01",title:"A lighter start",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The wiki, battle simulator, casino, auction, codex and commander sheets are separate downloads that arrive once the colony is on screen, so the first download is about 55 KB smaller."]]]},
+  {v:"1.0.595",date:"2026-12-01",title:"A lighter start",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The start page, signup and login load about three times faster: visitors download only what those screens need, and the game follows quietly in the background so Play is still instant.","Returning players load the page and the game in parallel. The wiki, simulator, casino, auction, codex and commander sheets arrive once the colony is on screen.","Start-page translations now come with the chosen language only."]]]},
   {v:"1.0.592",date:"2026-11-29",title:"Player safety, colony previews and battle reports",groups:[["Interface",["Explore current colony, troop and commander previews on the start page.","Compact battle report titles keep target names together."]],["Accounts",["Account deletion retries worlds that are temporarily unreachable and removes player names from archived results." ]],["Player safety",["Block senders and report individual messages from your inbox.","The casino is paused by default."]]]},
   {v:"1.0.590",date:"2026-11-28",title:"A livelier colony and map",groups:[["Game feel",["Tribe-specific colony ambience and mascot reactions to progress and incoming trouble.","Subtle battle report reveals, clearer movement markers and gentler weather effects that follow the Game Feel settings."]]]},
   {v:"1.0.589",date:"2026-11-28",title:"Safer signup and complete local fonts",groups:[["Accounts",["New accounts require a valid birth date showing that the player is at least 13. The date is checked transiently and is not saved."]],["Privacy and legal",["All interface fonts and language subsets are bundled locally with their licenses. The legal page now includes designated copyright-agent contact details and official registration guidance.","The privacy page explains the transient age check and distinguishes in-game battle replays from browsing-session recording. MarsL has no browsing-session replay service, marketing email flow or paid subscription renewal flow."]]]},
@@ -24386,6 +24386,13 @@ function renderGamePage() {
   // keys and every language comes as a file of its own, loaded before the first screen (or when the language is switched)
   const gtrFiles = {};
   let source = PAGE;
+  // the start page's own table (I18N) has one block per language: each block travels in that language's file too
+  let i18n = null;
+  const i0 = source.indexOf("/*I18N*/"), i1 = source.indexOf("/*I18N_END*/");
+  if (i0 > 0 && i1 > i0) {
+    try { i18n = new Function("return {" + source.slice(i0 + 8, i1) + "}")(); } catch (e) { i18n = null; }
+    if (i18n) source = source.slice(0, i0 + 8) + "\n" + source.slice(i1);
+  }
   const g0 = source.indexOf("/*GTR*/"), g1 = source.indexOf("/*GTR_END*/");
   if (g0 > 0 && g1 > g0) {
     let table = null;
@@ -24395,16 +24402,20 @@ function renderGamePage() {
       codes.forEach((code, idx) => {
         const map = {};
         for (const k of Object.keys(table)) if (table[k] && table[k][idx]) map[k] = table[k][idx];
-        const body = 'GTR_LOAD(' + idx + ',' + JSON.stringify(map).replace(/</g, "\\u003c") + ');';
+        let body = 'GTR_LOAD(' + idx + ',' + JSON.stringify(map).replace(/</g, "\\u003c") + ');';
+        if (i18n && i18n[code]) body += '\nI18N[' + JSON.stringify(code) + ']=' + JSON.stringify(i18n[code]).replace(/</g, "\\u003c") + ';';
         const hash = crypto.createHash("sha256").update(body).digest("hex").slice(0, 32);
         const filename = "gtr-" + code + "-" + hash + ".js";
         assets.set(filename, { body, extension: "js", etag: 'W/"' + hash + '"' });
         gtrFiles[code] = "/game-assets/" + filename;
       });
       source = source.slice(0, g0 + 7) + "\n" + Object.keys(table).map((k) => JSON.stringify(k) + ":[]").join(",\n") + "\n" + source.slice(g1);
+      i18n = null; // now inside the language files
     }
   }
-  const html = source.split("/*GTRFILES*/{}").join(JSON.stringify(gtrFiles)).split("__VER__").join(GAME_VERSION)
+  if (i18n) { const at = source.indexOf("/*I18N*/") + 8; source = source.slice(0, at) + JSON.stringify(i18n).slice(1, -1) + source.slice(at); }
+  let gameFile = "";
+  let html = source.split("/*GTRFILES*/{}").join(JSON.stringify(gtrFiles)).split("__VER__").join(GAME_VERSION)
     .split("__SRV__").join(thisServerName())
     .split("__TRIBES__").join(LANDING_TRIBES)
     .split("__ART__").join(artJson())
@@ -24415,7 +24426,17 @@ function renderGamePage() {
       // unexpected shape the split is skipped and the page ships whole
       if (tag === "script" && body.includes("/*LZFILES*/{}")) {
         let split = null;
-        try { split = splitLazy(body); } catch (e) { split = null; }
+        // the English key list (only the translator tools read it) moves into the game chunk
+        const k0 = body.indexOf("/*GTR*/"), k1 = body.indexOf("/*GTR_END*/");
+        const keys = k0 > 0 && k1 > k0 ? body.slice(k0 + 7, k1) : "";
+        try { split = splitLazy(keys ? body.slice(0, k0 + 7) + "\n" + body.slice(k1) : body); } catch (e) { split = null; }
+        if (split && keys && split.chunks.game) {
+          const list = [];
+          try { for (const k of Object.keys(new Function("return {" + keys + "}")())) list.push(k); } catch (e) { split = null; }
+          if (split) split.chunks.game += "GTR_KEYS(" + JSON.stringify(list).replace(/</g, "\\u003c") + ");\n";
+        } else if (split && keys) {
+          try { split = splitLazy(body); } catch (e) { split = null; }
+        }
         if (split) {
           const files = {};
           for (const key of Object.keys(split.chunks)) {
@@ -24425,6 +24446,7 @@ function renderGamePage() {
             assets.set(chunkName, { body: chunkBody, extension: "js", etag: 'W/"' + chunkHash + '"' });
             files[key] = "/game-assets/" + chunkName;
           }
+          gameFile = files.game || "";
           body = split.core.split("/*LZFILES*/{}").join(JSON.stringify(files));
         } else console.error("[lazy-chunks] the game script was not split");
       }
@@ -24435,6 +24457,8 @@ function renderGamePage() {
       const url = "/game-assets/" + filename;
       return tag === "style" ? '<link rel="stylesheet" href="' + url + '">' : '<script src="' + url + '" onerror="marslLoad(this)" onload="marslScriptLoaded()"></script>';
     });
+  // returning players ask for the game file together with the page (see the first script in <head>)
+  html = html.split('/*LZGAME*/""').join(JSON.stringify(gameFile));
 
   gamePage = { html, assets };
   return gamePage;
