@@ -144,10 +144,11 @@ async function browserSmoke(base, playerCookies) {
         }),device+' low-intensity report reveal');
         await page.emulateMedia({reducedMotion:'reduce'});
         try {
-          // Media preference changes do not have to coincide with an animation frame.
-          await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          // Media preference changes do not have to coincide with an animation frame, but the browser only delivers the
+          // change event during a rendering update: ask for a frame on every check so an idle page cannot hold it back.
+          await page.waitForFunction(() => { requestAnimationFrame(() => {}); return matchMedia('(prefers-reduced-motion: reduce)').matches &&
             document.documentElement.getAttribute('data-juice') === 'off' &&
-            !document.querySelector('.report-body').getAnimations().length, null,
+            !document.querySelector('.report-body').getAnimations().length; }, null,
           { polling: 50, timeout: 8000 });
         } catch (error) {
           const state = await page.evaluate(() => ({
