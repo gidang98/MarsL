@@ -557,7 +557,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.592";
+const GAME_VERSION = "1.0.595";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -18324,6 +18324,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.595",date:"2026-12-01",title:"A lighter start",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll."]]]},
   {v:"1.0.592",date:"2026-11-29",title:"Player safety, colony previews and battle reports",groups:[["Interface",["Explore current colony, troop and commander previews on the start page.","Compact battle report titles keep target names together."]],["Accounts",["Account deletion retries worlds that are temporarily unreachable and removes player names from archived results." ]],["Player safety",["Block senders and report individual messages from your inbox.","The casino is paused by default."]]]},
   {v:"1.0.590",date:"2026-11-28",title:"A livelier colony and map",groups:[["Game feel",["Tribe-specific colony ambience and mascot reactions to progress and incoming trouble.","Subtle battle report reveals, clearer movement markers and gentler weather effects that follow the Game Feel settings."]]]},
   {v:"1.0.589",date:"2026-11-28",title:"Safer signup and complete local fonts",groups:[["Accounts",["New accounts require a valid birth date showing that the player is at least 13. The date is checked transiently and is not saved."]],["Privacy and legal",["All interface fonts and language subsets are bundled locally with their licenses. The legal page now includes designated copyright-agent contact details and official registration guidance.","The privacy page explains the transient age check and distinguishes in-game battle replays from browsing-session recording. MarsL has no browsing-session replay service, marketing email flow or paid subscription renewal flow."]]]},

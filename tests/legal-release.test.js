@@ -43,7 +43,7 @@ describe('Self-hosted fonts', () => {
     assert.equal(manifest.licenses.length, 4);
     assert.ok(!/https?:\/\//i.test(css));
     for (const file of manifest.files) {
-      assert.ok(file.endsWith('.woff2') || file.endsWith('.woff'));
+      assert.ok(file.endsWith('.woff2'));
       assert.ok(fs.statSync(path.join(root, 'fonts', file)).size > 1000);
       assert.ok(css.includes("/fonts/" + file));
     }

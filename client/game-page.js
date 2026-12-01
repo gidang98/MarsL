@@ -4295,11 +4295,12 @@ body.trmode #app, body.trmode #side { cursor: text; }
   body.landing .sky .hill, body.landing .sky .crater, body.landing .sky .rover, body.landing .sky .ufo, body.landing .sky .rocket-bg, body.landing .sky .hopper, body.landing .sky .sun, body.landing .sky .moon { display: none; }
   @media (max-width: 700px) {
     body.landing .sky { background-image: url("/art/bg-login-m.webp?v=__ARTV__"); }
-    .boot { background-image: linear-gradient(180deg, rgba(20, 10, 40, 0) 55%, rgba(20, 10, 40, .72) 100%), url("/art/bg-loading-m.webp?v=__ARTV__"); }
   }
   .boot.fail { align-items: center; padding: 16px; }
   .boot.fail .panel { max-width: 360px; text-align: center; color: var(--ink); text-shadow: none; }
   .boot { position: fixed; inset: 0; z-index: 50; background: linear-gradient(180deg, rgba(20, 10, 40, 0) 55%, rgba(20, 10, 40, .72) 100%), #1b1330 url("/art/bg-loading.webp?v=__ARTV__") center / cover no-repeat; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14vh; color: #fff; font-weight: 800; text-shadow: 0 2px 6px #000; }
+  /* after the base rule, so phones fetch only the portrait picture */
+  @media (max-width: 700px) { .boot { background-image: linear-gradient(180deg, rgba(20, 10, 40, 0) 55%, rgba(20, 10, 40, .72) 100%), url("/art/bg-loading-m.webp?v=__ARTV__"); } }
   body:not(.landing) .sky .hill, body:not(.landing) .sky .crater, body:not(.landing) .sky .rover, body:not(.landing) .sky .ufo, body:not(.landing) .sky .rocket-bg, body:not(.landing) .sky .hopper { display: none; }
   @media (max-aspect-ratio: 1/1) {
     body:not(.landing) .sky { background-image: url("/art/backdrop-day-m.webp?v=__ARTV__"); }
@@ -8625,7 +8626,7 @@ function langPicker(compact) {
 var landing = true;
 var LP_TRIBES = __TRIBES__;
 function lpPhone(name, alt, cls) {
-  return '<figure class="lp-phone' + (cls ? " " + cls : "") + '"><img src="/shots/' + name + '.webp?v=__SHOTV__" width="540" height="1080" alt="' + alt + '"' + (cls === "lp-front" ? "" : ' loading="lazy"') + "></figure>";
+  return '<figure class="lp-phone' + (cls ? " " + cls : "") + '"><img src="/shots/' + name + '.webp?v=__SHOTV__" width="540" height="1080" decoding="async" alt="' + alt + '"' + (cls === "lp-front" ? "" : ' loading="lazy"') + "></figure>";
 }
 function renderLanding() {
   document.body.classList.add("landing");
@@ -8641,7 +8642,7 @@ function renderLanding() {
   (config.servers || []).forEach(function (s) { lpOn += s.online || 0; lpAll += s.players || 0; });
   if (lpAll >= 50) h += '<p class="lp-live"><i></i>' + (lpOn >= 5 ? lpOn.toLocaleString("en-US") + " colonists online now · " : "") + lpAll.toLocaleString("en-US") + " colonists have landed</p>";
   h += langPicker(true);
-  h += '</div><div class="lp-art"><img class="lp-hero-img" src="/art/' + (FX_ART.t["bg-login"] ? "bg-login" : "hero") + '.webp?v=' + FX_ART.v + '" width="1531" height="1027" alt="Chickens, humans and aliens clash across the red sands of Mars">' + lpPhone("colony", "A developed Chicken colony", "lp-front") + "</div></section>";
+  h += '</div><div class="lp-art"><picture>' + (FX_ART.t["bg-login-m"] ? '<source media="(max-width:700px)" srcset="/art/bg-login-m.webp?v=' + FX_ART.v + '">' : "") + '<img class="lp-hero-img" fetchpriority="high" decoding="async" src="/art/' + (FX_ART.t["bg-login"] ? "bg-login" : "hero") + '.webp?v=' + FX_ART.v + '" width="1531" height="1027" alt="Chickens, humans and aliens clash across the red sands of Mars"></picture>' + lpPhone("colony", "A developed Chicken colony", "lp-front") + "</div></section>";
 
   var steps = [
     ["fields", "Build up", "Twelve fields around your dome produce wood, stone, metal and food around the clock, even while you sleep. Plan the next upgrades and they start by themselves."],
@@ -8665,7 +8666,7 @@ function renderLanding() {
   h += '<section class="lp-band"><h3>Pick the tribe that fits your day</h3><div class="lp-tribes">';
   LP_TRIBES.forEach(function (t) {
     var pl = t.play || { level: 1, effort: "" };
-    h += '<button type="button" class="lp-tribe" data-lp-tribe="' + t.key + '"><img class="lp-colony-preview" src="/shots/' + t.key + '.webp?v=__SHOTV__" width="740" height="370" alt="' + esc(t.name) + ' colony" loading="lazy">';
+    h += '<button type="button" class="lp-tribe" data-lp-tribe="' + t.key + '"><img class="lp-colony-preview" decoding="async" src="/shots/' + t.key + '.webp?v=__SHOTV__" width="740" height="370" alt="' + esc(t.name) + ' colony" loading="lazy">';
     h += "<b>" + esc(t.name) + (pl.level === 1 ? ' <em class="lp-best">Best first pick</em>' : "") + "</b>";
     h += '<span class="lp-lv lv' + pl.level + '">' + ["", "●○○ Easy", "●●○ Medium", "●●● Hard"][pl.level] + "</span>";
     h += "<p>" + esc(t.desc) + "</p>";
@@ -14139,7 +14140,9 @@ function musicStep() {
   var nowT = Date.now(), cs = musicScene();
   if (cs !== MUSIC.cand) { MUSIC.cand = cs; MUSIC.since = nowT; }
   if (!MUSIC.stable || (MUSIC.cand !== MUSIC.stable && nowT - MUSIC.since >= 700)) MUSIC.stable = MUSIC.cand;
-  var w = MUSIC.on && sound.on && ctx ? musicWant(MUSIC.stable) : null, want = w ? w.key : "";
+  // a song is only fetched once the page has settled (a few seconds after the first tap, and after the colony has loaded), so it never competes with registration or startup
+  var calm = MUSIC.calmAt && nowT >= MUSIC.calmAt && (!loggedIn || !!data);
+  var w = MUSIC.on && sound.on && ctx && calm ? musicWant(MUSIC.stable) : null, want = w ? w.key : "";
   if (w && !MUSIC.live[want] && MUSIC.pool) {
     // a free player from the pool (each was started inside a tap, which is what iPhones require)
     var slot = null;
@@ -14203,19 +14206,21 @@ document.addEventListener("input", function (e) {
       MUSIC.pool = [];
       for (var i = 0; i < 3; i++) {
         var el = new Audio(), g = ctx.createGain();
-        g.gain.value = 0; el.preload = "auto"; el.setAttribute("playsinline", ""); el.src = SILENT;
+        g.gain.value = 0; el.preload = "none"; el.setAttribute("playsinline", ""); el.src = SILENT;
         try { ctx.createMediaElementSource(el).connect(g); g.connect(sound.master || ctx.destination); } catch (e) { MUSIC.pool = null; return; }
         var pr = el.play(); if (pr && pr.catch) pr.catch(function () {});
         MUSIC.pool.push({ el: el, g: g, busy: false });
       }
     }
     MUSIC.unlocked = true;
+    if (!MUSIC.calmAt) MUSIC.calmAt = Date.now() + (loggedIn ? 2500 : 6000);
     if (ctx.state === "running") evs.forEach(function (e) { document.removeEventListener(e, unlock, true); });
   }
   evs.forEach(function (e) { document.addEventListener(e, unlock, true); });
   document.addEventListener("visibilitychange", function () { MUSIC.hid = document.hidden; if (!document.hidden) MUSIC.dk = 0; else musicStep(); }); // coming back to the tab, the music eases in
   setInterval(function () { if (!document.hidden) musicStep(); }, 100);
-  musicLoad();
+  // the song list is a small request, but it still waits until the page is idle
+  if (window.requestIdleCallback) requestIdleCallback(musicLoad, { timeout: 4000 }); else setTimeout(musicLoad, 2500);
 })();
 
 // =====================================================================
