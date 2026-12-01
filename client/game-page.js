@@ -5660,6 +5660,7 @@ function tickerPace() {
 var LANG_NAMES = { en: "English", de: "Deutsch", it: "Italiano", fr: "Français", tr: "Türkçe", es: "Español", ru: "Русский", vi: "Tiếng Việt", pt: "Português (Brasil)", id: "Bahasa Indonesia", pl: "Polski", cs: "Čeština", sk: "Slovenčina" };
 var I18N = {/*I18N*/
  "de": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Baue eine Basis auf dem Mars auf, bilde Truppen aus und kämpfe Seite an Seite mit deiner Allianz gegen echte Spieler um den Planeten. Deine Kolonie arbeitet weiter, während du weg bist, darum reichen ein paar Minuten am Tag.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Baue eine Kolonie.<br>Stelle ein Heer auf.<br>Gewinne den Mars gemeinsam.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, catch raiders in your traps and team up with an alliance to light the Aurora over Mars.": "Ein kostenloses Strategiespiel im Browser. Baue Weltraumkartoffeln an, trainiere Truthahn-Panzer, überfalle Monsterlager und verbünde dich mit einer Allianz, um die Aurora über dem Mars zu entzünden.",
   "🚀 Play for free": "🚀 Kostenlos spielen",
@@ -5707,6 +5708,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nutze niemals ein wichtiges Passwort! Wähle eins, das du nirgendwo sonst verwendest."
  },
  "it": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Costruisci una base su Marte, addestra truppe e combatti contro giocatori veri per il pianeta, fianco a fianco con la tua alleanza. La colonia continua a lavorare mentre sei via, quindi bastano pochi minuti al giorno.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Costruisci una colonia.<br>Forma un esercito.<br>Conquista Marte insieme.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Un gioco di strategia gratuito nel browser. Coltiva patate spaziali, addestra i Carri Tacchino, assalta i campi dei mostri e unisciti a un'alleanza per accendere l'Aurora su Marte.",
   "🚀 Play for free": "🚀 Gioca gratis",
@@ -5754,6 +5756,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Non usare mai una password importante! Sceglierne una che non usi altrove."
  },
  "fr": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Construis une base sur Mars, entraîne des troupes et affronte de vrais joueurs pour la planète, aux côtés de ton alliance. Ta colonie continue de travailler pendant ton absence : quelques minutes par jour suffisent.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Bâtissez une colonie.<br>Levez une armée.<br>Gagnez Mars ensemble.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Un jeu de stratégie gratuit dans votre navigateur. Cultivez des pommes de terre spatiales, entraînez des Chars Dinde, attaquez les camps de monstres et unissez-vous en alliance pour allumer l'Aurore sur Mars.",
   "🚀 Play for free": "🚀 Jouer gratuitement",
@@ -5801,6 +5804,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ N'utilisez jamais un mot de passe important ! Choisissez-en un que vous n'utilisez nulle part ailleurs."
  },
  "tr": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Mars'ta bir üs kur, birlik eğit ve ittifakınla omuz omuza gezegen için gerçek oyuncularla savaş. Sen yokken kolonin çalışmaya devam eder, bu yüzden günde birkaç dakika yeterli.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Bir koloni kur.<br>Bir ordu topla.<br>Mars'ı birlikte kazan.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Tarayıcınızda ücretsiz bir strateji oyunu. Uzay patatesi yetiştirin, Hindi Tankları eğitin, canavar kamplarına baskın yapın ve Mars'ın üzerindeki Aurora'yı yakmak için bir ittifakla takım olun.",
   "🚀 Play for free": "🚀 Ücretsiz oyna",
@@ -5848,6 +5852,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Asla önemli bir şifre kullanma! Başka hiçbir yerde kullanmadığın bir şifre seç."
  },
  "es": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Construye una base en Marte, entrena tropas y lucha contra jugadores reales por el planeta, codo con codo con tu alianza. Tu colonia sigue trabajando mientras no estás, así que bastan unos minutos al día.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Construye una colonia.<br>Forma un ejército.<br>Gana Marte juntos.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Un juego de estrategia gratuito en tu navegador. Cultiva patatas espaciales, entrena Tanques Pavo, asalta campamentos de monstruos y únete a una alianza para encender la Aurora sobre Marte.",
   "🚀 Play for free": "🚀 Juega gratis",
@@ -5895,6 +5900,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ ¡Nunca uses una contraseña importante! Elige una que no uses en ningún otro sitio."
  },
  "ru": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Построй базу на Марсе, обучай войска и сражайся с реальными игроками за планету плечом к плечу со своим альянсом. Колония работает, пока тебя нет, так что хватит нескольких минут в день.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Построй колонию.<br>Собери армию.<br>Покори Марс вместе.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Бесплатная стратегия в браузере. Выращивай космический картофель, обучай индюшачьи танки, громи лагеря монстров и объединяйся в альянс, чтобы зажечь Аврору над Марсом.",
   "🚀 Play for free": "🚀 Играть бесплатно",
@@ -5942,6 +5948,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Не используй важный пароль! Выбери тот, который нигде больше не используешь."
  },
  "vi": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Xây dựng căn cứ trên sao Hỏa, huấn luyện quân và chiến đấu với người chơi thật để giành hành tinh, sát cánh cùng liên minh. Thuộc địa vẫn làm việc khi bạn vắng mặt, nên vài phút mỗi ngày là đủ.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Xây dựng thuộc địa.<br>Lập quân đội.<br>Cùng chinh phục sao Hỏa.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Trò chơi chiến thuật miễn phí ngay trên trình duyệt. Trồng khoai tây vũ trụ, huấn luyện xe tăng gà tây, đột kích trại quái vật và lập liên minh để thắp sáng Cực quang trên sao Hỏa.",
   "🚀 Play for free": "🚀 Chơi miễn phí",
@@ -5989,6 +5996,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Đừng dùng mật khẩu quan trọng! Hãy chọn mật khẩu bạn không dùng ở nơi nào khác."
  },
  "pt": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Construa uma base em Marte, treine tropas e lute contra jogadores reais pelo planeta, lado a lado com sua aliança. Sua colônia continua trabalhando enquanto você está fora, então poucos minutos por dia bastam.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Construa uma colônia.<br>Monte um exército.<br>Vença Marte juntos.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Um jogo de estratégia gratuito no navegador. Plante batatas espaciais, treine Tanques Peru, ataque acampamentos de monstros e una-se a uma aliança para acender a Aurora sobre Marte.",
   "🚀 Play for free": "🚀 Jogue de graça",
@@ -6036,6 +6044,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nunca use uma senha importante! Escolha uma que você não use em nenhum outro lugar."
  },
  "id": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Bangun pangkalan di Mars, latih pasukan, dan bertarung melawan pemain sungguhan demi planet ini, bahu-membahu dengan aliansimu. Kolonimu terus bekerja saat kamu pergi, jadi beberapa menit sehari sudah cukup.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Bangun koloni.<br>Kumpulkan pasukan.<br>Taklukkan Mars bersama.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Game strategi gratis di browser. Tanam kentang luar angkasa, latih Tank Kalkun, serang kamp monster, dan bergabunglah dengan aliansi untuk menyalakan Aurora di atas Mars.",
   "🚀 Play for free": "🚀 Main gratis",
@@ -6083,6 +6092,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Jangan pakai kata sandi penting! Pilih yang tidak kamu pakai di tempat lain."
  },
  "pl": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Zbuduj bazę na Marsie, szkol wojska i walcz z prawdziwymi graczami o planetę ramię w ramię ze swoim sojuszem. Kolonia pracuje, gdy cię nie ma, więc wystarczy kilka minut dziennie.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Zbuduj kolonię.<br>Zbierz armię.<br>Zdobądźcie Marsa razem.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Darmowa strategia w przeglądarce. Uprawiaj kosmiczne ziemniaki, trenuj czołgi indycze, najeżdżaj obozy potworów i łącz siły w sojuszu, by rozpalić Aurorę nad Marsem.",
   "🚀 Play for free": "🚀 Zagraj za darmo",
@@ -6130,6 +6140,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nigdy nie używaj ważnego hasła! Wybierz takie, którego nie używasz nigdzie indziej."
  },
  "cs": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Vybuduj základnu na Marsu, cvič jednotky a bojuj se skutečnými hráči o planetu bok po boku se svou aliancí. Tvá kolonie pracuje, i když jsi pryč, takže stačí pár minut denně.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Postav kolonii.<br>Shromáždi armádu.<br>Dobyj Mars společně.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Bezplatná strategická hra v prohlížeči. Pěstuj vesmírné brambory, cvič krocanské tanky, přepadávej tábory monster a spojuj se v alianci, aby se nad Marsem rozzářila Aurora.",
   "🚀 Play for free": "🚀 Hrát zdarma",
@@ -6177,6 +6188,7 @@ var I18N = {/*I18N*/
   "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nikdy nepoužívej důležité heslo! Vyber si takové, které nepoužíváš nikde jinde."
  },
  "sk": {
+  "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Vybuduj základňu na Marse, cvič jednotky a bojuj so skutočnými hráčmi o planétu bok po boku so svojou alianciou. Tvoja kolónia pracuje, aj keď si preč, takže stačí pár minút denne.",
   "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>": "<h2>Postav kolóniu.<br>Zhromaždi armádu.<br>Dobyte Mars spoločne.</h2>",
   "A free strategy game in your browser. Farm space potatoes, train Turkey Tanks, raid monster camps and team up with an alliance to light the Aurora over Mars.": "Bezplatná stratégia v prehliadači. Pestuj vesmírne zemiaky, cvič morčacie tanky, prepadaj tábory príšer a spájaj sa v aliancii, aby sa nad Marsom rozžiarila Aurora.",
   "🚀 Play for free": "🚀 Hrať zadarmo",

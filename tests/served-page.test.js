@@ -65,7 +65,8 @@ describe('served page', () => {
     assert.ok(!core[1].body.includes('Baue eine Kolonie'), 'start-page translations left in the core');
     const de = files.find(([k]) => k.startsWith('gtr-de-'))[1].body;
     assert.ok(de.startsWith('GTR_LOAD(0,'));
-    assert.match(de, /\nI18N\["de"\]=\{"\\u003ch2>Build a colony\./);
+    assert.match(de, /\nI18N\["de"\]=\{/);
+    assert.ok(de.includes('"\\u003ch2>Build a colony.'), 'the German start-page block travels in the German file');
     assert.ok(de.includes('Baue eine Kolonie'));
   });
 

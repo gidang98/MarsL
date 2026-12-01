@@ -49,4 +49,19 @@ describe('startup payload', () => {
     assert.match(page, /function GTR_LOAD\(l, map\) \{[^\n]*TPL = null; \}/);
     assert.match(page, /function GTR_KEYS\(keys\) \{[^\n]*TPL = null; \}/);
   });
+
+  test('no start-page paragraph is only partly swapped by a shorter phrase of the start-page table', () => {
+    const I = new Function('return {' + page.slice(page.indexOf('/*I18N*/') + 8, page.indexOf('/*I18N_END*/')) + '}')();
+    const start = page.indexOf('function renderLanding(');
+    const body = page.slice(start, page.indexOf('\n}\n', start));
+    const texts = [...body.matchAll(/<p>([^<"]{40,})<\/p>/g)].map((m) => m[1]);
+    assert.ok(texts.length >= 3, 'found the start-page paragraphs');
+    for (const [lang, table] of Object.entries(I)) {
+      for (const t of texts) {
+        if (table[t]) continue;
+        const inside = Object.keys(table).filter((k) => k !== t && t.includes(k));
+        assert.deepEqual(inside, [], lang + ': "' + t.slice(0, 50) + '…" would be half translated by ' + JSON.stringify(inside));
+      }
+    }
+  });
 });
