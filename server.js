@@ -559,7 +559,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.596";
+const GAME_VERSION = "1.0.597";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -18415,6 +18415,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.597",date:"2026-12-01",title:"An even lighter start page and more translations",groups:[["Speed",["The start page now carries only the drawn icons it shows; the other icons arrive with the game, so the page itself is about four times smaller."]],["Languages",["Sentences with a name or date in them (for example who settled a rich site) are translated again from the first screen; since 1.0.595 they could stay in English until the game had loaded.","The start page paragraph about building a base on Mars is fully translated; before, only its first words changed language.","About 280 more texts are translated into all 12 languages: troop traffic, settings, wallet, commanders, terraforming, the Hunt, round seasons, dates and the start page questions."]]]},
   {v:"1.0.596",date:"2026-12-01",title:"A faster Hunt, a compact commander and a sturdier start",groups:[["Hunt",["Defeat a creature early and the next opponent appears with a fresh five-minute timer."]],["Interface",["Commander bonuses display rounded values, and Safe and Risky adventure buttons fit neatly on small screens."]],["Reliability",["If an outdated page cannot reload itself after an update, it tries once more and then offers Try again instead of waiting forever."]],["Languages",["The Aurora teamwork texts, loading notes and connection messages are translated into all 12 languages."]]]},
   {v:"1.0.595",date:"2026-12-01",title:"A lighter start and Aurora teamwork",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The start page, signup and login download about a third of what they did (code and styles for those screens only); the rest of the game follows quietly in the background, so Play is still instant.","Returning players load the page and the game in parallel. The wiki, simulator, casino, auction, codex and commander sheets arrive once the colony is on screen.","Start-page translations now come with the chosen language only."]],["Project Aurora",["Each pylon window shows which alliance members delivered how much (top five) next to the en-route and still-needed amounts, so the team can split the rest.","Standings, ley lines and en-route cargo are read with far fewer database queries, and the 30-second Aurora clock only looks at the flag holder's alliance."]]]},
   {v:"1.0.592",date:"2026-11-29",title:"Player safety, colony previews and battle reports",groups:[["Interface",["Explore current colony, troop and commander previews on the start page.","Compact battle report titles keep target names together."]],["Accounts",["Account deletion retries worlds that are temporarily unreachable and removes player names from archived results." ]],["Player safety",["Block senders and report individual messages from your inbox.","The casino is paused by default."]]]},
@@ -24506,6 +24507,20 @@ function renderGamePage() {
   }
   if (i18n) { const at = source.indexOf("/*I18N*/") + 8; source = source.slice(0, at) + JSON.stringify(i18n).slice(1, -1) + source.slice(at); }
   let gameFile = "", cssFile = "";
+  // 🖼️ the drawn icons the start page never shows travel with the game file and join the sprite when it loads
+  let lateIcons = "";
+  {
+    const gone = new Set(lazyPlan.icons || []);
+    const sp = /<svg id="gi-sprite"[\s\S]*?<\/svg>/.exec(source);
+    if (gone.size && sp) {
+      let kept = sp[0];
+      const moved = [];
+      kept = kept.replace(/<symbol id="(gi-[\w-]+)"[\s\S]*?<\/symbol>/g, (sym, id) => (gone.has(id) ? (moved.push(sym), "") : sym));
+      const ids = new Set(moved.flatMap((m) => [...m.matchAll(/ id="([^"]+)"/g)].map((x) => x[1])));
+      const stillNeeded = [...kept.matchAll(/href="#([^"]+)"/g)].some((m) => ids.has(m[1]));
+      if (moved.length && !stillNeeded) { lateIcons = moved.join(""); source = source.replace(sp[0], kept); }
+    }
+  }
   let html = source.split("/*GTRFILES*/{}").join(JSON.stringify(gtrFiles)).split("__VER__").join(GAME_VERSION)
     .split("__SRV__").join(thisServerName())
     .split("__TRIBES__").join(LANDING_TRIBES)
@@ -24534,6 +24549,7 @@ function renderGamePage() {
         const k0 = body.indexOf("/*GTR*/"), k1 = body.indexOf("/*GTR_END*/");
         const keys = k0 > 0 && k1 > k0 ? body.slice(k0 + 7, k1) : "";
         try { split = splitLazy(keys ? body.slice(0, k0 + 7) + "\n" + body.slice(k1) : body); } catch (e) { split = null; }
+        if (split && lateIcons && split.chunks.game) split.chunks.game += "LZ_icons(" + JSON.stringify(lateIcons).replace(/</g, "\\u003c") + ");\n";
         if (split && keys && split.chunks.game) {
           const list = [];
           try { for (const k of Object.keys(new Function("return {" + keys + "}")())) list.push(k); } catch (e) { split = null; }
@@ -24562,6 +24578,8 @@ function renderGamePage() {
       return tag === "style" ? '<link rel="stylesheet" href="' + url + '">' : '<script src="' + url + '" onerror="marslLoad(this)" onload="marslScriptLoaded()"></script>';
     });
   // returning players ask for the game file together with the page (see the first script in <head>)
+  // no game file after all: the icons go back into the page
+  if (lateIcons && !gameFile) html = html.replace(/(<svg id="gi-sprite"[\s\S]*?)(<\/defs>)/, (m, a, b) => a + lateIcons + b);
   html = html.split('/*LZGAME*/""').join(JSON.stringify(gameFile)).split('/*LZCSS*/""').join(JSON.stringify(gameFile ? cssFile : ""));
 
   gamePage = { html, assets };

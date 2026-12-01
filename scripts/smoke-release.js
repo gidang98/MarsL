@@ -17,6 +17,7 @@ async function freePort() {
   return port;
 }
 
+let translationAuditDone = false;
 async function browserSmoke(base, playerCookies) {
   const { chromium, webkit, devices } = require('playwright');
   for (const [engine, device] of [[chromium,'Pixel 7'],[webkit,'iPhone 13']]) {
@@ -187,6 +188,18 @@ async function browserSmoke(base, playerCookies) {
         await gp.evaluate(() => { openSheet('overview', null); });
         await gp.waitForTimeout(400);
         assert.deepEqual(gameErrors, [], device + ' game runtime errors');
+        if (!translationAuditDone && /Pixel/.test(device)) {
+          // a report, not a check: every phrase the game shows in German that has no translation yet
+          translationAuditDone = true;
+          try {
+            await gp.evaluate(() => new Promise((resolve) => { setLang('de'); setTimeout(resolve, 2000); }));
+            for (const v of views) { await gp.locator('nav [data-view="' + v + '"], .nav [data-view="' + v + '"]').first().click().catch(() => {}); await gp.waitForTimeout(400); }
+            const kinds = ['overview', 'account', 'auction', 'away', 'boost', 'casino', 'codex', 'commanders', 'groups', 'hero', 'holdings', 'hunt', 'marks', 'milestone', 'moves', 'powers', 'profile', 'progress', 'relics', 'sim', 'targets', 'terra', 'wallet', 'waves', 'wiki', 'market', 'main'];
+            for (const k of kinds) { await gp.evaluate((k) => { try { openSheet(k, null); } catch (e) {} }, k); await gp.waitForTimeout(500); }
+            const gaps = await gp.evaluate(() => Object.keys(window.trMiss || {}).sort());
+            console.log('TRANSLATION_GAPS ' + gaps.length + ' ' + JSON.stringify(gaps));
+          } catch (error) { console.log('TRANSLATION_GAPS skipped: ' + String(error).slice(0, 200)); }
+        }
         await game.close();
         console.log(device + ' returning player: ' + views.length + ' views, all lazy chunks and no runtime errors');
       }

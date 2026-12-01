@@ -67,6 +67,10 @@ describe('lazy chunks', () => {
       assert.ok(!ALWAYS_CORE.test(n), n + ' must stay in the core');
       assert.ok(!Object.values(CHUNKS).some((re) => re.test(n)), n + ' belongs to a sheet chunk');
     }
+    const sprite = (/<svg id="gi-sprite"[\s\S]*?<\/svg>/.exec(page) || [''])[0];
+    const symbols = new Set([...sprite.matchAll(/<symbol id="(gi-[\w-]+)"/g)].map((m) => m[1]));
+    const staleIcons = (plan.icons || []).filter((n) => !symbols.has(n));
+    assert.ok(staleIcons.length <= (plan.icons || []).length * 0.1, 'icon plan out of date: ' + staleIcons.slice(0, 5).join(', '));
     for (const n of ['renderLanding', 'renderAuth', 'submitAuth', 'renderServers', 'setHTML', 'esc', 'trStr', 'toast']) assert.ok(!plan.game.includes(n), n + ' is needed by the start page');
   });
 
