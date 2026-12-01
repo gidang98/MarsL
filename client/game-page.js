@@ -18494,6 +18494,7 @@ function wikiChapter(W, tab) {
       rows: [
         ["Charge", "Everybody sends resources to the 4 🗼 pylons. Keep a few defenders at your colonies near them."],
         ["Link", "Colonies at most " + W.aurora.link + " tiles apart from the pylon to the 🚩. A broken link pauses ignition; after a recovery window it decays at half speed. A rival starting ignition replaces your progress."],
+        ["Teamwork", "A pylon shows how much of the charge each of your alliance members delivered (top five), and how much is still on the road, so you can split the rest between you."],
         ["Hold", "Fill the 🚩 with the best defenders you have, and keep reinforcements ready."],
         ["Sabotage", "Raid enemy pylons that are not finished yet to drain up to " + W.aurora.drain + "% of them."],
       ],
@@ -19249,6 +19250,7 @@ function pylonTileInfo(p, dist) {
   }
   (p.others || []).forEach(function (o) { facts.push(fact("👥 " + esc(o.name) + " " + (o.locked ? "⚡ full" : o.pct + "%"), o.locked ? "" : "gold", "Another alliance charging here")); });
   h += tipFacts(facts);
+  if (p.mine && p.givers && p.givers.length) h += '<p class="tip-note">👥 Delivered by ' + p.givers.map(function (g) { return (g.me ? "<b>You</b> " : esc(g.name) + " ") + shortNum(g.amount); }).join(" · ") + "</p>";
   if (!p.mine) {
     h += '<p class="tip-note">Only alliances can charge the pylons. Join or found one to take part.</p>';
   } else if (!p.locked) {
