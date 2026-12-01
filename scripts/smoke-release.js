@@ -37,7 +37,17 @@ async function browserSmoke(base, playerCookies) {
         return route.continue();
       });
       await page.goto(base+'/',{waitUntil:'domcontentloaded'});
-      await page.waitForFunction(()=>window.__marslUp===1 && !!document.querySelector('#app .lp, #app .panel.auth:not(.boot .auth)'),{},{timeout:45000});
+      try {
+        await page.waitForFunction(()=>window.__marslUp===1 && !!document.querySelector('#app .lp, #app .panel.auth:not(.boot .auth)'),{},{timeout:45000});
+      } catch (error) {
+        // say what the page was doing, so a slow or stuck start can be told apart from a broken one
+        const state = await page.evaluate(() => ({
+          url: location.href, up: window.__marslUp || 0, ready: document.readyState,
+          app: (document.getElementById('app') || {}).innerText?.slice(0, 160),
+          assets: performance.getEntriesByType('resource').filter(r => r.name.includes('/game-assets/') || r.name.includes('/api/')).map(r => new URL(r.name).pathname.slice(0, 40) + ' ' + Math.round(r.startTime) + '+' + Math.round(r.duration) + 'ms ' + (r.responseStatus || '')),
+        })).catch(e => ({ evaluate: String(e) }));
+        throw new Error(device + ' start page did not come up: ' + JSON.stringify(state) + ' errors: ' + errors.join('; '), { cause: error });
+      }
       assert.equal(errors.length,0,device+': '+errors.join('; '));
       assert.ok(!new URL(page.url()).searchParams.has('_marsl_reload'));
       // the start page ships without the game code (lib/lazy-chunks.js): nothing behind the login is fetched before the browser is idle
