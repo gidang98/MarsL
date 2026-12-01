@@ -37,4 +37,11 @@ describe('startup payload', () => {
     assert.ok(script.includes("format\\(['\"]woff['\"]\\)"));
     assert.match(script, /still references a \.woff file/);
   });
+
+  test('a stale page whose reload stalls tries again, then offers Try again', () => {
+    const start = page.indexOf('function fresh(force){');
+    const body = page.slice(start, page.indexOf('\n}\n', start));
+    assert.match(body, /location\.replace\(u\.href\);/);
+    assert.match(body, /setTimeout\(function\(\)\{[^]*location\.assign\(u\.href\);[^]*setTimeout\(showFailure,10000\);\},8000\);/);
+  });
 });
