@@ -44,4 +44,9 @@ describe('startup payload', () => {
     assert.match(body, /location\.replace\(u\.href\);/);
     assert.match(body, /setTimeout\(function\(\)\{[^]*location\.assign\(u\.href\);[^]*setTimeout\(showFailure,10000\);\},8000\);/);
   });
+
+  test('sentence templates are gathered again whenever phrases arrive (the table can be empty at first paint)', () => {
+    assert.match(page, /function GTR_LOAD\(l, map\) \{[^\n]*TPL = null; \}/);
+    assert.match(page, /function GTR_KEYS\(keys\) \{[^\n]*TPL = null; \}/);
+  });
 });
