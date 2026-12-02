@@ -327,7 +327,7 @@ const INS_LETTERS = [
   "Dear valued colonist, after a thorough investigation (we asked a passing rover) we confirm you were robbed. Please find enclosed your refund and a voucher for one (1) stronger door.",
 ];
 
-const TRADER_NAMES = ["Dusty Pete's Caravan", "The Rust Nomads", "Granny Ox & Sons", "Crater Bazaar", "The Wandering Spoon", "Sol & Moon Traders", "Old Meteorite Mo", "Tumbleweed Express"];
+const TRADER_NAMES = ["The Dune Drifters", "Red Dust Haulers", "Ochre Wheel Co.", "The Crater Rim Peddlers", "Basalt & Brine Traders", "The Rolling Regolith Market", "Lantern Wagon Trading", "Windward Wanderers"];
 
 const ALLY_MARK_KINDS = {
   target: { icon: "🎯", name: "Target" },
