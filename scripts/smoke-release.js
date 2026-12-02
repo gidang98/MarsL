@@ -23,6 +23,20 @@ async function browserSmoke(base, playerCookies) {
   for (const [engine, device] of [[chromium,'Pixel 7'],[webkit,'iPhone 13']]) {
     const browser=await engine.launch({headless:true});
     try {
+      // Keep the failure active across the automatic refresh so the recovery button is exercised.
+      const recovery = await browser.newContext({ ...devices[device] });
+      try {
+        const broken = await recovery.newPage();
+        const script = /\/game-assets\/[a-f0-9]{64}\.js(?:\?|$)/;
+        await broken.route(script, route => device === 'Pixel 7' ? route.abort() :
+          route.fulfill({ contentType: 'application/javascript', body: 'function incomplete(' }));
+        await broken.goto(base + '/', { waitUntil: 'commit' });
+        const retry = broken.getByRole('button', { name: 'Try again', exact: true });
+        await retry.waitFor({ timeout: 50000 });
+        await broken.unroute(script);
+        await retry.click();
+        await broken.locator('[data-landing="register"]').first().waitFor({ timeout: 45000 });
+      } finally { await recovery.close(); }
       const context=await browser.newContext({...devices[device]});
       const page=await context.newPage();
       const errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -57,6 +71,11 @@ async function browserSmoke(base, playerCookies) {
       assert.ok(!lazy.early, device + ': the game file was fetched eagerly for a visitor');
       await page.locator('[data-landing="register"]').first().click();
       await page.waitForSelector('#authform #dob');
+      for (const selector of ['button.lp-back-home', '.lang-pick button[data-lang]']) {
+        const target = page.locator(selector + ':visible').first();
+        const bounds = await target.boundingBox();
+        assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44, device + ' ' + selector + ' touch target');
+      }
       const ageControl = await page.locator('#dob').evaluate(input => {
         const cutoff = new Date(); cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 13);
         const max = cutoff.toISOString().slice(0, 10);

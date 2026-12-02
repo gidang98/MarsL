@@ -3604,6 +3604,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .lp-final h3 { margin-bottom: 0; }
   .lp-final p { font-size: 17px; font-weight: 500; }
   .lp-final .btn { background: var(--card); }
+  .lang-pick button, button.lp-back-home { min-height: 44px; min-width: 44px; }
   .lp-back-home { display: block; margin: 12px auto 0; }
   @media (max-width: 860px) {
     .lp-hero { grid-template-columns: 1fr; text-align: left; }
@@ -4039,6 +4040,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .world .t.t-r.g0::after, .world .t.t-r.g2::after { content: "" !important; position: absolute; inset: -4%; pointer-events: none; background: url("/art/map-boulders.webp?v=__ARTV__") center / contain no-repeat; filter: saturate(1.15) brightness(.95) drop-shadow(0 2px 1px rgba(80,30,20,.35)); }
   .world .t.t-r.g2::after { inset: 10% 2% -2% 14%; }
   /* "📋" mission board */
+.mb-primary > strong { display:block; margin-top:8px; font-size:.85em; }
 .mboard .qhead .btn.small { margin-left: auto; }
 .mboard .qhead .qready + .btn.small { margin-left: 6px; }
 .mboard.collapsed > :not(.qhead) { display:none !important; }
@@ -5705,7 +5707,7 @@ var I18N = {/*I18N*/
   "Invite code": "Einladungscode",
   "🛸 Make my account": "🛸 Konto erstellen",
   "🔑 Log in": "🔑 Anmelden",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nutze niemals ein wichtiges Passwort! Wähle eins, das du nirgendwo sonst verwendest."
+  "Use a password you don’t use on other sites.": "Verwende ein Passwort, das du auf keiner anderen Website nutzt."
  },
  "it": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Costruisci una base su Marte, addestra truppe e combatti contro giocatori veri per il pianeta, fianco a fianco con la tua alleanza. La colonia continua a lavorare mentre sei via, quindi bastano pochi minuti al giorno.",
@@ -5753,7 +5755,7 @@ var I18N = {/*I18N*/
   "Invite code": "Codice invito",
   "🛸 Make my account": "🛸 Crea il mio account",
   "🔑 Log in": "🔑 Accedi",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Non usare mai una password importante! Sceglierne una che non usi altrove."
+  "Use a password you don’t use on other sites.": "Usa una password che non usi su altri siti."
  },
  "fr": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Construis une base sur Mars, entraîne des troupes et affronte de vrais joueurs pour la planète, aux côtés de ton alliance. Ta colonie continue de travailler pendant ton absence : quelques minutes par jour suffisent.",
@@ -5801,7 +5803,7 @@ var I18N = {/*I18N*/
   "Invite code": "Code d'invitation",
   "🛸 Make my account": "🛸 Créer mon compte",
   "🔑 Log in": "🔑 Se connecter",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ N'utilisez jamais un mot de passe important ! Choisissez-en un que vous n'utilisez nulle part ailleurs."
+  "Use a password you don’t use on other sites.": "Utilise un mot de passe que tu n’utilises sur aucun autre site."
  },
  "tr": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Mars'ta bir üs kur, birlik eğit ve ittifakınla omuz omuza gezegen için gerçek oyuncularla savaş. Sen yokken kolonin çalışmaya devam eder, bu yüzden günde birkaç dakika yeterli.",
@@ -5849,7 +5851,7 @@ var I18N = {/*I18N*/
   "Invite code": "Davet kodu",
   "🛸 Make my account": "🛸 Hesabımı oluştur",
   "🔑 Log in": "🔑 Giriş yap",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Asla önemli bir şifre kullanma! Başka hiçbir yerde kullanmadığın bir şifre seç."
+  "Use a password you don’t use on other sites.": "Başka sitelerde kullanmadığın bir şifre seç."
  },
  "es": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Construye una base en Marte, entrena tropas y lucha contra jugadores reales por el planeta, codo con codo con tu alianza. Tu colonia sigue trabajando mientras no estás, así que bastan unos minutos al día.",
@@ -5897,7 +5899,7 @@ var I18N = {/*I18N*/
   "Invite code": "Código de invitación",
   "🛸 Make my account": "🛸 Crear mi cuenta",
   "🔑 Log in": "🔑 Iniciar sesión",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ ¡Nunca uses una contraseña importante! Elige una que no uses en ningún otro sitio."
+  "Use a password you don’t use on other sites.": "Usa una contraseña que no uses en otros sitios."
  },
  "ru": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Построй базу на Марсе, обучай войска и сражайся с реальными игроками за планету плечом к плечу со своим альянсом. Колония работает, пока тебя нет, так что хватит нескольких минут в день.",
@@ -5945,7 +5947,7 @@ var I18N = {/*I18N*/
   "Invite code": "Код приглашения",
   "🛸 Make my account": "🛸 Создать аккаунт",
   "🔑 Log in": "🔑 Войти",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Не используй важный пароль! Выбери тот, который нигде больше не используешь."
+  "Use a password you don’t use on other sites.": "Используй пароль, который ты не используешь на других сайтах."
  },
  "vi": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Xây dựng căn cứ trên sao Hỏa, huấn luyện quân và chiến đấu với người chơi thật để giành hành tinh, sát cánh cùng liên minh. Thuộc địa vẫn làm việc khi bạn vắng mặt, nên vài phút mỗi ngày là đủ.",
@@ -5993,7 +5995,7 @@ var I18N = {/*I18N*/
   "Invite code": "Mã mời",
   "🛸 Make my account": "🛸 Tạo tài khoản",
   "🔑 Log in": "🔑 Đăng nhập",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Đừng dùng mật khẩu quan trọng! Hãy chọn mật khẩu bạn không dùng ở nơi nào khác."
+  "Use a password you don’t use on other sites.": "Hãy dùng mật khẩu mà bạn không dùng ở các trang web khác."
  },
  "pt": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Construa uma base em Marte, treine tropas e lute contra jogadores reais pelo planeta, lado a lado com sua aliança. Sua colônia continua trabalhando enquanto você está fora, então poucos minutos por dia bastam.",
@@ -6041,7 +6043,7 @@ var I18N = {/*I18N*/
   "Invite code": "Código de convite",
   "🛸 Make my account": "🛸 Criar minha conta",
   "🔑 Log in": "🔑 Entrar",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nunca use uma senha importante! Escolha uma que você não use em nenhum outro lugar."
+  "Use a password you don’t use on other sites.": "Use uma senha que você não usa em outros sites."
  },
  "id": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Bangun pangkalan di Mars, latih pasukan, dan bertarung melawan pemain sungguhan demi planet ini, bahu-membahu dengan aliansimu. Kolonimu terus bekerja saat kamu pergi, jadi beberapa menit sehari sudah cukup.",
@@ -6089,7 +6091,7 @@ var I18N = {/*I18N*/
   "Invite code": "Kode undangan",
   "🛸 Make my account": "🛸 Buat akunku",
   "🔑 Log in": "🔑 Masuk",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Jangan pakai kata sandi penting! Pilih yang tidak kamu pakai di tempat lain."
+  "Use a password you don’t use on other sites.": "Gunakan kata sandi yang tidak kamu gunakan di situs lain."
  },
  "pl": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Zbuduj bazę na Marsie, szkol wojska i walcz z prawdziwymi graczami o planetę ramię w ramię ze swoim sojuszem. Kolonia pracuje, gdy cię nie ma, więc wystarczy kilka minut dziennie.",
@@ -6137,7 +6139,7 @@ var I18N = {/*I18N*/
   "Invite code": "Kod zaproszenia",
   "🛸 Make my account": "🛸 Załóż konto",
   "🔑 Log in": "🔑 Zaloguj się",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nigdy nie używaj ważnego hasła! Wybierz takie, którego nie używasz nigdzie indziej."
+  "Use a password you don’t use on other sites.": "Użyj hasła, którego nie używasz w innych serwisach."
  },
  "cs": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Vybuduj základnu na Marsu, cvič jednotky a bojuj se skutečnými hráči o planetu bok po boku se svou aliancí. Tvá kolonie pracuje, i když jsi pryč, takže stačí pár minut denně.",
@@ -6185,7 +6187,7 @@ var I18N = {/*I18N*/
   "Invite code": "Kód pozvánky",
   "🛸 Make my account": "🛸 Vytvořit účet",
   "🔑 Log in": "🔑 Přihlásit se",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nikdy nepoužívej důležité heslo! Vyber si takové, které nepoužíváš nikde jinde."
+  "Use a password you don’t use on other sites.": "Použij heslo, které nepoužíváš na jiných webech."
  },
  "sk": {
   "Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.": "Vybuduj základňu na Marse, cvič jednotky a bojuj so skutočnými hráčmi o planétu bok po boku so svojou alianciou. Tvoja kolónia pracuje, aj keď si preč, takže stačí pár minút denne.",
@@ -6233,7 +6235,7 @@ var I18N = {/*I18N*/
   "Invite code": "Kód pozvánky",
   "🛸 Make my account": "🛸 Vytvoriť účet",
   "🔑 Log in": "🔑 Prihlásiť sa",
-  "⚠️ Never use an important password! Pick one you use nowhere else.": "⚠️ Nikdy nepoužívaj dôležité heslo! Vyber si také, ktoré nepoužívaš nikde inde."
+  "Use a password you don’t use on other sites.": "Použi heslo, ktoré nepoužívaš na iných stránkach."
  }
 /*I18N_END*/};
 var activeLanguage;
@@ -9221,7 +9223,7 @@ function renderAuth() {
   h += '<form id="authform">';
   h += '<label for="u">Colonist name' + (reg ? ' <small id="uok" class="uok"></small>' : "") + '</label><input id="u" autocomplete="username" maxlength="20" required' + (reg ? ' data-namecheck="1"' : "") + ">";
   h += '<label for="p">Password' + (reg ? " (at least 6 characters)" : "") + '</label><input id="p" type="password" autocomplete="' + (reg ? "new-password" : "current-password") + '" required' + (reg ? ' minlength="6" data-pwmeter="1"' : "") + ">";
-  if (reg) h += '<div class="pwmeter" id="pwmeter"><i></i></div><p class="pwwarn">' + "⚠️" + ' Never use an important password! Pick one you use nowhere else.</p>';
+  if (reg) h += '<div class="pwmeter" id="pwmeter"><i></i></div><p class="pwwarn">Use a password you don’t use on other sites.</p>';
   if (reg) {
     var ageCutoff = new Date(); ageCutoff.setUTCFullYear(ageCutoff.getUTCFullYear() - 13);
     h += '<label for="dob">Date of birth (you must be at least 13)</label><input id="dob" type="date" autocomplete="bday" min="1900-01-01" max="' + ageCutoff.toISOString().slice(0, 10) + '" required><small class="hint">Used only for the age check. Your birth date is not saved.</small>';
@@ -9839,6 +9841,12 @@ function a11yClose() {
   sheetFocused = false;
   a11yBehind(false);
   var back = sheetReturn; sheetReturn = null;
+  if (back && !document.contains(back)) {
+    var actions = Array.from(back.attributes).filter(function (a) { return a.name.startsWith("data-"); });
+    back = (back.id && document.getElementById(back.id)) || (actions.length && Array.from(document.querySelectorAll(back.localName)).find(function (node) {
+      return !node.closest("#sheet") && node.getClientRects().length && actions.every(function (a) { return node.getAttribute(a.name) === a.value; });
+    })) || document.querySelector('nav [aria-current="page"]');
+  }
   if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (e) {} }
 }
 document.addEventListener("keydown", function (e) {
@@ -12299,7 +12307,7 @@ function pushSubscribe() {
   pushState = "checking";
   return navigator.serviceWorker.register("/sw.js").then(function (reg) {
     return fetch("/api/push/key").then(function (r) { return r.json(); }).then(function (k) {
-      return reg.pushManager.getSubscription().then(function (old) { return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKey(k.key) }); });
+      return reg.pushManager.getSubscription().then(function (old) { return (old && (!old.expirationTime || old.expirationTime > Date.now())) ? old : Promise.resolve(old && old.unsubscribe()).then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKey(k.key) }); }); });
     });
   }).then(function (sub) {
     if (!sub) throw new Error("no subscription");
@@ -16246,18 +16254,18 @@ function mbCards(d) {
   var q = d.quests, R = d.retention || {}, list = q.list, out = [];
   // "🏗️" build
   var b = mbPick(list, "build");
-  out.push(b ? { ready: b.ready, html: mbQuestCard(d, "build", b) } : { html: mbDone("build", "🌟 Every build mission is done here.") });
+  out.push(b ? { ready: b.ready, quest: b, html: mbQuestCard(d, "build", b) } : { html: mbDone("build", "🌟 Every build mission is done here.") });
   // "⚔️" army: quests first, then today's training task
   var a = mbPick(list, "army"), T = R.trainingTask;
-  if (a) out.push({ ready: a.ready, html: mbQuestCard(d, "army", a) });
-  else if (T && !T.claimed) out.push({ ready: T.have >= T.need, html: mbTaskCard("army", "🪖", "Daily · Train reinforcements", "Finish training 50 troops across your colonies today.", T.have, T.need, "training", T.reward, '<button class="btn small ghost" data-view="troops">👉 Show me</button>') });
+  if (a) out.push({ ready: a.ready, quest: a, html: mbQuestCard(d, "army", a) });
+  else if (T && !T.claimed) out.push({ task: "training", title: "Train reinforcements", ready: T.have >= T.need, html: mbTaskCard("army", "🪖", "Daily · Train reinforcements", "Finish training 50 troops across your colonies today.", T.have, T.need, "training", T.reward, '<button class="btn small ghost" data-view="troops">👉 Show me</button>') });
   else out.push({ html: mbDone("army", "✓ Today’s army task is done. A new one comes at 00:00 UTC.") });
   // 🌍 world: an alliance first, then expansion quests, then camp contracts
   var w = mbPick(list, "world"), A = R.allyGift, E = R.contract, W = R.weeklyPersonal;
-  if (A && (A.ready || !(w && w.ready))) out.push({ ready: A.ready, html: mbTaskCard("world", "🤝", "Find your people", "Join or found an alliance. Allies can’t attack each other and help each other grow.", A.ready ? 1 : 0, 1, "ally", A.reward, '<button class="btn small ghost" data-view="ranking">👉 Show me</button>') });
-  else if (w) out.push({ ready: w.ready, html: mbQuestCard(d, "world", w) });
-  else if (E && !E.claimed) out.push({ ready: E.have >= E.need, html: mbTaskCard("world", "⛺", "Daily · Clear nearby camps", "Win against " + E.need + " occupied monster camp" + (E.need === 1 ? "" : "s") + " today. Streak: " + (R.streak || 0) + " days.", E.have, E.need, "contract", E.reward, '<button class="btn small ghost" data-view="map">👉 Find camps</button>') });
-  else if (W && !W.claimed) out.push({ ready: W.have >= W.need, html: mbTaskCard("world", "🦂", "Weekly · Camp hunter", "Win seven battles against occupied monster camps this week.", W.have, W.need, "personal-week", W.reward, '<button class="btn small ghost" data-view="map">👉 Find camps</button>') });
+  if (A && (A.ready || !(w && w.ready))) out.push({ task: "ally", title: "Alliance reward", ready: A.ready, html: mbTaskCard("world", "🤝", "Find your people", "Join or found an alliance. Allies can’t attack each other and help each other grow.", A.ready ? 1 : 0, 1, "ally", A.reward, '<button class="btn small ghost" data-view="ranking">👉 Show me</button>') });
+  else if (w) out.push({ ready: w.ready, quest: w, html: mbQuestCard(d, "world", w) });
+  else if (E && !E.claimed) out.push({ task: "contract", title: "Clear nearby camps", ready: E.have >= E.need, html: mbTaskCard("world", "⛺", "Daily · Clear nearby camps", "Win against " + E.need + " occupied monster camp" + (E.need === 1 ? "" : "s") + " today. Streak: " + (R.streak || 0) + " days.", E.have, E.need, "contract", E.reward, '<button class="btn small ghost" data-view="map">👉 Find camps</button>') });
+  else if (W && !W.claimed) out.push({ task: "personal-week", title: "Camp hunter", ready: W.have >= W.need, html: mbTaskCard("world", "🦂", "Weekly · Camp hunter", "Win seven battles against occupied monster camps this week.", W.have, W.need, "personal-week", W.reward, '<button class="btn small ghost" data-view="map">👉 Find camps</button>') });
   else out.push({ html: mbDone("world", "✓ World tasks done for today.") });
   return out;
 }
@@ -16306,12 +16314,16 @@ function renderQuests(d) {
   if (R.chapter && R.chapter.ready) ready++;
   if (d.daily && d.daily.can) ready++;
   // phones: one slim line with the most useful card (tap "Board" for all three)
-  var first = mbPick(d.quests.list.filter(function (x) { return x.ready; }), "build") || mbPick(d.quests.list.filter(function (x) { return x.ready; }), "army") || mbPick(d.quests.list.filter(function (x) { return x.ready; }), "world") || mbPick(d.quests.list, "build") || mbPick(d.quests.list, "army") || mbPick(d.quests.list, "world");
+  var primary = cards.find(function (c) { return c.ready; }) || cards.find(function (c) { return c.quest; });
+  var first = primary && primary.quest;
   var slim = "";
   if (first) {
     slim = '<div class="qslim' + (first.ready ? " ready" : "") + '"><button class="qs-go" ' + (first.ready ? 'data-quest="' + first.id + '"' : 'data-quest-go="' + first.id + '"') + '><span class="qs-i">' + first.icon + '</span><span class="qs-t"><b>' + (first.ready ? "🎁 Claim: " + first.title : first.text) + "</b>";
     if (!first.ready) slim += '<i class="qs-bar"><i style="width:' + Math.min(100, Math.round((first.have / first.goal) * 100)) + '%"></i></i>';
     slim += '</span><span class="qs-n">' + (first.ready ? "" : first.have + "/" + first.goal + " ›") + '</span></button><button class="qs-all" data-quests-phone="1">' + (ready ? "🎁 " + ready : "Board") + "</button></div>";
+  }
+  if (primary && primary.ready && primary.task) {
+    slim = '<div class="qslim ready"><button class="qs-go" data-retention="' + primary.task + '">🎁 Claim: ' + esc(primary.title) + '</button><button class="qs-all" data-quests-phone="1">Board</button></div>';
   }
   if (d.milestone) slim = '<div class="qslim ready"><button class="qs-go" data-quests-phone="1"><span class="qs-i">' + d.milestone.icon + '</span><span class="qs-t"><b>' + esc(d.milestone.title) + '</b></span><span class="qs-n">🎉</span></button></div>';
   if (d.firstDay) {
@@ -16325,6 +16337,10 @@ function renderQuests(d) {
   h += '<button class="btn small ghost" data-progress="all" title="Every mission, task and server goal">All</button></div>';
   if (d.milestone) h += '<div class="mb-mile">' + milestoneSheet(d) + "</div>";
   if (!d.sitting) h += mbHead(d);
+  if (primary && !d.onboarding && !d.firstDay && !d.milestone && !d.sitting) {
+    h += '<div class="mb-primary"><strong>Recommended next</strong>' + primary.html + '</div>';
+    cards = cards.filter(function (c) { return c !== primary; });
+  }
   cards.forEach(function (c) { h += c.html; });
   if (!d.sitting) h += mbFoot(d);
   setHTML(box, h + "</section>");
@@ -16855,7 +16871,7 @@ function phaseText(P) {
   return t;
 }
 // 🧮 the simulator's verdict on the send screen (asked from the server, a moment after the troops change)
-var sendVerdict = { key: "", html: "", timer: 0 };
+var sendVerdict = { key: "", html: "", timer: 0, generation: 0 };
 function verdictKey() {
   if (!sendTarget || !(sendMission === "attack" || sendMission === "raid")) return "";
   var tr = {};
@@ -16864,23 +16880,33 @@ function verdictKey() {
 }
 function askVerdict() {
   var key = verdictKey();
-  if (!key || key === sendVerdict.key) return;
+  if (key === sendVerdict.key) return;
   sendVerdict.key = key;
+  var generation = ++sendVerdict.generation;
   clearTimeout(sendVerdict.timer);
+  sendVerdict.html = "";
+  var old = document.getElementById("sverdict");
+  if (old) old.textContent = "";
+  if (!key) return;
   sendVerdict.timer = setTimeout(function () {
     var K = JSON.parse(key);
-    fetch("/api/verdict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ x: K[0], y: K[1], mission: K[2], troops: K[3], hero: K[4], orders: K[5] }) }).then(function (r) { return r.json(); }).then(function (v) {
-      if (sendVerdict.key !== key) return;
+    fetch("/api/verdict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ x: K[0], y: K[1], mission: K[2], troops: K[3], hero: K[4], orders: K[5] }) }).then(function (r) { if (!r.ok) throw new Error("verdict"); return r.json(); }).then(function (v) {
+      if (generation !== sendVerdict.generation || verdictKey() !== key) return;
       var h = "";
       if (v.unknown) h = "🧮 Spy on this colony first to see a verdict.";
       else if (v.verdict) {
-        var W = { sure: ["win", "✅ Sure win"], likely: ["win", "🙂 Likely win"], risky: ["risk", "⚠️ Risky, depends on luck"], lose: ["loss", "❌ Likely loss"] }[v.verdict];
-        h = '<span class="vd ' + W[0] + '">🧮 ' + v.win + "% win chance</span> · " + W[1].replace(/^[^ ]+ /, "") + " · about " + v.loss + "% losses" + (v.loot !== undefined ? " · 💰 ~" + shortNum(v.loot) + " loot" + (v.avail !== undefined && v.loot >= v.avail ? " (all there is)" : "") : "") + '<br><small>⚖️ ' + shortNum(v.A) + " attack vs " + shortNum(v.D) + " defense (before luck)</small>" + (v.spiedAt ? " · spy report from " + clockText(v.spiedAt) : "") + (v.air ? " · ✈️ " + (v.air === "attacker" ? "you win the air" : "they win the air") : "") + (v.morale ? " · 🙅 morale −" + v.morale + "%" : "");
+        var W = { sure: ["win", v.spiedAt ? "✅ Favored against scouted defense" : "✅ Favored across sampled luck"], likely: ["win", "🙂 Likely win"], risky: ["risk", "⚠️ Risky, depends on luck"], lose: ["loss", "❌ Likely loss"] }[v.verdict];
+        h = '<span class="vd ' + W[0] + '">🧮 ' + v.win + "% across sampled luck</span> · " + W[1].replace(/^[^ ]+ /, "") + " · about " + v.loss + "% losses" + (v.loot !== undefined ? " · 💰 ~" + shortNum(v.loot) + " loot" + (v.avail !== undefined && v.loot >= v.avail ? " (all there is)" : "") : "") + '<br><small>⚖️ ' + shortNum(v.A) + " attack vs " + shortNum(v.D) + " defense (before luck)</small>" + (v.spiedAt ? " · Scouted " + ago(Math.max(0, Date.now() - v.spiedAt)) + ". Later reinforcements are unknown." : "") + (v.air ? " · ✈️ " + (v.air === "attacker" ? "you win the air" : "they win the air") : "") + (v.morale ? " · 🙅 morale −" + v.morale + "%" : "");
       }
       sendVerdict.html = h;
       var el = document.getElementById("sverdict");
       if (el) el.innerHTML = h;
-    }).catch(function () {});
+    }).catch(function () {
+      if (generation !== sendVerdict.generation || verdictKey() !== key) return;
+      sendVerdict.html = '<button class="btn small ghost" data-verdict-retry="1">Estimate unavailable · Retry</button>';
+      var el = document.getElementById("sverdict");
+      if (el) el.innerHTML = sendVerdict.html;
+    });
   }, 350);
 }
 function updateSendInfo() {
@@ -17168,8 +17194,8 @@ function renderSheet() {
     var nsup = typeof Notification !== "undefined", al;
     if (!nsup) al = '<p class="hint left">This browser can’t show alerts. Tip: add MarsL to your home screen.</p>';
     else if (Notification.permission === "denied") al = '<p class="hint left">Alerts are blocked for this site in your browser settings.</p>';
-    else al = '<div class="setgrid one"><button class="btn ghost" data-alerts="1">' + (alertsOn && Notification.permission === "granted" ? "🔔 On: alert me about attacks" : "🔕 Off: tap to get attack alerts") + '</button></div>' + alertStatus();
-    h += card(ico("bell", "sm") + " Attack alerts", al);
+    else al = '<div class="setgrid one"><button class="btn ghost" data-alerts="1">' + (alertsOn && Notification.permission === "granted" ? "🔔 Alerts on" : "🔕 Enable alerts") + '</button></div>' + alertStatus();
+    h += card(ico("bell", "sm") + " Alerts", al);
     // 🏖️ vacation and 🪑 sitters
     var away = vacationBox(d) + sitBox(d);
     h += away ? '<section class="setcard">' + away + "</section>" : "";
@@ -17267,8 +17293,14 @@ function renderSheet() {
     h += "</div></div>";
     h += '<p class="info">' + f.info + ' <button class="wk-link" data-wiki-open="f:' + f.type + '">' + '📖' + ' All levels</button></p>';
     h += '<p class="stat">' + RES_ICON[f.type] + " Produces <b>" + f.prodNow + "/h</b>";
-    if (f.prodNext !== null) h += " → <b>" + f.prodNext + "/h</b>";
+    if (f.prodNext !== null) h += " → <b>" + f.prodNext + "/h</b>" + (f.pending ? "" : " (+" + (f.prodNext - f.prodNow) + "/h)");
     h += "</p>";
+    if (f.canBuild && f.cost && !f.pending && f.buildMs > 0) {
+      var net = d.production[f.type] - (f.type === "food" ? d.upkeep : 0);
+      var freeAfterCost = d.capacity[f.type] - d.res[f.type] + (f.cost[f.type] || 0);
+      if (net > 0 && freeAfterCost > 0 && freeAfterCost * 3600000 / net < f.buildMs)
+        h += '<p class="hint">' + RES_ICON[f.type] + ' Storage fills before this upgrade finishes at the current rate.</p>';
+    }
     if (f.maxed && !d.main && f.level + f.pending >= d.fieldMax) {
       h += '<div class="maxed">' + '🔟' + ' Level ' + d.fieldMax + " is the top in a sub-colony. Only your ⭐ main colony goes up to " + d.mainMove.max + '.</div><button class="btn small ghost" data-main-info="1">⭐ About the main colony</button>';
     } else h += upgradeBlock(f, d, 'data-up-field="' + f.slot + '"');
@@ -22391,6 +22423,9 @@ document.addEventListener("click", function (e) {
     openSheet("market", null);
     sheet.fundReturn = fundReturn;
     toast("💱 Filled in - review the swap and tap Redistribute", true);
+  } else if (has("data-verdict-retry")) {
+    sendVerdict.key = "";
+    askVerdict();
   } else if (has("data-alerts-retry")) {
     pushSubscribe();
     renderSheet();

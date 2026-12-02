@@ -181,7 +181,7 @@ app.use((req, res, next) => (req.path === "/api/farm" ? farmJson : smallJson)(re
 // =====================================================================
 
 // NORMAL SPEED = 1 / 1 / 1. The whole game is balanced for it: a server round
-// lasts about 6 months. The owner can speed everything up on the admin page.
+// lasts about one year on Classic. The owner can speed everything up on the admin page.
 // PRODUCTION_SPEED: resources and terra grow this many times faster
 // BUILD_SPEED:      building, training, research and healing this many times faster
 // MOVE_SPEED:       troops and merchants travel this many times faster
@@ -559,7 +559,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.597";
+const GAME_VERSION = "1.0.599";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -6416,6 +6416,11 @@ function withColony(req, res, action) {
   runPlan(colony.state, tribe, colony.userId);
   const error = action ? action(colony.state, tribe, colony) : null;
   if (error) return res.status(400).json({ error });
+  const landing = colony.state.landingProgress;
+  if (action && landing && landing.end && !landing.firstAction && !req.sitterId &&
+      ["/api/field/:slot", "/api/building/:slot", "/api/train", "/api/send", "/api/quest"].includes(req.route.path)) {
+    landing.firstAction = now;
+  }
   saveColony(colony.id, colony.state);
   const snap = snapshot(req.user, colony);
   const won = serverWon();
@@ -10362,6 +10367,8 @@ app.get("/api/admin/activity", requireOwner, (req, res) => {
     daysOf.get(r.user_id).add(r.day);
   }
   // main colony (the first one) of every player, and how many colonies
+  const landingTimes = [];
+  let landingFinished = 0;
   const main = new Map();
   const colonyCount = new Map();
   for (const c of db.prepare("SELECT id, user_id, state FROM colonies ORDER BY id").all()) {
@@ -10370,9 +10377,17 @@ app.get("/api/admin/activity", requireOwner, (req, res) => {
       let st = {};
       try { st = JSON.parse(c.state); } catch (e) {}
       main.set(c.user_id, st.quests || {});
+      const progress = st.landingProgress;
+      if (progress && progress.exit === "finish") {
+        landingFinished++;
+        if (progress.firstAction >= progress.end) landingTimes.push(progress.firstAction - progress.end);
+      }
     }
   }
   const real = users.filter((u) => main.has(u.id)); // robots have no account row, but be safe
+  landingTimes.sort((a, b) => a - b);
+  const mid = Math.floor(landingTimes.length / 2);
+  const landingMedian = landingTimes.length ? (landingTimes[mid] + landingTimes[Math.floor((landingTimes.length - 1) / 2)]) / 2 : null;
   const dayPlus = (ms, n) => activityDay(ms + n * 86400000);
 
   // funnel
@@ -10422,6 +10437,7 @@ app.get("/api/admin/activity", requireOwner, (req, res) => {
     avgSessionMin: weekSessions ? Math.round(week.reduce((s, r) => s + r.active_ms, 0) / weekSessions / 60000) : 0,
     back1: back(1),
     back7: back(7),
+    landingTiming: { finished: landingFinished, acted: landingTimes.length, medianMs: landingMedian },
     funnel,
     days,
     gone,
@@ -12595,7 +12611,7 @@ function auroraTick() {
   const aid = allyIdOf(zoneHolderUser(zoneRow()));
   if (!aid && !se.ignition) return; // nobody holds the flag and nothing is burning: nothing to check (and nothing to write)
   if (aid) leyOneCache.delete(aid); // the clock always looks at the links as they are right now
-  const ley = aid ? leyOf(aid, now) : null;
+  const ley = aid ? runtimeTiming.measure("auroraLinks", () => leyOf(aid, now)) : null;
   const ready = !!aid && PYLONS.every((p) => chargeRow(se.number, aid, p.key).locked && ley.pylons[p.key].linked);
   let ig = se.ignition;
   if (ig && ig.progressMs === undefined) {
@@ -12627,14 +12643,15 @@ function auroraTick() {
     rememberRoundWinner("aurora", se.winner.key, se.winner.name, now);
     for (const m of allianceMembers(aid)) giveBadge(m.id, "aurora" + se.number, "🌌", "Lit the Aurora · won Server " + se.number, now);
     addNews("🌌 " + se.winner.name + " lit the Aurora and won the server!", now, "season", 96);
-    writeSeason(se);
+    runtimeTiming.measure("auroraSeasonWrite", () => writeSeason(se));
     freezeWonWorld();
+    return;
   } else if (ig.pausedAt && ig.progressMs === 0 && now - ig.pausedAt > (se.graceMs || auroraGraceMs())) se.ignition = null;
-  writeSeason(se);
+  runtimeTiming.measure("auroraSeasonWrite", () => writeSeason(se));
 }
 setInterval(() => {
   try {
-    auroraTick();
+    runtimeTiming.measure("auroraTick", auroraTick);
   } catch (e) {
     console.error("aurora:", e.message);
   }
@@ -18415,6 +18432,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.599",date:"2026-12-02",title:"Clearer colony decisions",groups:[["Interface",["Dispatch estimates identify the age of scout data. The Mission Board highlights a next action, and field upgrades show their production gain.","Registration and alert settings explain password choice and blocked alerts more clearly."]]]},
   {v:"1.0.597",date:"2026-12-01",title:"An even lighter start page and more translations",groups:[["Speed",["The start page now carries only the drawn icons it shows; the other icons arrive with the game, so the page itself is about four times smaller."]],["Languages",["Sentences with a name or date in them (for example who settled a rich site) are translated again from the first screen; since 1.0.595 they could stay in English until the game had loaded.","The start page paragraph about building a base on Mars is fully translated; before, only its first words changed language.","About 280 more texts are translated into all 12 languages: troop traffic, settings, wallet, commanders, terraforming, the Hunt, round seasons, dates and the start page questions."]]]},
   {v:"1.0.596",date:"2026-12-01",title:"A faster Hunt, a compact commander and a sturdier start",groups:[["Hunt",["Defeat a creature early and the next opponent appears with a fresh five-minute timer."]],["Interface",["Commander bonuses display rounded values, and Safe and Risky adventure buttons fit neatly on small screens."]],["Reliability",["If an outdated page cannot reload itself after an update, it tries once more and then offers Try again instead of waiting forever."]],["Languages",["The Aurora teamwork texts, loading notes and connection messages are translated into all 12 languages."]]]},
   {v:"1.0.595",date:"2026-12-01",title:"A lighter start and Aurora teamwork",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The start page, signup and login download about a third of what they did (code and styles for those screens only); the rest of the game follows quietly in the background, so Play is still instant.","Returning players load the page and the game in parallel. The wiki, simulator, casino, auction, codex and commander sheets arrive once the colony is on screen.","Start-page translations now come with the chosen language only."]],["Project Aurora",["Each pylon window shows which alliance members delivered how much (top five) next to the en-route and still-needed amounts, so the team can split the rest.","Standings, ley lines and en-route cargo are read with far fewer database queries, and the 30-second Aurora clock only looks at the flag holder's alliance."]]]},
@@ -21510,6 +21528,9 @@ app.post("/api/onboard", requireLogin, (req, res) => {
       f.path = b.kit === "raider" ? "raider" : "builder"; // the old first-day card stays away too
       db.prepare("UPDATE users SET tutorial = 1 WHERE id = ?").run(req.user.id);
     } else return "Unknown step";
+    const log = s.landingProgress || (s.landingProgress = { steps: {} });
+    log.steps[step.key] = { at: now, action: act };
+    if (act === "finish" || act === "off") { log.end = now; log.exit = act; }
     onbSave(req.user.id, f);
     return null;
   });
@@ -23632,6 +23653,10 @@ function activityPanel() {
   });
   h += '</div><div class="daylabels">' + A.days.map(function (d, i) { return "<span>" + (i % 2 ? "" : d.day.slice(8)) + "</span>"; }).join("") + "</div>";
   // funnel
+  if (A.landingTiming) {
+    var lt = A.landingTiming;
+    h += '<p>After Landing: ' + lt.acted + ' of ' + lt.finished + ' tracked graduates built, trained, dispatched or claimed a quest in their first colony.' + (lt.medianMs === null ? '' : ' Median wait among those players: ' + Math.round(lt.medianMs / 60000) + ' min.') + '</p>';
+  }
   var top = Math.max(1, A.funnel[0][1]);
   h += '<h3>How far new players get</h3><div class="bars">';
   var biggest = -1, bigAt = -1;
