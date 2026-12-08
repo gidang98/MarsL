@@ -3972,13 +3972,13 @@
 .report.rep2.open .report-battle-title .report-party { white-space:normal; overflow:visible; }
 .report.rep2 .report-owners { grid-column:1; grid-row:2; min-width:0; font-size:11px; line-height:1.25; font-weight:400; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .report.rep2 .report-meta { grid-column:2; grid-row:2; display:flex; align-items:center; justify-content:flex-end; gap:4px; min-width:0; }
-.report.rep2 .report-time { font-size:10px; line-height:1.25; opacity:.7; font-weight:400; margin:0; white-space:nowrap; }
-.report.rep2 .report-state i { display:inline-block; font-size:9px; padding:1px 4px; white-space:nowrap; }
+.report.rep2 .report-time { font-size:11px; line-height:1.25; opacity:.7; font-weight:400; margin:0; white-space:nowrap; }
+.report.rep2 .report-state i { display:inline-block; font-size:11px; padding:1px 4px; white-space:nowrap; }
 .report.rep2 .report-head .rpills { grid-column:1 / -1; grid-row:3; display:flex; flex-wrap:wrap; justify-content:flex-start; padding-left:0; gap:4px; overflow:visible; }
 .report.rep2 .report-head .rp { font-size:11px; padding:1px 5px; line-height:1.25; white-space:normal; overflow:visible; }
 @media(max-width:360px) {
   .report.rep2 .report-head .rt b { font-size:12px; }
-  .report.rep2 .report-time { font-size:9px; }
+  .report.rep2 .report-time { font-size:11px; }
 }
 
 .stash-origin { display:flex; align-items:center; gap:10px; padding:8px 10px; margin:8px 0 10px; background:rgba(111,83,132,.1); border-left:3px solid var(--grape,#8064a5); border-radius:9px; }
