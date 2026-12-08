@@ -4790,7 +4790,7 @@ body.in .panel.notbuilt { display: grid; grid-template-columns: 56px 1fr; gap: 4
   .lp-hero > .lp-art { grid-area: 1 / 1; height: 340px; align-self: start; }
   .lp-hero > .lp-copy { grid-area: 1 / 1; padding: 264px 20px 24px; }
   .lp-art::after { background: linear-gradient(rgba(29,18,48,0) 40%, #1d1230 100%); }
-  .lp-art .lp-front { display: none; }
+  .lp-art .lp-front { top: 56px; bottom: auto; right: 16px; width: 88px; }
   .lp-band, .lp-steps, .lp-final { padding: 24px 16px; }
 }
 .lp-copy { max-width: 600px; }
