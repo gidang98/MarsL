@@ -4751,12 +4751,13 @@ body.in .nav { border: 3px solid var(--band); box-shadow: 0 0 0 1px var(--ring),
 body.in .armyboard .verdict { display: grid; gap: 2px; margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: rgba(184,50,47,.1); line-height: 1.25; }
 body.in .armyboard.holds .verdict { background: rgba(47,143,78,.12); }
 .armyboard .verdict small { color: var(--muted); font-variant-numeric: tabular-nums; }
-body.in .armyboard .army { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+body.in .armyboard .army { display: grid; grid-template-columns: 1fr; gap: 0; }
+@media (min-width: 560px) { body.in .armyboard .army { grid-template-columns: 1fr 1fr; column-gap: 24px; } }
 body.in .armyboard .army p.empty { grid-column: 1 / -1; }
-.troop { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 4px 8px; border-radius: 12px; background: linear-gradient(#e8946c, #c9694b); color: #fff; text-align: center; line-height: 1.15; }
-.troop > :first-child { width: 48px; height: 48px; object-fit: contain; font-size: 36px; }
-.troop b { font-size: 20px; font-variant-numeric: tabular-nums; }
-.troop small { font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+.troop { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(122,46,34,.14); line-height: 1.2; }
+.troop > :first-child { width: 24px; height: 24px; flex: none; object-fit: contain; font-size: 18px; }
+.troop small { order: 1; flex: 1; min-width: 0; font-size: 14px; }
+.troop b { order: 2; font-size: 14px; font-variant-numeric: tabular-nums; }
 body.in .panel.notbuilt { display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; align-items: center; text-align: left; }
 .panel.notbuilt .big { grid-row: span 2; align-self: start; font-size: 48px; line-height: 1; }
 .panel.notbuilt .big img { width: 56px; height: 56px; object-fit: contain; }
