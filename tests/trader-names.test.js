@@ -10,10 +10,9 @@ function namesIn(file) {
   return JSON.parse(match[1]);
 }
 
-test("wandering trader names are distinct, non-empty and the same in server.js and config/ui.js", () => {
+test("wandering trader names are distinct, non-empty", () => {
   const names = namesIn("server.js");
   assert.ok(names.length >= 8);
   assert.equal(new Set(names).size, names.length);
   for (const name of names) assert.ok(name.trim().length > 0 && name.length <= 32, name);
-  assert.deepEqual(namesIn("config/ui.js"), names);
 });

@@ -673,6 +673,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .crewfree.off { opacity: 0.6; }
   .crewfree { margin-top: 8px; padding: 8px 10px; font-size: 13px; font-weight: 700; border: 1px dashed var(--line); border-radius: var(--radius-sm); opacity: 0.8; }
   .crewrow { display: flex; gap: 8px; } .crewrow .btn:first-child { flex: 1; }
+  .crewrow .btn + .btn { flex: 0 0 auto; width: auto; }
   .boostfree { margin: 8px 0 12px; } .boostfree small { display: block; margin-bottom: 4px; opacity: 0.75; }
   .boostrow { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
   .boostrow .bi { font-size: 24px; text-align: center; }
@@ -4720,6 +4721,85 @@ body.in .nav { border: 3px solid var(--band); box-shadow: 0 0 0 1px var(--ring),
   body.in .nav { border-width: 3px 0 0; box-shadow: 0 -1px 0 var(--ring), 0 -8px 24px -6px rgba(0, 0, 0, .35); }
   body.in .mapgrid .mappanel { border-left: 0; border-right: 0; box-shadow: none; }
 }
+/* calm phone layout: header and resources read as one block, notices are slim rows with one frame style */
+@media (max-width: 559px) {
+  body.in .topbar { margin-bottom: 4px; }
+  body.in .resbar.resource-strip { margin-bottom: 8px; border-radius: 16px; }
+  body.in :is(.protect, .sinktip) { margin: 0 0 8px; padding: 8px 12px; gap: 4px 8px; border-radius: 16px; box-shadow: var(--sh-sm); }
+  body.in .protect > .big { font-size: 22px; }
+  body.in .protect > div { flex: 1 1 200px; }
+  body.in .protect .btn { min-height: 32px; padding: 4px 12px; font-size: 12px; box-shadow: none; }
+  body.in .tf-sum { border-radius: 16px; }
+  body.in #app:has(.resbar) .topbar { margin-bottom: 0; border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: 0 0 0 1px var(--ring); }
+  body.in .resbar.resource-strip { margin-top: 0; border-top-width: 1px; border-radius: 0 0 16px 16px; }
+  body.in .questbar .qslim { padding-top: 4px; padding-bottom: 4px; min-height: 0; }
+  body.in .questbar .qs-go { min-height: 40px; padding-top: 2px; padding-bottom: 2px; }
+  body.in .sinktip .btn { min-height: 32px; padding: 4px 12px; font-size: 12px; box-shadow: none; }
+  body.in .tf-sum { min-height: 40px; padding-top: 8px; padding-bottom: 8px; }
+  body.in .subtabs.ptabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  body.in .subtabs.ptabs button { padding-left: 0; padding-right: 0; font-size: 11px; line-height: 1.2; }
+  body.in :is(.army, .wk) p.empty { padding: 12px; margin: 4px 0; }
+  body.in .wrap { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+  body.in .nav { margin-bottom: 0; }
+  .news .label { font-size: 0; padding-left: 12px; padding-right: 4px; }
+  .news .label > * { font-size: 16px; }
+  .nclock b { font-size: 14px; }
+}
+#renameform input { margin-bottom: 12px; }
+.setquick .btn { padding-left: 4px; padding-right: 4px; line-height: 1.2; white-space: normal; }
+/* army screen: the troops board is the one rich moment, everything around it stays quiet */
+body.in .armyboard .verdict { display: grid; gap: 2px; margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: rgba(184,50,47,.1); line-height: 1.25; }
+body.in .armyboard.holds .verdict { background: rgba(47,143,78,.12); }
+.armyboard .verdict small { color: var(--muted); font-variant-numeric: tabular-nums; }
+body.in .armyboard .army { display: grid; grid-template-columns: 1fr; gap: 0; }
+@media (min-width: 560px) { body.in .armyboard .army { grid-template-columns: 1fr 1fr; column-gap: 24px; } }
+body.in .armyboard .army p.empty { grid-column: 1 / -1; }
+.troop { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid rgba(122,46,34,.14); line-height: 1.2; }
+.troop > :first-child { width: 24px; height: 24px; flex: none; object-fit: contain; font-size: 18px; }
+.troop small { order: 1; flex: 1; min-width: 0; font-size: 14px; }
+.troop b { order: 2; font-size: 14px; font-variant-numeric: tabular-nums; }
+body.in .panel.notbuilt { display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; align-items: center; text-align: left; }
+.panel.notbuilt .big { grid-row: span 2; align-self: start; font-size: 48px; line-height: 1; }
+.panel.notbuilt .big img { width: 56px; height: 56px; object-fit: contain; }
+.panel.notbuilt h2, .panel.notbuilt p { margin: 0; }
+.panel.notbuilt .needs, .panel.notbuilt .btn { grid-column: 1 / -1; justify-content: flex-start; }
+.panel.notbuilt .btn { justify-content: center; margin-top: 8px; }
+/* landing: one painted scene with the headline on its calm lower part, quiet text below */
+.lp-hero { grid-template-columns: 1fr; gap: 0; padding: 0; align-items: end; border-radius: 20px; overflow: hidden; background: #1d1230; }
+.lp-hero > .lp-art, .lp-hero > .lp-copy { grid-area: 1 / 1; }
+.lp-art { padding: 0; align-self: stretch; position: relative; }
+.lp-art picture, .lp-art .lp-hero-img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
+.lp-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(29,18,48,.92) 0%, rgba(29,18,48,.75) 40%, rgba(29,18,48,0) 70%); }
+.lp-art .lp-front { right: 32px; bottom: 32px; z-index: 1; width: 160px; }
+.lp-copy { position: relative; z-index: 2; align-self: center; max-width: 520px; padding: 64px 40px; gap: 16px; color: #fff1e0; }
+.lp-copy .lp-kind { background: none; padding: 0; font-weight: 600; opacity: .8; }
+.lp-copy h2 { color: #fff; text-wrap: balance; }
+.lp-copy > p { color: #fff1e0; font-size: 16px; }
+.lp-copy .lp-loop { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: none; }
+.lp-copy .lp-loop li { display: flex; align-items: center; gap: 4px; padding: 0; background: none; border: 0; border-radius: 0; text-align: left; }
+.lp-copy .lp-loop li::before { content: none; }
+.lp-copy .lp-loop span { font-size: 16px; }
+.lp-copy .lp-loop b { color: #fff; font-size: 14px; }
+.lp-copy .lp-loop small { color: #d9c8e0; font-size: 13px; }
+.lp-copy .lp-facts { gap: 4px 12px; }
+.lp-copy .lp-facts li { background: none; padding: 0; font-weight: 600; opacity: .8; }
+.lp-copy .lp-cta .btn.ghost { background: transparent; color: #fff1e0; box-shadow: inset 0 0 0 1px rgba(255,241,224,.45); }
+.lp-band, .lp-steps, .lp-final { padding: 32px 24px; box-shadow: none; }
+.lp-tribe { transform: none; }
+@media (max-width: 860px) {
+  .lp-hero > .lp-art { grid-area: 1 / 1; height: 340px; align-self: start; }
+  .lp-hero > .lp-copy { grid-area: 1 / 1; padding: 264px 20px 24px; }
+  .lp-art::after { background: linear-gradient(rgba(29,18,48,0) 40%, #1d1230 100%); }
+  .lp-art .lp-front { top: 56px; bottom: auto; right: 16px; width: 88px; }
+  .lp-band, .lp-steps, .lp-final { padding: 24px 16px; }
+}
+.lp-copy { max-width: 600px; }
+.lp-min li { border: 0; border-radius: 12px; }
+.lp-min b { color: var(--ink); }
+@media (max-width: 559px) {
+  body.in .subtabs.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  body.in .subtabs.five button { padding-left: 0; padding-right: 0; font-size: 11px; line-height: 1.2; }
+}
 /* drawn icons: a warm outline around each one */
 #gi-sprite symbol { overflow: visible; }
 .gio { stroke: var(--gi-ol, #5b2f16); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
@@ -5106,7 +5186,6 @@ function artIco(cls, key) { return FX_ART && FX_ART.t[key] ? '<img class="' + cl
 function ico(n, c) { return artIco("ci ci-" + n + (c ? " " + c : ""), "ci-" + n) || '<svg class="ci ci-' + n + (c ? " " + c : "") + '" aria-hidden="true"><use href="#ci-' + n + '"/></svg>'; }
 var RES_NAME = { wood: "Wood", stone: "Stone", metal: "Metal", food: "Food" };
 // Positions of the 12 fields in the 4x4 ring (row, column), clockwise
-var RING = [[1,1],[1,2],[1,3],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[3,1],[2,1]];
 
 var TAGLINES = [
   "🥔 Space potatoes. Laser chickens. Zero oxygen. Let's go!",
@@ -6311,6 +6390,7 @@ var GTR = {
 "All (#)": ["Alle (#)", "Tutti (#)", "Tous (#)", "Tümü (#)", "Todos (#)", "Все (#)", "Tất cả (#)", "Todos (#)", "Semua (#)", "Wszystkie (#)", "Vše (#)", "Všetko (#)"],
 "All colonies": ["Alle Kolonien", "Tutte le colonie", "Toutes les colonies", "Tüm koloniler", "Todas las colonias", "Все колонии", "Tất cả thuộc địa", "Todas as colônias", "Semua koloni", "Wszystkie kolonie", "Všechny kolonie", "Všetky kolónie"],
 "All missions": ["Alle Missionen", "Tutte le missioni", "Toutes les missions", "Tüm görevler", "Todas las misiones", "Все задания", "Tất cả nhiệm vụ", "Todas as missões", "Semua misi", "Wszystkie misje", "Všechny mise", "Všetky misie"],
+"Team-up": ["Zusammentun", "Fai squadra", "Faites équipe", "Takım ol", "Haz equipo", "Объединяйся", "Lập đội", "Forme equipe", "Bergabung", "Połącz siły", "Spoj síly", "Spoj sily"],
 "Ally": ["Verbündeter", "Alleato", "Allié", "Müttefik", "Aliado", "Союзник", "Đồng minh", "Aliado", "Sekutu", "Sojusznik", "Spojenec", "Spojenec"],
 "Ambient chatter": ["Umgebungsgeplauder", "Chiacchiericcio di sottofondo", "Bavardages d’ambiance", "Ortam sohbeti", "Charla ambiental", "Фоновая болтовня", "Trò chuyện nền", "Conversa ambiente", "Obrolan latar", "Gwar w tle", "Okolní štěbetání", "Okolité štebotanie"],
 "Animation intensity": ["Animationsstärke", "Intensità delle animazioni", "Intensité des animations", "Animasyon yoğunluğu", "Intensidad de las animaciones", "Интенсивность анимации", "Cường độ hoạt ảnh", "Intensidade das animações", "Intensitas animasi", "Intensywność animacji", "Intenzita animací", "Intenzita animácií"],
@@ -8909,7 +8989,6 @@ function LZ_warm() {
     if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 10000 }); else setTimeout(run, 3000);
   })();
 }
-var translationCatalog = Object.keys(GTR);
 var LANG_IDX = { de: 0, it: 1, fr: 2, tr: 3, es: 4, ru: 5, vi: 6, pt: 7, id: 8, pl: 9, cs: 10, sk: 11 };
 var trMiss = {}; // phrases the player met that have no translation yet
 // English texts that were reworded after they were translated: their translations are shown to translators for a check (new English: old English)
@@ -9107,7 +9186,7 @@ function renderLanding() {
   h += "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>";
   h += "<p>Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.</p>";
   h += '<div class="lp-cta"><button class="btn" data-landing="register">' + "🚀" + ' Play for free</button><button class="btn ghost" data-landing="login">Log in</button></div>';
-  h += '<ul class="lp-loop" aria-label="What you do in MarsL"><li><span>🏗️</span><b>Build</b><small>fields and buildings</small></li><li><span>⚔️</span><b>Train</b><small>an army</small></li><li><span>🗺️</span><b>Raid</b><small>monsters and players</small></li><li><span>🤝</span><b>Ally</b><small>and win the round</small></li></ul>';
+  h += '<ul class="lp-loop" aria-label="What you do in MarsL"><li><span>🏗️</span><b>Build</b><small>fields and buildings</small></li><li><span>⚔️</span><b>Train</b><small>an army</small></li><li><span>🗺️</span><b>Raid</b><small>monsters and players</small></li><li><span>🤝</span><b>Team-up</b><small>and win the round</small></li></ul>';
   h += '<ul class="lp-facts"><li>Free to play</li><li>No download</li><li>Phone or computer</li><li>Beginner protection</li></ul>';
   var lpOn = 0, lpAll = 0;
   (config.servers || []).forEach(function (s) { lpOn += s.online || 0; lpAll += s.players || 0; });
@@ -10150,7 +10229,6 @@ function boostSheet(d) {
 // =====================================================================
 //  Fields tab: 12 fields around the colony dome
 // =====================================================================
-var BOOSTER_OF = { wood: "sawmill", stone: "kiln", metal: "foundry", food: "bakery" };
 
 function buildAdvice(d){
   var choices=[];
@@ -10166,44 +10244,7 @@ function buildAdvice(d){
 //  dome, and one calm list with every field's level, production and timer.
 // =====================================================================
 var FX_MASCOT = {"chicken": "<path d='M16 66c0-14 11-22 24-22s24 8 24 22-11 20-24 20-24-6-24-20z' fill='#FFCF4A'/><path d='M64 66c0 14-11 20-24 20-8 0-15-2-19-7 22 4 37-9 37-29 4 4 6 9 6 16z' fill='#F2AE2E'/><g transform='translate(0 6)'><path d='M27 24c-1-8 4-11 7-7 1-7 8-7 10-2 4-3 9 1 7 6-8-2-16-1-24 3z' fill='#FF5A47'/><path d='M44 15c4-3 9 1 7 6-3-1-6-1-9-1z' fill='#D9402F'/></g><path d='M19 40a18 18 0 1 1 36 0c0 8-5 14-12 16H31c-7-2-12-8-12-16z' fill='#FFCF4A'/><path d='M55 40c0 8-5 14-12 16h-4c9-3 13-12 11-24 3 2 5 5 5 8z' fill='#F2AE2E'/><g class='tz-blink'><rect x='28.5' y='36' width='3.4' height='7' rx='1.7' fill='#3A2A4D'/><rect x='42' y='36' width='3.4' height='7' rx='1.7' fill='#3A2A4D'/></g><path d='M32 46h10l-5 7z' fill='#FF8A3D'/><path d='M37 46h5l-5 7z' fill='#E0662A'/><path d='M52 60q12 0 12 12-8 2-14-4z' fill='#E09A22'/><path d='M33 85v5M47 85v5' stroke='#E0662A' stroke-width='3.4' stroke-linecap='round'/>", "human": "<path d='M20 86c0-14 8-24 20-24v24z' fill='#8C73FF'/><path d='M60 86c0-14-8-24-20-24v24z' fill='#6A4CE0'/><rect x='34' y='66' width='12' height='7' rx='2' fill='#FFC53D'/><path d='M40 11a27 27 0 0 0 0 54z' fill='#F7F3FA'/><path d='M40 11a27 27 0 0 1 0 54z' fill='#D6CCE6'/><rect x='20' y='26' width='40' height='26' rx='13' fill='#2E2240'/><path d='M27 30h12l-6 18h-6a9 9 0 0 1 0-18z' fill='#45365C'/><rect x='30' y='35' width='3.2' height='6' rx='1.6' fill='#7FF0C8'/><rect x='46.5' y='35' width='3.2' height='6' rx='1.6' fill='#7FF0C8'/><path d='M36 45q4 2.4 8 0' stroke='#7FF0C8' stroke-width='2' fill='none' stroke-linecap='round'/><rect x='38.5' y='4' width='3' height='9' fill='#ADA2C2'/><circle cx='40' cy='5' r='4' fill='#FF5A47'/>", "alien": "<path d='M24 86c0-12 7-20 16-20v20z' fill='#4FD6A5'/><path d='M56 86c0-12-7-20-16-20v20z' fill='#2FB585'/><path d='M40 8C24 8 14 19 14 33c0 16 13 34 26 34z' fill='#5FE0B2'/><path d='M40 8c16 0 26 11 26 25 0 16-13 34-26 34z' fill='#36BC8C'/><path d='M22 30c3-6 13-4 13 5s-6 11-10 7-5-7-3-12z' fill='#2E2240'/><path d='M58 30c-3-6-13-4-13 5s6 11 10 7 5-7 3-12z' fill='#2E2240'/><rect x='26' y='31' width='3' height='4' rx='1.5' fill='#7FF0C8'/><rect x='49' y='31' width='3' height='4' rx='1.5' fill='#7FF0C8'/><path d='M35 54q5 2.6 10 0' stroke='#1E7A5C' stroke-width='2.2' fill='none' stroke-linecap='round'/>"};
-var FX_PAL = { food: ["#B9744F", "#94563A", "#784331"], wood: ["#A6D77A", "#7DB85C", "#5E9446"], stone: ["#EADFF0", "#C9BCD8", "#A898BC"], metal: ["#BCD3F2", "#8FAFDB", "#6E8EC0"] };
-var FX_RING = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1]];
 function fxPts(a) { return a.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "); }
-function fxPoly(a, fill, x) { return '<polygon points="' + fxPts(a) + '" fill="' + fill + '"' + (x || "") + "/>"; }
-function fxIso(i, j, z) { return [190 + (i - j) * 33, 70 + (i + j) * 16.5 - (z || 0)]; }
-function fxBox(i0, j0, i1, j1, z, dep, c) {
-  var n = fxIso(i0, j0, z), e = fxIso(i1, j0, z), s = fxIso(i1, j1, z), w = fxIso(i0, j1, z);
-  return fxPoly([w, s, [s[0], s[1] + dep], [w[0], w[1] + dep]], c[1]) + fxPoly([s, e, [e[0], e[1] + dep], [s[0], s[1] + dep]], c[2]) + fxPoly([n, e, s, w], c[0]);
-}
-function fxPine(x, y, s) {
-  return '<ellipse cx="' + (x + 3 * s) + '" cy="' + (y + 1) + '" rx="' + 7 * s + '" ry="' + 2.4 * s + '" fill="rgba(60,30,40,.22)"/>' +
-    fxPoly([[x - 1.2 * s, y], [x + 1.2 * s, y], [x + 1.2 * s, y - 5 * s], [x - 1.2 * s, y - 5 * s]], "#8D5A44") +
-    fxPoly([[x, y - 26 * s], [x - 9 * s, y - 4 * s], [x, y - 2.5 * s]], "#4CC9A6") + fxPoly([[x, y - 26 * s], [x, y - 2.5 * s], [x + 9 * s, y - 4 * s]], "#2A9479");
-}
-function fxRock(x, y, s) {
-  return '<ellipse cx="' + (x + 3 * s) + '" cy="' + (y + 1) + '" rx="' + 9 * s + '" ry="' + 3 * s + '" fill="rgba(60,30,40,.2)"/>' +
-    fxPoly([[x - 9 * s, y - 3 * s], [x - 2 * s, y - 11 * s], [x, y - 5 * s], [x, y + s]], "#D9D0E4") + fxPoly([[x, y + s], [x, y - 5 * s], [x + 3 * s, y - 12 * s], [x + 8 * s, y - 4 * s]], "#A99CBF") +
-    fxPoly([[x - 2 * s, y - 11 * s], [x + 3 * s, y - 12 * s], [x, y - 5 * s]], "#FFFFFF");
-}
-function fxSprout(x, y) {
-  return fxPoly([[x, y], [x - 4, y - 5], [x - 0.5, y - 2]], "#A6D77A") + fxPoly([[x, y], [x + 4, y - 6], [x + 0.6, y - 2.2]], "#5E9446");
-}
-function fxProps(f, i, j) {
-  var g = "", z = 8, at = function (u, v) { return fxIso(i + u, j + v, z); };
-  if (!f.level) return g;
-  var two = f.level >= 5;
-  if (f.type === "wood") { var a = at(0.35, 0.4), b = at(0.68, 0.62); g += fxPine(a[0], a[1], 0.95); if (two) g += fxPine(b[0], b[1], 1.1); }
-  else if (f.type === "stone") { var r1 = at(0.38, 0.42), r2 = at(0.7, 0.66); g += fxRock(r1[0], r1[1], 1.05); if (two) g += fxRock(r2[0], r2[1], 0.8); }
-  else if (f.type === "metal") { g += fxBox(i + 0.3, j + 0.3, i + 0.6, j + 0.6, z + 18, 18, ["#FFD27A", "#F0B04E", "#C98A34"]); if (two) g += fxBox(i + 0.55, j + 0.55, i + 0.78, j + 0.78, z + 14, 14, ["#FFD27A", "#F0B04E", "#C98A34"]); }
-  else if (f.type === "food") {
-    (two ? [0.35, 0.65] : [0.5]).forEach(function (v) {
-      var p = at(0.15, v), q = at(0.85, v);
-      g += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="#784331" stroke-width="2" stroke-linecap="round"/>';
-      [0.3, 0.5, 0.7].forEach(function (u) { var s = at(u, v); g += fxSprout(s[0], s[1]); });
-    });
-  }
-  return g;
-}
 // what a field is doing in the build queue: { left: ms } while building, { queued: true } while waiting
 function fieldJob(d, slot) {
   var q = (d.queue || []).filter(function (x) { return x.kind === "field" && x.slot === slot; })[0];
@@ -10313,13 +10354,6 @@ function renderResources(d) {
 //  8 lots around it, 12 on the outer rim. Every building is a block whose
 //  height grows with its level; its colour tells the group.
 // =====================================================================
-var CX_RING1 = [[2, 1], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [1, 2], [1, 1]];
-var CX_RING2 = [[1, 0], [2, 0], [3, 0], [4, 1], [4, 2], [4, 3], [3, 4], [2, 4], [1, 4], [0, 3], [0, 2], [0, 1]];
-var CX_GROUP = { hq: "core", hub: "core", bunker: "core", outpost: "core",
-  warehouse: "eco", granary: "eco", market: "eco", sawmill: "eco", kiln: "eco", foundry: "eco", bakery: "eco",
-  barracks: "mil", workshop: "mil", hangar: "mil", lab: "mil", weaponry: "mil", wall: "mil", hospital: "mil" };
-var CX_COL = { core: ["#B7A6FF", "#8C73FF", "#6A4CE0"], eco: ["#FFE08A", "#F2BD3A", "#C98A34"], mil: ["#FF9C8E", "#FF6A57", "#D9402F"], new: ["#F4F0F8", "#D9D1E6", "#B9AECD"] };
-function lotCell(slot) { return slot === 0 ? [2, 2] : slot <= 8 ? CX_RING1[slot - 1] : CX_RING2[(slot - 9) % 12]; }
 // a small level tag: white = level, mint arrow = can upgrade now, sunflower = max, dashed = being built
 function fxTag(x0, y0, level, cls, attr) {
   var t = String(level), wd = 6 + t.length * 5 + (cls === "up" ? 7 : 0), x = x0 - wd / 2, y = y0 - 5;
@@ -10457,20 +10491,8 @@ function colonyScene(d) {
 // =====================================================================
 // Where every lot sits on the round colony plan (in % of the plan).
 // Lot 0 (the HQ) is in the middle, 6 lots on the inner road, the rest (11) on the outer road.
-function lotPosition(slot) {
-  // HQ in the middle, 8 lots in the inner ring, the rest (12) outside
-  if (slot === 0) return { x: 50, y: 50, ring: 0 };
-  if (slot <= 8) {
-    var a = (-90 + (slot - 1) * 45) * Math.PI / 180;
-    return { x: 50 + 25 * Math.cos(a), y: 50 + 25 * Math.sin(a), ring: 1 };
-  }
-  var outer = Math.max(1, (data ? data.lotsTotal : 21) - 9);
-  var b = (-90 + 15 + (slot - 9) * (360 / outer)) * Math.PI / 180;
-  return { x: 50 + 40.5 * Math.cos(b), y: 50 + 40.5 * Math.sin(b), ring: 2 };
-}
 
 // little things in the corners outside the round plan
-var DECOR = [["🛰️", 7, 8], ["🚀", 93, 9], ["🌵", 6, 92], ["📡", 94, 91]];
 
 // The same tribe/type key used by colonyScene, never a generic food or tool icon.
 function buildingSprite(d, b) {
@@ -10550,9 +10572,6 @@ function buildList(d, action, id) {
 }
 
 // Buildings you can build first, locked ones at the end
-function sortedBuildable(d) {
-  return d.buildable.slice().sort(function (a, b) { return (a.locked ? 1 : 0) - (b.locked ? 1 : 0); });
-}
 
 function newCard(o, d, action) {
   var h = '<div class="newcard' + (o.locked ? " locked" : "") + '">';
@@ -10621,64 +10640,11 @@ function unitChipsHtml(units, fromInfo) {
   }).join("");
 }
 
-function trafficItem(m) {
-  var now = serverNow();
-  var h = '<div class="tr-item">';
-  var place = m.x !== null && m.x !== undefined ? " (" + m.x + "|" + m.y + ")" : "";
-  // the name jumps to that place on the map
-  // what kind of trip: the same signs as on the map
-  var kindIcon = m.type === "return" ? "↩️" : m.type === "guests" || m.type === "abroad" ? "📍" : (MOVE_MARK[m.mission] || ["🚶"])[0];
-  h += '<div class="tr-line"><span class="tr-kind">' + kindIcon + "</span> " + (m.dir === "out" ? "→ " : "← ");
-  if (m.x !== null && m.x !== undefined) h += '<button class="golink" data-goto="' + m.x + "," + m.y + '" title="Show on the map">' + esc(m.name) + "</button>";
-  else h += "<b>" + esc(m.name) + "</b>";
-  h += " <small>" + esc(m.owner) + place + "</small></div>";
-  if (multiColony()) {
-    h += '<div class="tr-from">' + (m.dir === "out" ? "🏠" + " from " + esc(m.from) : "🎯" + " to " + esc(m.to)) + "</div>";
-  }
-  if (m.units) h += '<div class="tr-units">' + unitsText(m.units) + "</div>";
-  if (m.merchants && !m.units) h += '<div class="tr-units">' + '🐪' + ' ' + m.merchants + (m.merchants === 1 ? " merchant" : " merchants") + "</div>";
-  if (m.endAt) {
-    var left = Math.max(0, m.endAt - now);
-    if (m.startAt) {
-      var pct = Math.max(0, Math.min(100, Math.round((1 - left / Math.max(1, m.endAt - m.startAt)) * 100)));
-      var bar = isThreat(m) ? "redbar" : m.type === "return" ? "bluebar" : m.dir === "in" ? "green" : "stripes";
-      h += '<div class="meter ' + bar + '"><i style="width:' + pct + '%"></i></div>';
-    }
-    h += '<div class="sh-time"><span>⏱ <b>' + fmt(left) + "</b> left</span><span>🕐 " + (m.type === "return" ? "home" : "arrives") + " <b>" + clockText(m.endAt) + "</b></span></div>";
-    if (m.advCall) h += '<button class="btn small ghost cancelmove" data-adv-cancel="1">↩️ Call back (no reward)</button>';
-    // changed your mind? 30 seconds to call them back
-    if (m.dir === "out" && m.cancelUntil && m.type !== "return" && now < m.cancelUntil) {
-      h += '<button class="btn small ghost cancelmove" data-cancel-move="' + m.id + '">↩️ Call back <b>' + Math.ceil((m.cancelUntil - now) / 1000) + "s</b></button>";
-    }
-  } else {
-    h += '<div class="sh-time"><span>' + '📍' + ' Stationed since ' + clockText(m.startAt) + "</span>";
-    h += '<button class="btn small ghost" data-recall-open="' + m.id + '">' + (m.dir === "out" ? "🏡 Call home" : "👋 Send home") + "</button></div>";
-  }
-  if (m.loot) h += '<div class="tr-units">' + '💰' + ' ' + RES.map(function (r) { return RES_ICON[r] + " " + m.loot[r]; }).join("  ") + "</div>";
-  return h + "</div>";
-}
 
 function multiColony() {
   return data && data.colonies && data.colonies.count > 1;
 }
 
-function trafficColumn(d, dir, title) {
-  var list = d.movements.filter(function (m) { return m.dir === dir; });
-  var h = '<div class="tr-col"><h4>' + title + "</h4>";
-  if (!list.length) return h + '<p class="tr-none">' + (dir === "out" ? "Nobody out there." : "Nobody coming.") + "</p></div>";
-  TRAFFIC[dir].forEach(function (cat) {
-    var items = list.filter(function (m) { return m.type === cat[0]; });
-    if (!items.length) return;
-    var key = dir + "-" + cat[0];
-    var next = items[0].endAt ? fmt(Math.max(0, items[0].endAt - serverNow())) : "";
-    var danger = dir === "in" && (cat[0] === "attack" || cat[0] === "raid");
-    h += '<button class="tr-row' + (danger ? " danger" : "") + (trafficOpen[key] ? " open" : "") + '" data-traffic="' + key + '">';
-    h += '<span class="tr-icon">' + cat[1] + '</span><span class="tr-name">' + cat[2] + ' <i class="tr-count">' + items.length + "</i></span>";
-    h += '<span class="tr-next">' + (next ? "⏱ " + next : "") + '</span><span class="tr-arrow">▾</span></button>';
-    if (trafficOpen[key]) items.forEach(function (m) { h += trafficItem(m); });
-  });
-  return h + "</div>";
-}
 
 // ---- compact list: one line per movement, a tap opens all details ----
 var MV_NAME = { attack: "Attack", raid: "Raid", scout: "Spy mission", reinforce: "Support", trade: "Merchants", settle: "Settlers", "return": "Returning", adventure: "Adventure", abroad: "Helping out", guests: "Guest troops", move: "Restationing" };
@@ -10702,13 +10668,6 @@ function mvClock(ms) {
   if (ms >= 3600000) return shortTime(ms);
   var s = Math.max(0, Math.ceil(ms / 1000));
   return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
-}
-function mvSorted(d) {
-  return d.movements.slice().sort(function (a, b) {
-    var ta = isThreat(a) ? 0 : 1, tb = isThreat(b) ? 0 : 1;
-    if (ta !== tb) return ta - tb;
-    return (a.endAt || 9e15) - (b.endAt || 9e15);
-  });
 }
 // ---- groups: movements of the same kind fold into the one that arrives first ----
 var mvSort = { by: "time", rev: false };
@@ -11113,10 +11072,6 @@ function leadLine(d) {
     var q = d.queue && d.queue.filter(function (x) { return x.finishAt; })[0];
     if (q) { t = "🏗️ Next build done in " + shortTime(Math.max(0, q.finishAt - serverNow())); sub = esc(q.name || "") + " · " + clockText(q.finishAt) + (d.plan && d.plan.list.length ? " · " + d.plan.list.length + " planned" : ""); }
     else { t = "🏗️" + " Builders are idle"; sub = (d.lotsTotal - d.lotsUsed) + " free lots · pick something to build"; }
-  } else if (view === "troops" && d.army) {
-    var A = d.army, R = d.typicalRaid || 0, ok = A.defG >= R;
-    t = "🛡️ " + trStr(ok ? "Holds a typical raid" : "Too weak for a typical raid");
-    sub = "defense " + shortNum(A.defG) + " vs " + shortNum(R) + " attack" + (A.atkGround !== undefined ? " · your attack " + shortNum(A.atkGround + (A.atkAir || 0)) : "");
   }
   if (!t) return "";
   return '<div class="lead"><b>' + t + "</b><small>" + sub + "</small></div>";
@@ -11766,11 +11721,15 @@ function farmSheet(d) {
   return h + (groupColony !== null ? '</section>' : '');
 }
 
+function raidVerdict(d) {
+  if (!d.army) return "";
+  var A = d.army, R = d.typicalRaid || 0, ok = A.defG >= R;
+  return '<p class="verdict"><b>' + "🛡️ " + trStr(ok ? "Holds a typical raid" : "Too weak for a typical raid") + "</b><small>defense " + shortNum(A.defG) + " vs " + shortNum(R) + " attack" + (A.atkGround !== undefined ? " · your attack " + shortNum(A.atkGround + (A.atkAir || 0)) : "") + "</small></p>";
+}
 function renderTroops(d) {
-  var h = armyTemplateBar(d);
-
-  // Army overview
-  h += '<section class="panel"><h2>' + "🏠" + ' Troops at home</h2>';
+  // Army overview: one board with the raid verdict, the troops and their strength
+  var h = '<section class="panel armyboard' + (d.army && d.army.defG >= (d.typicalRaid || 0) ? " holds" : " weak") + '"><h2>' + "🏠" + ' Troops at home</h2>';
+  h += raidVerdict(d);
   (d.panic || []).forEach(function (p) { h += '<p class="hint left">' + '🐔' + ' ' + p.n + " panicked chickens are running back, home at " + clockText(p.at) + ".</p>"; });
   if (d.coffee) h += '<p class="hint left">' + '☕' + ' Coffee break: +10% defense here until ' + clockText(d.coffee) + ".</p>";
   h += '<div class="army">';
@@ -11778,7 +11737,7 @@ function renderTroops(d) {
   d.units.forEach(function (u) {
     if (u.home > 0) {
       any = true;
-      h += '<span class="pill">' + (UNIT_ICO[u.name] ? UI(u) : unitPic(u, "upic xs")) + " <b>" + u.home + "</b> " + u.name + "</span>"; // the drawn icon, like the battle reports
+      h += '<span class="troop">' + (UNIT_ICO[u.name] ? UI(u) : unitPic(u, "upic xs")) + "<b>" + u.home + "</b> <small>" + u.name + "</small></span>"; // the drawn icon, like the battle reports
     }
   });
   if (!any) h += '<p class="empty">Nobody home but the cat.</p>';
@@ -11794,7 +11753,7 @@ function renderTroops(d) {
   if (!any) {
     h += '<p class="pagehint left">Train troops below, then send them from the Map.</p>';
     h += "</section>";
-    return h + heroChip(d) + armyRest(d);
+    return h + armyTemplateBar(d) + heroChip(d) + armyRest(d);
   }
   // one small table: rows = attack / defense, columns = ground / air
   h += '<div class="powertable">';
@@ -11815,7 +11774,7 @@ function renderTroops(d) {
   h += '<span><button class="btn small ghost" data-targets="1">' + '🎯' + ' Targets</button> <button class="btn small ghost" data-sim-free="1">' + '🧮' + ' Fight simulator</button></span></div>';
   h += "</section>";
 
-  return h + heroChip(d) + armyRest(d);
+  return h + armyTemplateBar(d) + heroChip(d) + armyRest(d);
 }
 
 // Everything below the "Troops at home" box
@@ -11877,7 +11836,7 @@ function needChips(d, type) {
 }
 
 function notBuilt(d, b, what, type) {
-  var h = '<section class="panel" style="text-align:center"><div class="big" style="font-size:56px">' + b.icon + "</div>";
+  var h = '<section class="panel notbuilt"><div class="big">' + b.icon + "</div>";
   h += "<h2>No " + b.name + " yet</h2><p>" + what + "</p>";
   if (type) h += needChips(d, type);
   h += '<button class="btn" data-view="buildings">🏗️ ' + trStr("Go to the colony") + '</button></section>';
@@ -12632,18 +12591,6 @@ function awaySheet() {
 
 // ---------- 🎉 milestones ----------
 var milestoneShown = false, milestoneDone = {}, milestoneCur = null;
-function checkMilestone(d) {
-  if (!d.milestone || milestoneShown || sheet || d.onboarding) return;
-  var mk = d.milestone.title + "|" + d.milestone.at;
-  if (milestoneDone[mk]) { d.milestone = null; return; }
-  milestoneDone[mk] = true;
-  milestoneCur = d.milestone;
-  milestoneShown = true;
-  fetch("/api/milestone/seen", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-  openSheet("milestone", null);
-  confetti();
-  sfx("done");
-}
 function milestoneSheet(d) {
   var M = d.milestone;
   if (!M) return "";
@@ -13149,18 +13096,6 @@ function battleCargo(d) {
   else if (d.bounty) h += cargo(d.bountyStash ? '🏆 Monster bounty · added to your commander inventory' : '🏆 Monster bounty · extra, on top of the loot', d.bounty, 0);
   return h;
 }
-function reportOverview(d) {
-  var attacking = d.side === 'attacker', mine = reportOwnUnits(d);
-  var casualties = reportCount(mine, 'lost'), survivors = reportCount(mine, 'count');
-  var recovered = Math.max(0, d.wounded || 0), loot = d.loot ? sumRes(d.loot) : 0;
-  var mission = d.mission === 'raid' ? 'Raid' : 'Attack';
-  var cards = [
-    ['Your casualties', casualties === null ? '?' : casualties.toLocaleString(), recovered ? recovered + ' recoverable in hospital' : 'Removed from the fighting army'],
-    ['Survived combat', survivors === null ? '?' : Math.max(0, survivors - casualties).toLocaleString(), 'Before returns, garrison duty or healing'],
-    [attacking ? 'Loot carried' : d.side === 'helper' ? 'Colony resources stolen' : 'Resources stolen', loot.toLocaleString(), attacking && d.carry ? Math.round(loot / d.carry * 100) + '% of surviving cargo capacity' : 'Resources, not troop replacement value']
-  ];
-  return '<p class="battle-context">' + mission + ' · You were the ' + (attacking ? 'attacker' : d.side === 'helper' ? 'reinforcement owner' : 'defender') + '</p><div class="battle-summary">' + cards.map(function (c) { return '<div><span>' + c[0] + '</span><strong>' + c[1] + '</strong><small>' + c[2] + '</small></div>'; }).join('') + '</div>';
-}
 
 // Who lost what: a small table (rows: you / enemy / loot, columns: the 4 resources)
 function battleTable(d) {
@@ -13512,14 +13447,6 @@ function repRepeat(r) {
   });
 }
 // the same short name as the server gives it (report titles stay on one line)
-function shortColonyName(n) {
-  n = String(n || "").trim();
-  if (n.length <= 12) return n;
-  var cut = n.slice(0, 13);
-  var sp = cut.lastIndexOf(" ");
-  var out = sp > 0 ? cut.slice(0, sp) : n.slice(0, 12);
-  return out.trim() || n.slice(0, 12);
-}
 function battlePreviewParts(r) {
   var d=r.data || {};
   if(["attack","raid","scout"].indexOf(d.mission)<0 || !d.attacker || !d.defender) return null;
@@ -13541,11 +13468,6 @@ function battleOwners(r) {
   return parties.filter(Boolean).join(" · ");
 }
 // the action word of a battle: "Raid", "Attack" or "Spy" (translated on screen)
-function battleLabel(r) {
-  var d=r.data || {};
-  if(["attack","raid","scout"].indexOf(d.mission)<0 || !d.attacker || !d.defender) return "";
-  return d.mission === "raid" ? "Raid" : d.mission === "scout" ? "Spy" : "Attack";
-}
 // the report title, translated when it was stored as a template
 function rTitle(r) {
   var tp = r && r.data && r.data.tpl;
@@ -15177,11 +15099,6 @@ function voiceSay(id, who, mood, text, cdMs, top) {
   return true;
 }
 function voiceTune(whoKey, mood) { return whoKey === "beppo" && SFX["v-beppo-" + mood] ? "beppo-" + mood : whoKey; }
-function themeLen(k) {
-  var m = 0;
-  (SFX["v-" + k] || []).forEach(function (n) { m = Math.max(m, (n[1] + n[2]) * 1000); });
-  return m;
-}
 // 1 in 50 of Beppo's remarks slips into something odd
 var BEPPO_RARE = ["Do you ever wonder who writes my lines? Me neither. Okay, a little.", "I counted the pixels on this screen. Some of them are very good pixels.", "Sometimes I say a thing and a number somewhere goes up. I do not ask questions.", "If you read this, you are my favourite commander. Do not tell the others. They also read this.", "I was told to stay in the bubble. The bubble is cozy. The bubble is small. Help.", "Fun fact: I am a dog. This is not a fun fact. It is a lifestyle."];
 function voiceShow(whoKey, mood, text, top, ambient) {
@@ -16247,11 +16164,6 @@ function mbReward(r, xp) {
   return '<div class="q-rew" title="Resources go to commander inventory"><span>🎖️📦 Inventory</span>' + RES.map(function (k) { return '<span title="' + RES_NAME[k] + '">' + ico(k, "sm") + " " + shortNum(r[k]) + "</span>"; }).join("") + (xp ? "<span>" + ico("star", "sm") + " +" + xp + " xp</span>" : "") + "</div>";
 }
 function mbEach(n) { return '<div class="q-rew" title="Resources go to commander inventory"><span>🎖️📦 Inventory</span><span>' + ico("gift", "sm") + " " + shortNum(n) + ' of each</span></div>'; }
-function mbWaste(d, r) {
-  var w = 0;
-  RES.forEach(function (k) { w += Math.max(0, Math.min(r[k], d.res[k] + r[k] - Math.max(d.capacity[k], d.res[k]))); });
-  return w;
-}
 // a quest as a card
 function mbQuestCard(d, kind, x) {
   var K = MB_KIND[kind];
@@ -17401,6 +17313,8 @@ function flashGain(gain) {
     if (!gain[k] || !b) return;
     var r = b.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
+    var top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!top || !b.contains(top)) return;
     any = true;
     var gl = document.createElement("div");
     gl.className = "gainglow";
@@ -17559,16 +17473,6 @@ function coinFly(from) {
   } catch (e) {}
 }
 // 🔨 the finished building squashes and bounces
-function popBuilt(name) {
-  if (juice.motion() === "off") return;
-  setTimeout(function () {
-    if (juice.motion() === "off") return;
-    var all = document.querySelectorAll(".fx-stage [aria-label]");
-    for (var i = 0; i < all.length; i++) if ((all[i].getAttribute("aria-label") || "").indexOf(name) === 0) all[i].classList.add("pop");
-    var ic = document.querySelector('.nav [data-view="buildings"] .ci');
-    if (ic) ic.classList.add("pop");
-  }, 450);
-}
 // ✨ the one thing that is ready right now pulses softly
 function markReady() {
   var el = document.querySelector(".mboard [data-journey-next], .mboard [data-quest], .mboard [data-daily]");
@@ -17691,16 +17595,6 @@ function attackPill(d) {
 }
 
 
-function journeyTracker(d){
-  var R=d.retention;if(!R||d.sitting||d.onboarding)return '';
-  var C=R.chapter,N=R.next;
-  if(!C&&!R.trainingTask)return '';
-  var h='<section class="journey-track'+(R.comeback?' welcome':'')+'" aria-label="Current quest"><div><small><button class="pg-open" data-progress="1">Progress</button>'+(R.comeback?' · Welcome back':C?' · Chapter '+(C.i+1)+'/7':'')+'</small><b>'+esc(C?C.title:'Keep your colony active')+'</b></div>';
-  if(C&&C.ready)h+='<button class="btn small" data-retention="chapter">' + '🎉' + ' Claim</button>';
-  else if(C)h+='<button class="btn small ghost" data-journey-next="1">'+esc(N.label)+'</button>';
-  else h+='<button class="btn small ghost" data-journey-daily="1">View tasks</button>';
-  return h+'</section>';
-}
 var progressTab='journey';
 function progressReward(action,amount,label){return '<button class="btn small" data-retention="'+action+'">'+(label||'Claim')+' '+shortNum(amount)+' each</button>';}
 function progressTask(title,text,have,need,claimed,action,reward){
@@ -17789,7 +17683,7 @@ function renderColony(d) {
   }
   renderSide(d);
   renderQuests(d);
-  var h = renderTop(d) + PART + renderAlarm(d) + PART + renderResbar(d) + todayFold(d) + PART;
+  var h = renderTop(d) + PART + renderResbar(d) + PART + renderAlarm(d) + todayFold(d) + PART;
   if (view === "resources") h += renderResources(d);
   else if (view === "buildings") h += renderBuildings(d);
   else if (view === "troops") h += renderTroops(d);
@@ -18615,9 +18509,6 @@ function wkBT(W) {
   return W.tables.buildings[wkTribe(W, wiki.tribe).key] || W.tables.buildings.human;
 }
 // "+ strong walls / - slow drill" list of a tribe
-function wkPerks(t) {
-  return perkChips(t.perks);
-}
 // info + requirements of a building in the words of the tribe shown
 function wkBD(W, b) {
   var d = wkTribe(W, wiki.tribe).bdef;

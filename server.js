@@ -471,7 +471,6 @@ const CAMP_REGROW_HOURS = 8; // from no monsters to full strength
 const CAMP_TREASURE_HOURS = 24; // from an empty treasure to a full one
 // Only some mountains hide a camp. Closer to the middle a bit more often,
 // so beginners have something to practise on.
-const CAMP_CHANCE = [0.4, 0.2, 0.12, 0.12]; // per tier
 
 // ---------- Balancing: landmarks ----------
 // Landmarks are sealed until the server owner opens them on the admin page.
@@ -559,7 +558,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.599";
+const GAME_VERSION = "1.0.606";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -2056,13 +2055,6 @@ db.exec(`
 `);
 
 // ---------- beginner protection ----------
-function playerPoints(userId) {
-  let sum = 0;
-  for (const c of db.prepare("SELECT state FROM colonies WHERE user_id = ?").all(userId)) {
-    sum += colonyPoints(JSON.parse(c.state));
-  }
-  return sum;
-}
 
 // { active, until, points, pointsNeeded } - and ends it for good when the points are reached
 function protectionOf(userId, now) {
@@ -2320,17 +2312,6 @@ function randomInt(min, max) {
 // with the number of players, and nobody lands right next to another
 // player (at least SPAWN_GAP tiles away, if there's any room left).
 const SPAWN_GAP = 4;
-function nearestColonyDistance(x, y, onlyPlayers) {
-  const rows = db
-    .prepare(
-      "SELECT colonies.x, colonies.y FROM colonies JOIN users ON users.id = colonies.user_id WHERE colonies.x BETWEEN ? AND ? AND colonies.y BETWEEN ? AND ?" +
-        (onlyPlayers ? " AND users.bot = 0" : "")
-    )
-    .all(x - 12, x + 12, y - 12, y + 12);
-  let best = Infinity;
-  for (const r of rows) best = Math.min(best, Math.hypot(r.x - x, r.y - y));
-  return best;
-}
 // Where does a newcomer land? Fair for everybody:
 //  - in a ring around the centre that grows with the number of players
 //    (early players are close together, later ones further out, so nobody
@@ -2482,11 +2463,6 @@ function upgradePassword(table, id, password, storedHash) {
   db.prepare("UPDATE " + (table === "accounts" ? "accounts" : "users") + " SET pass_hash = ?, salt = ? WHERE id = ?").run(hashPassword(password, salt), salt, id);
 }
 // how many fingerprints are still the old kind (shown to the owner)
-function passwordHashStats() {
-  const one = (t) => { try { return db.prepare("SELECT SUM(CASE WHEN pass_hash LIKE 'v2$%' THEN 1 ELSE 0 END) AS v2, COUNT(*) AS n FROM " + t).get(); } catch (e) { return { v2: 0, n: 0 }; } };
-  const a = one("accounts"), u = one("users");
-  return { strong: (a.v2 || 0) + (u.v2 || 0), total: a.n + u.n };
-}
 
 // The login cookie. On https it is marked "Secure" so it is never sent unencrypted.
 function sessionCookie(req, token, maxAge) {
@@ -7593,11 +7569,6 @@ app.get("/api/config", (req, res) => {
   });
 });
 // Registering / logging in on the wrong server? Say where to go instead.
-function wrongServer(body) {
-  const id = String((body && body.server) || "");
-  if (id && id !== THIS_SERVER) return "This is not that server. Pick " + thisServerName() + " on the login screen.";
-  return null;
-}
 
 // The main server makes main accounts (see 🌍 ONE MAIN ACCOUNT); the game
 // account on a server is only made when the player picks that server.
@@ -10640,8 +10611,6 @@ app.post("/api/main-colony", requireLogin, (req, res) => {
 // =====================================================================
 const BOT_TICK_MS = 60000;
 const BOT_SCALES = { off: 0, few: 0.5, normal: 1, many: 1.6 };
-const BOT_FIRST = ["Rusty", "Dusty", "Sleepy", "Lazy", "Crater", "Moon", "Old", "Tiny", "Red", "Quiet", "Lucky", "Grumpy", "Sandy", "Space", "Comet", "Rocky", "Foggy", "Clumsy", "Dozy", "Nova"];
-const BOT_LAST = ["Pete", "Dan", "Molly", "Carl", "Sam", "Lou", "Greta", "Bob", "Ida", "Max", "Rita", "Otto", "Fred", "Lena", "Hank", "Zoe", "Gus", "Nell", "Ray", "Tilda"];
 
 function botScale() {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'bots_scale'").get();
@@ -10732,12 +10701,6 @@ function botName() {
 }
 
 // Put a building of this type at this level (first free lot if missing)
-function botSetBuilding(s, type, level) {
-  let i = s.buildings.findIndex((b) => b.type === type);
-  if (i < 0) i = s.buildings.findIndex((b, k) => k > 0 && !b.type);
-  if (i < 0 || level <= 0) return;
-  s.buildings[i] = { type, level: Math.max(s.buildings[i].level || 0, level) };
-}
 
 // Fake players have staggered sessions, paid construction and modest home guards.
 const BOT_HOUR = 3600000;
@@ -12118,9 +12081,6 @@ function allyBoost(uid, kind) {
   return p ? allyLevel(allyIdOf(uid), kind) * p.per : 0;
 }
 // (kept for the production code: the bonus is permanent now)
-function allyShare(uid, kind) {
-  return allyBoost(uid, kind);
-}
 function allyAttackLevel(a, level) {
   const b = level * ALLY_PROJECTS.drums.per;
   return b ? { g: a.g * (1 + b), a: a.a * (1 + b) } : a;
@@ -12474,9 +12434,6 @@ function auroraRunning() {
 function allianceName(aid) {
   const a = db.prepare("SELECT name, tag FROM alliances WHERE id = ?").get(aid);
   return a ? "[" + a.tag + "] " + a.name : "?";
-}
-function allianceSize(aid) {
-  return db.prepare("SELECT COUNT(*) AS n FROM alliance_members WHERE alliance_id = ?").get(aid).n;
 }
 // What one pylon needs (resources in total, any mix)
 function pylonNeed(se, aid, now) {
@@ -13605,9 +13562,6 @@ app.post("/api/admin/access", requireOwner, (req, res) => {
 });
 
 // ---------- player tools ----------
-function ownedColonies(userId) {
-  return coloniesOf(userId);
-}
 // give resources to one player (their first colony) or to everybody
 app.post("/api/admin/give", requireOwner, (req, res) => {
   const b = req.body || {};
@@ -14820,10 +14774,6 @@ app.post("/api/reset", (req, res) => {
 });
 
 // ---------- an existing player adds (or changes) the email address ----------
-function accountEmailInfo(accountId) {
-  const u = db.prepare("SELECT email, email_verified FROM accounts WHERE id = ?").get(accountId);
-  return { email: u && u.email_verified ? u.email : null, mailReady: mailReady() };
-}
 app.post("/api/email", requireAcct, (req, res) => {
   req.user = req.acct;
   if (!mailReady()) return res.status(400).json({ error: "This server can't send email yet." });
@@ -15940,7 +15890,6 @@ function awayMs(ms) {
 }
 const SHOP_RESTOCK_MS = 5 * 60000; // every game speed
 const SHOP_POOL = []; // commanders for sale: { key, price, weight }, to be decided
-const COMMANDER_RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "mythic"];
 // Star Credits per real hour at rank 1; a trait is a small bonus while the commander is active
 // (atk/def in %, carry in %, prod = share of the colony's production in %), or none: then it just earns more.
 // Each extra copy bought raises the rank: +50% of the base rate and trait per rank.
@@ -16294,7 +16243,6 @@ const CREATURE_TIER_WEIGHT = { common: 165, uncommon: 56, rare: 24, epic: 8, leg
 const CREATURE_TIER_SUM = {};
 for (const k of Object.keys(CREATURES)) CREATURE_TIER_SUM[CREATURES[k].rarity] = (CREATURE_TIER_SUM[CREATURES[k].rarity] || 0) + CREATURES[k].w;
 function creatureWeight(k) { const c = CREATURES[k]; return (CREATURE_TIER_WEIGHT[c.rarity] * c.w) / CREATURE_TIER_SUM[c.rarity]; }
-const CREATURE_WEIGHT_TOTAL = Object.keys(CREATURES).reduce((n, k) => n + creatureWeight(k), 0);
 // with luck every rarity above common is that many times as likely (worked out once per luck level)
 let luckCache = { luck: 0, w: null, total: 0 };
 function luckWeights() {
@@ -18415,6 +18363,13 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.606",date:"2026-12-08",title:"Start page wording",groups:[["Start page",["\"Ally\" now reads \"Team-up\"."]]]},
+  {v:"1.0.605",date:"2026-12-08",title:"Compact troop list",groups:[["Army",["Troops at home are shown as a compact list with name and number."]]]},
+  {v:"1.0.604",date:"2026-12-08",title:"New start page and army screen",groups:[["Start page",["The painted Mars scene now fills the top, with the headline and buttons on it.","Quieter cards and text below."]],["Army",["The raid check, your troops and their strength are now one board.","Presets sit below the board, and the five workshops fit in one row."]]]},
+  {v:"1.0.603",date:"2026-12-08",title:"Popup tidy-up",groups:[["Interface",["The upgrade button has room again next to the Crew button.","Resource gain animations no longer appear on top of popups.","Cleaner spacing in the rename and settings popups."]]]},
+  {v:"1.0.602",date:"2026-12-08",title:"Tidier screens on phones",groups:[["Interface",["The colony header and resources are now one panel.","Quest, notice and event rows are slimmer on every tab.","The Players tabs fit in one row, empty boards are smaller, and the last cards scroll clear of the round buttons."]]]},
+  {v:"1.0.601",date:"2026-12-08",title:"A calmer phone screen",groups:[["Interface",["On phones, resources now sit right under the colony name, with notices below in slimmer rows.","The news ticker has more room and the tab bar sits lower."]]]},
+  {v:"1.0.600",date:"2026-12-08",title:"Spring cleaning",groups:[["Under the hood",["Removed old unused code. The game plays the same."]]]},
   {v:"1.0.599",date:"2026-12-08",title:"Tidier interface",groups:[["Interface",["Questions before important actions now open in a MarsL dialog with clearly named buttons instead of the browser popup.","The smallest labels are a bit larger and corner shapes are more consistent."]],["Accessibility",["The travel time and coordinate fields now have names for screen readers."]]]},
   {v:"1.0.598",date:"2026-12-02",title:"New names for the wandering traders",groups:[["🐫 Traders",["The wandering traders have new names: The Dune Drifters, Red Dust Haulers, Ochre Wheel Co., The Crater Rim Peddlers, Basalt & Brine Traders, The Rolling Regolith Market, Lantern Wagon Trading and Windward Wanderers. Offers and prices are unchanged; caravans already on the map keep their old name until they leave."]]]},
   {v:"1.0.597",date:"2026-12-01",title:"An even lighter start page and more translations",groups:[["Speed",["The start page now carries only the drawn icons it shows; the other icons arrive with the game, so the page itself is about four times smaller."]],["Languages",["Sentences with a name or date in them (for example who settled a rich site) are translated again from the first screen; since 1.0.595 they could stay in English until the game had loaded.","The start page paragraph about building a base on Mars is fully translated; before, only its first words changed language.","About 280 more texts are translated into all 12 languages: troop traffic, settings, wallet, commanders, terraforming, the Hunt, round seasons, dates and the start page questions."]]]},
@@ -22486,7 +22441,6 @@ const WAR_POWERS = {
 };
 const POWER_LOCK = { def: 0.15, hide: 0.5, ms: 30 * 60000 }; // lockdown lasts half an hour
 const POWER_RALLY = { atk: 0.12, ms: 8 * 3600000 };
-const POWER_HATCH = 0.2;
 const POWER_MIND = 0.25;
 const POWER_TIME_H = 2;
 function powerTimeBudget() { return Math.max(1, Math.round(POWER_TIME_H * 3600000 / Math.max(1, BUILD_SPEED))); }
@@ -22524,28 +22478,9 @@ function orbitalRecon(att, def, defTribe, attacker, defender, supports, T) {
     flavor: "The satellites saw everything. Right after the dust settled.",
   });
 }
-function hatchPlan(q, now) {
-  let budget = powerTimeBudget();
-  let count = Math.floor(q.reduce((n, o) => n + o.remaining, 0) * POWER_HATCH);
-  count = Math.max(1, count);
-  let total = 0;
-  for (let i = 0; i < q.length && count > 0; i++) {
-    const o = q[i], each = Math.max(1, o.eachMs);
-    const first = i === 0 && o.nextAt ? Math.max(1, o.nextAt - now) : each;
-    if (budget < first) break;
-    const n = Math.min(count, o.remaining, 1 + Math.floor((budget - first) / each));
-    budget -= first + (n - 1) * each;
-    total += n; count -= n;
-    if (n < o.remaining) break;
-  }
-  return total;
-}
 function mindCutMs(job, now, budget) {
   if (!job || !(job.finishAt > now)) return 0;
   return Math.max(0, Math.min(Math.floor((job.finishAt - now) * POWER_MIND), freeRoom(job, now), budget));
-}
-function trainersWaiting(s) {
-  return ["barracks", "hangar", "workshop"].filter((b) => (s.training[b] || []).some((o) => o.remaining > 0));
 }
 function mindJobs(s, now) {
   const j = [];
@@ -23886,12 +23821,6 @@ function accessPanel() {
   h += '<div class="row" style="margin-top:0"><input id="acNote" maxlength="120" placeholder="Message for players, e.g. Back at 22:00" value="' + esc(A.maintenanceNote || "") + '" style="max-width:340px"><button class="btn small" data-act="access-note">' + '💾' + ' Save message</button></div>';
   h += '<div class="switch"><input type="checkbox" id="acReg"' + (A.regClosed ? " checked" : "") + ' data-act="access" data-k="regClosed"> <label for="acReg" style="margin:0">' + '🔒' + ' Close registration (nobody new can sign up)</label></div>';
   return h + "</div>";
-}
-
-function giveForm(title, who) {
-  return '<form id="give" data-who="' + who + '"><div class="row" style="margin-top:0"><b>' + title + '</b>' +
-    ["wood", "stone", "metal", "food"].map(function (r) { return '<label style="margin:0">' + r + ' <input type="number" min="0" max="1000000" id="gv-' + r + '" style="width:90px"></label>'; }).join("") +
-    '<button class="btn small" type="submit">🎁 Give</button></div></form>';
 }
 
 function playerTools() {

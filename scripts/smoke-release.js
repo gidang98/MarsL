@@ -324,6 +324,9 @@ async function smoke(serverId) {
     assert.ok(snapshot.ok);
     assert.match(snapshot.headers.get('server-timing'), /^colony;dur=\d+\.\d+$/);
     assert.ok((await snapshot.json()).colonyId);
+    // live combat rules: a big army beats an empty colony without losses
+    const battle = await post('/api/simulate', { mission: 'attack', atk: { tribe: 'human', troops: { marine: 100 } }, def: { tribe: 'human', troops: {} }, luck: 0 }, colony.cookies);
+    assert.ok(battle.data && !battle.data.empty, 'Simulator returned no battle');
     assert.equal((await fetch(base + '/api/admin/system')).status, 401);
     const dashboard = await fetch(base + '/api/admin/system', { headers: { Cookie: colony.cookies } });
     assert.ok(dashboard.ok);
