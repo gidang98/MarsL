@@ -4,7 +4,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#f2784b">
+<meta name="theme-color" content="#ffd6b5">
 <script>try{var hh=new Date().getHours();document.documentElement.setAttribute("data-sky",hh>=20||hh<6?"night":"day")}catch(e){}try{var lzg=/*LZGAME*/"";if(lzg&&(sessionStorage.getItem("marsl_play")==="1"||localStorage.getItem("marsl_known")==="1")){var lzp=document.createElement("link");lzp.rel="preload";lzp.as="script";lzp.href=lzg;document.head.appendChild(lzp);var lzc=/*LZCSS*/"";if(lzc){var lzs=document.createElement("link");lzs.rel="preload";lzs.as="style";lzs.href=lzc;document.head.appendChild(lzs)}}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -324,7 +324,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
     letter-spacing: 2px;
     cursor: default; user-select: none;
   }
-  .logo .beta { display: inline-block; margin-left: 4px; padding: 0 6px; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 800; color: var(--ink); -webkit-text-stroke: 0; text-shadow: none; background: rgba(255,255,255,0.55); border-radius: 9px; vertical-align: super; opacity: 0.75; }
+  .logo .beta { display: inline-block; margin-left: 4px; padding: 0 6px; font-size: 13px; line-height: 18px; letter-spacing: 0; font-weight: 800; color: var(--ink); -webkit-text-stroke: 0; text-shadow: none; background: rgba(255,255,255,0.55); border-radius: 10px; vertical-align: super; opacity: 0.75; }
   .srvpick { display: grid; gap: 4px; margin: 6px 0 10px; text-align: left; }
   .heropanel .hero-head { display: flex; align-items: center; gap: 10px; }
   .herochip { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 10px; padding: 10px 12px; font: inherit; color: inherit; text-align: left; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
@@ -332,7 +332,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .herochip .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .herochip small { font-size: 12px; opacity: 0.7; }
   .herochip .meter { display: block; margin-top: 3px; }
-  .hc-dot { min-width: 22px; height: 22px; padding: 0 6px; display: flex; align-items: center; justify-content: center; border-radius: 11px; background: var(--green); color: #fff; font-size: 12px; font-weight: 800; }
+  .hc-dot { min-width: 22px; height: 22px; padding: 0 6px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--green); color: #fff; font-size: 12px; font-weight: 800; }
   .herobtn { display: none; position: fixed; left: 16px; bottom: 20px; z-index: 14; width: 52px; height: 52px; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 50%; box-shadow: var(--shadow-md); }
   .herobtn i { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: var(--green); border-radius: var(--radius-sm); }
   .herobtn i:empty { display: none; }
@@ -478,7 +478,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .srv.on { border-color: var(--tribe, #ffd23f); background: #fffaf0; }
   .srv-i { font-size: 20px; }
   .srv-x { flex: none; min-width: 54px; padding: 6px 4px; border-radius: var(--radius-sm); text-align: center; font-weight: 800; font-size: 17px; line-height: 1; color: #fff; background: #2e9d57; }
-  .srv-x small { display: block; margin-top: 3px; font-size: 10px; font-weight: 700; opacity: 0.9; }
+  .srv-x small { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; opacity: 0.9; }
   .srv-x.t2 { background: #e0a100; }
   .srv-x.t3 { background: #e0561f; }
   .srv-x.t4 { background: #c0267a; }
@@ -556,7 +556,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
     position: absolute; right: 0; top: 0; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 6px;
     padding: 0 10px 0 12px; background: var(--ink); box-shadow: -10px 0 10px var(--ink);
   }
-  .nclock i { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #ffd23f; }
+  .nclock i { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #ffd23f; }
   .nclock b {
     font-family: "Courier New", monospace; font-size: 20px; letter-spacing: 1px; color: #7dff6b;
     text-shadow: 0 0 8px rgba(125, 255, 107, 0.7); font-variant-numeric: tabular-nums;
@@ -669,7 +669,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .x.part { font-size: 12px; font-weight: 800; }
   .x.boost { background: var(--surface, #fff); color: var(--ink); font-size: 16px; }
   .x.freefin { width: auto; padding: 0 10px; font-size: 13px; font-weight: 800; color: #fff; background: var(--green, #3fae4f); }
-  .crewtag { font-style: normal; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 9px; background: var(--green-soft, #e6f6e0); }
+  .crewtag { font-style: normal; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: var(--green-soft, #e6f6e0); }
   .crewfree.off { opacity: 0.6; }
   .crewfree { margin-top: 8px; padding: 8px 10px; font-size: 13px; font-weight: 700; border: 1px dashed var(--line); border-radius: var(--radius-sm); opacity: 0.8; }
   .crewrow { display: flex; gap: 8px; } .crewrow .btn:first-child { flex: 1; }
@@ -1114,7 +1114,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   @keyframes glow { 50% { box-shadow: 0 2px 6px rgba(62,34,38,0.1), 0 0 0 calc(var(--T) * 0.12) rgba(255,255,255,0.8); } }
   .col-name {
     position: absolute; left: 50%; bottom: calc(var(--T) * -0.02); transform: translateX(-50%);
-    font-size: 10px; font-weight: 700; white-space: nowrap; color: #fff;
+    font-size: 11px; font-weight: 700; white-space: nowrap; color: #fff;
     text-shadow: -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 1px 1px 0 var(--ink);
     pointer-events: none; display: none;
   }
@@ -1294,7 +1294,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   }
   .newcard.locked .option-head { opacity: 0.6; }
   .needs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
-  .need { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 9px; background: #f1e7ea; border: 1.5px dashed rgba(62,34,38,0.4); }
+  .need { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: #f1e7ea; border: 1.5px dashed rgba(62,34,38,0.4); }
   .needs.center { justify-content: center; margin: 8px 0 12px; }
   .need.ok { background: #e3f7d8; border-style: solid; border-color: rgba(62,34,38,0.25); opacity: 0.8; }
   .buildrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding: 6px 8px; border-radius: var(--radius-sm); transition: background 0.15s; }
@@ -1542,7 +1542,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .bli-t small { font-size: 11px; font-weight: 600; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bli-lv { min-width: 28px; text-align: center; font-weight: 800; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); }
   .bli-lv.max { background: var(--accent); }
-  .bli-lv i { font-style: normal; font-size: 10px; color: var(--green); }
+  .bli-lv i { font-style: normal; font-size: 11px; color: var(--green); }
   .lotlist { display: grid; gap: 10px; }
   .weekly { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
   .wk { padding: 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); }
@@ -1599,7 +1599,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .sc-bub { position: relative; flex: 1; min-width: 0; margin-bottom: 14px; padding: 10px 14px; background: #fffbe6; color: #3a2a1a; border: 2px solid #3a2a1a; border-radius: var(--radius-md); box-shadow: 0 3px 0 rgba(58, 42, 26, 0.35), 0 8px 22px rgba(0, 0, 0, 0.4); font-size: clamp(13px, 3.7vw, 15px); line-height: 1.4; }
   .sc-bub::before { content: ""; position: absolute; left: -9px; bottom: 22px; width: 14px; height: 14px; background: #fffbe6; border-left: 2px solid #3a2a1a; border-bottom: 2px solid #3a2a1a; transform: rotate(45deg); }
   .sc-bub b { display: block; font-size: 12px; opacity: 0.7; }
-  .sc-t.fin::after { content: " ▼"; font-size: 10px; color: #e2574c; animation: tutblink 0.9s steps(2) infinite; }
+  .sc-t.fin::after { content: " ▼"; font-size: 11px; color: #e2574c; animation: tutblink 0.9s steps(2) infinite; }
   .sc-go { margin-top: 8px; }
   .sc-skip { position: absolute; top: calc(58px + env(safe-area-inset-top)); right: 12px; background: rgba(255, 251, 230, 0.9); color: #3a2a1a; border: 2px solid #3a2a1a; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; }
   .dark-mode .sc-bub, .dark-mode .sc-bub::before { background: #2e2616; color: #fff3d6; border-color: #f2d58a; }
@@ -1613,7 +1613,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .bs-bub::before { content: ""; position: absolute; left: -8px; bottom: 16px; width: 12px; height: 12px; background: #fffbe6; border-left: 2px solid #3a2a1a; border-bottom: 2px solid #3a2a1a; transform: rotate(45deg); }
   .bs-bub b { display: block; font-size: 12px; opacity: 0.7; }
   .dark-mode .bs-bub, .dark-mode .bs-bub::before { background: #2e2616; color: #fff3d6; border-color: #f2d58a; }
-  .tut-p.fin::after, .bs-t.fin::after { content: " ▼"; font-size: 10px; color: #e2574c; animation: tutblink 0.9s steps(2) infinite; }
+  .tut-p.fin::after, .bs-t.fin::after { content: " ▼"; font-size: 11px; color: #e2574c; animation: tutblink 0.9s steps(2) infinite; }
   @keyframes tutblink { 50% { opacity: 0; } }
   .tut-btns .btn:hover::before { content: "♥ "; color: #e2574c; }
   @keyframes quake { 0%, 100% { left: 0; } 20% { left: -7px; } 40% { left: 6px; } 60% { left: -4px; } 80% { left: 3px; } }
@@ -1760,14 +1760,14 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .mkover { color: var(--red); font-weight: 800; }
   /* fight simulator: unit cards with count + upgrade, labelled tools */
   .simtools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-  .simtools button, .simtools select.simallup { padding: 5px 10px; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+  .simtools button, .simtools select.simallup { padding: 5px 10px; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
   .simtools button:hover { background: var(--surface-2); }
   .simresetall { margin-left: auto; }
   .simunits { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
   .simunit { display: grid; grid-template-columns: 26px 1fr; grid-template-areas: "i n" "u u"; gap: 2px 4px; padding: 5px 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); }
   .simunit.has { border-color: var(--accent); background: var(--accent-soft); }
   .simunit .su-i { grid-area: i; position: relative; font-size: 20px; align-self: center; }
-  .simunit input { grid-area: n; padding: 3px 4px; font-size: 15px; text-align: right; border: 1px solid var(--line); border-radius: 7px; background: var(--card); }
+  .simunit input { grid-area: n; padding: 3px 4px; font-size: 15px; text-align: right; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
   .simunit .su-up { grid-area: u; width: 100%; padding: 2px 4px; font-size: 12px; font-weight: 700; color: var(--muted); border: 0; border-radius: 6px; background: var(--surface-2); }
   .simunit .su-up.on { color: var(--accent-ink); background: #ffe1a6; }
   .simnum { font-size: 13px; padding: 4px 8px; background: var(--surface-2); border-radius: var(--radius-sm); }
@@ -1798,7 +1798,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .abrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
   .abrow label { display: flex; align-items: center; gap: 4px; flex: 1 1 70px; font-size: 16px; }
   .abrow label.wide { flex: 2 1 180px; font-size: 13px; font-weight: 700; }
-  .abrow input, .abrow select, .aplnote { width: 100%; min-width: 0; padding: 7px 8px; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
+  .abrow input, .abrow select, .aplnote { width: 100%; min-width: 0; padding: 7px 8px; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
   .abrow select { flex: 1 1 100%; }
   .aplnote { margin-bottom: 8px; }
   .ablog { margin-top: 10px; font-size: 12px; color: var(--muted); }
@@ -1825,7 +1825,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .ovbtn { width: 100%; margin: 0 0 8px; }
   .ovtot { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0 10px; }
   .ovtot span { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; font-size: 13px; background: var(--surface-2); border-radius: var(--radius-sm); }
-  .ovtot small { font-size: 10px; color: var(--muted); }
+  .ovtot small { font-size: 11px; color: var(--muted); }
   .ovcard { margin-bottom: 8px; padding: 9px 11px; background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line-strong); border-radius: var(--radius-sm); }
   .ovcard.here { border-left-color: var(--accent); }
   .ovcard.danger { border-left-color: var(--red); }
@@ -1834,8 +1834,8 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .ov-top small { flex: 1; font-size: 12px; color: var(--muted); white-space: nowrap; }
   .ov-here { font-size: 11px; font-weight: 700; color: var(--accent-ink); }
   .ov-res { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0 4px; }
-  .ov-res span { padding: 2px 4px; font-size: 12.5px; font-weight: 700; background: var(--surface-2); border-radius: 7px; white-space: nowrap; }
-  .ov-res span i { margin-left: 3px; font-style: normal; font-size: 10px; color: var(--muted); }
+  .ov-res span { padding: 2px 4px; font-size: 12.5px; font-weight: 700; background: var(--surface-2); border-radius: 8px; white-space: nowrap; }
+  .ov-res span i { margin-left: 3px; font-style: normal; font-size: 11px; color: var(--muted); }
   .ov-res span.high { background: var(--accent-soft); }
   .ov-res span.full { background: var(--red-soft); }
   .ov-st { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
@@ -1920,7 +1920,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .npc { display: grid; gap: 8px; }
   .npc-row { display: grid; grid-template-columns: 26px 36px minmax(0, 1fr) 72px; grid-template-areas: "i l n c" "s s s s"; align-items: center; gap: 2px 6px; padding: 6px 8px 8px; background: var(--surface-2); border-radius: var(--radius-sm); }
   .npc-i { grid-area: i; font-size: 20px; }
-  .npc-lock { grid-area: l; height: 32px; padding: 0; font-size: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+  .npc-lock { grid-area: l; height: 32px; padding: 0; font-size: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
   .npc-lock.on { background: var(--accent-soft); border-color: var(--accent); }
   .npc-row input[type=number] { grid-area: n; width: 100%; padding: 6px 8px; font: inherit; font-weight: 700; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
   .npc-chg { grid-area: c; text-align: right; font-size: 13px; color: var(--muted); }
@@ -1933,7 +1933,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .fl-quiet > span:nth-child(2) { flex: 1; min-width: 0; }
   .fl-quiet b { display: block; font-size: 14px; }
   .fl-quiet small { font-size: 12px; color: var(--muted); }
-  .fl-switch { flex: none; position: relative; width: 38px; height: 22px; border-radius: 11px; background: var(--line-strong); transition: background 0.2s; }
+  .fl-switch { flex: none; position: relative; width: 38px; height: 22px; border-radius: 10px; background: var(--line-strong); transition: background 0.2s; }
   .fl-switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); transition: left 0.2s; }
   .fl-quiet.on .fl-switch { background: var(--green); }
   .fl-quiet.on .fl-switch::after { left: 19px; }
@@ -2051,7 +2051,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .cr-body b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cr-body small { font-size: 11px; font-weight: 500; opacity: 0.75; }
   .cr-dist { font-family: "Courier New", monospace; font-weight: 700; font-size: 15px; text-align: right; line-height: 1; }
-  .cr-dist small { display: block; font-family: inherit; font-size: 9px; opacity: 0.6; }
+  .cr-dist small { display: block; font-family: inherit; font-size: 11px; opacity: 0.6; }
   .showall { width: 100%; }
 
   /* ---------- Map: info on the left ---------- */
@@ -2392,9 +2392,9 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .rep2 .rt { flex: 1; min-width: 0; }
   .rep2 .rt b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rep2 .rt small { font-size: 12px; }
-  .rep2 .rread { font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); }
+  .rep2 .rread { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); }
   .rep2.read .report-head b { font-weight: 600; }
-  .rep2 .rnew { font-style: normal; font-size: 10px; font-weight: 800; padding: 0 5px; color: #fff; background: var(--red); border-radius: 6px; vertical-align: 1px; }
+  .rep2 .rnew { font-style: normal; font-size: 11px; font-weight: 800; padding: 0 5px; color: #fff; background: var(--red); border-radius: 6px; vertical-align: 1px; }
   .rep2.new .rt b { font-weight: 800; }
   .rpills { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
   .rp { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 8px; white-space: nowrap; background: var(--surface-2); color: var(--ink); }
@@ -2494,11 +2494,11 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   /* ---------- players: alliance, profile, badges ---------- */
   .subtabs.three { grid-template-columns: repeat(3, 1fr); }
   .subtabs button { position: relative; }
-  .subtabs .dot { position: absolute; top: 4px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; color: #fff; background: var(--red); border-radius: 9px; }
+  .subtabs .dot { position: absolute; top: 4px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; color: #fff; background: var(--red); border-radius: 10px; }
   .atag { display: inline-block; font-style: normal; font-size: 0.72em; font-weight: 800; letter-spacing: 0.3px; padding: 0 5px; margin-right: 4px; border-radius: 6px; background: var(--teal-soft); color: #1d6b62; vertical-align: 1px; }
   .atag.big { font-size: 18px; padding: 6px 10px; border-radius: var(--radius-sm); }
   .plink { font: inherit; font-weight: inherit; padding: 0; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(42, 157, 143, 0.4); text-underline-offset: 2px; color: inherit; }
-  .online { font-style: normal; color: var(--green); font-size: 10px; vertical-align: 2px; }
+  .online { font-style: normal; color: var(--green); font-size: 11px; vertical-align: 2px; }
   .allyhead { display: flex; align-items: center; gap: 12px; }
   .allyhead h2 { margin: 0; }
   .allyhead small { color: var(--muted); }
@@ -2645,7 +2645,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .wk-fold[open] h4 { margin-bottom: 6px; }
   .wk-fold[open] .wk-chev { display: none; }
   .wk-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; margin-bottom: 12px; }
-  .wk-pick button { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font: inherit; font-size: 12.5px; font-weight: 700; text-align: left; color: var(--ink); background: var(--surface-2); border: 1px solid transparent; border-radius: 9px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wk-pick button { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font: inherit; font-size: 12.5px; font-weight: 700; text-align: left; color: var(--ink); background: var(--surface-2); border: 1px solid transparent; border-radius: 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wk-pick button span { flex: none; font-size: 16px; }
   .wk-pick button.on { background: var(--ink); color: #fff; }
   .wk-pick button:hover:not(.on) { border-color: var(--line); }
@@ -2664,7 +2664,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .jp-who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; font-size: 13px; }
   .jp-who span { flex: 1; min-width: 120px; color: var(--muted); }
   .jp-tt { display: grid; gap: 3px; }
-  .jp-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; background: var(--surface-2); font-size: 13px; }
+  .jp-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--surface-2); font-size: 13px; }
   .jp-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .jp-th { background: none; padding: 0 8px; font-size: 11px; font-weight: 700; color: var(--muted); }
   .jp-when b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -2674,7 +2674,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .jp-row.now { background: #ffd0c8; }
   .jp-row.now .jp-when b { color: #c0392b; }
   .jp-from { display: none; font-size: 11px; color: var(--muted); }
-  .jp-check { margin: 6px 0; padding: 6px 10px; border-radius: 9px; font-size: 13px; }
+  .jp-check { margin: 6px 0; padding: 6px 10px; border-radius: 10px; font-size: 13px; }
   .jp-check.ok { background: var(--green-soft); }
   .jp-check.early { background: #fff3d6; }
   .jp-check.late { background: #ffd0c8; }
@@ -2684,7 +2684,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .jp-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 10px 0 6px; }
   .jp-form label, .jp-l { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: var(--muted); }
   .jp-form label { width: 90px; }
-  .jp-form input, .jp-l input { padding: 7px 8px; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
+  .jp-form input, .jp-l input { padding: 7px 8px; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
   .jp-quick { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; }
   @media (max-width: 560px) { .jp-from { display: block; } .jp-row { grid-template-columns: 84px minmax(0, 1fr) auto; } .jp-row > span:nth-child(2) { display: none; } .jp-th span:nth-child(2) { display: none; } }
   .todaybar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -2722,7 +2722,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   @media (prefers-reduced-motion: reduce) { .mile .mile-icon { animation: none; } }
   .hroad { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px dashed var(--line); font-size: 13px; }
   .hroad i { font-style: normal; display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; opacity: .4; }
-  .hroad i small { font-size: 10px; font-weight: 700; }
+  .hroad i small { font-size: 11px; font-weight: 700; }
   .hroad i.done { opacity: 1; }
   .hroad i.now { opacity: 1; outline: 2px solid var(--accent); border-radius: 6px; padding: 0 2px; }
   .hroad span { flex: 1 1 160px; }
@@ -2769,9 +2769,9 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .mkbox.edit { display: block; }
   .mk-i { font-size: 18px; }
   .mk-icons { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-  .mk-icons button { width: 34px; height: 34px; font-size: 18px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); cursor: pointer; }
+  .mk-icons button { width: 34px; height: 34px; font-size: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; }
   .mk-icons button.on { background: var(--ink); border-color: var(--ink); }
-  .mk-label { width: 100%; padding: 7px 8px; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 9px; box-sizing: border-box; }
+  .mk-label { width: 100%; padding: 7px 8px; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; box-sizing: border-box; }
   .mk-btns { display: flex; gap: 6px; margin-top: 6px; }
   .mklist { display: grid; gap: 4px; }
   .mkrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 14px; }
@@ -2837,7 +2837,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .mv.danger .mv-bar u { background: #d63c3c; }
   .mvg { display: grid; gap: 3px; }
   .mv-x { font-style: normal; font-size: 11px; font-weight: 800; padding: 0 6px; border-radius: 8px; background: var(--tribe); color: #fff; align-self: center; }
-  .mv-c { display: block; text-align: right; font-size: 10px; opacity: .6; }
+  .mv-c { display: block; text-align: right; font-size: 11px; opacity: .6; }
   .mvg-t { display: block; width: 100%; padding: 2px 8px; font: inherit; font-size: 11px; font-weight: 700; text-align: left; color: inherit; background: rgba(0,0,0,0.05); border: 0; border-radius: 8px; cursor: pointer; opacity: 0.85; }
   .mvg.open { padding-left: 8px; border-left: 3px solid var(--tribe); }
   .mvcats { display: grid; gap: 6px; margin-top: 8px; }
@@ -2937,14 +2937,14 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .idx-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin: 4px 0; border-radius: 10px; border: 2px solid var(--rc); background: color-mix(in srgb, var(--rc) 10%, transparent); } .idx-row.none { opacity: .55; border-style: dashed; }
   .idx-row .idx-ic { font-size: 24px; width: 30px; text-align: center; } .idx-row div { flex: 1; min-width: 0; } .idx-row small { display: block; opacity: .7; font-size: 11.5px; } .idx-row em { font-style: normal; font-weight: 800; opacity: .8; }
   .hunt-inv-head .bag { opacity: .75; font-weight: 700; } .hunt-inv-head .bag.full { color: #e0543c; opacity: 1; } .hunt-idx2 { padding: 2px 9px; min-height: 0; font-size: 12px; }
-  .auc-row.stack { flex-direction: column; align-items: stretch; } .auc-row.stack .auc-side { width: 100%; } .hunt-need { display: block; opacity: .75; font-size: 11px; } .hunt-need.bad { color: #c2402e; opacity: 1; font-weight: 700; } .hunt-cd { margin-left: auto; text-align: center; font-size: 15px; white-space: nowrap; } .hunt-cd small { display: block; opacity: .65; font-size: 10.5px; } .cd { font-variant-numeric: tabular-nums; } .cd.soon { color: #e0543c; }
+  .auc-row.stack { flex-direction: column; align-items: stretch; } .auc-row.stack .auc-side { width: 100%; } .hunt-need { display: block; opacity: .75; font-size: 11px; } .hunt-need.bad { color: #c2402e; opacity: 1; font-weight: 700; } .hunt-cd { margin-left: auto; text-align: center; font-size: 15px; white-space: nowrap; } .hunt-cd small { display: block; opacity: .65; font-size: 11px; } .cd { font-variant-numeric: tabular-nums; } .cd.soon { color: #e0543c; }
   .sel-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; } .sel-chips small { opacity: .6; } .sel-chips .btn[class*="rc-"] { border: 2px solid var(--rc); text-transform: capitalize; } .sel-chips .btn.on { background: var(--rc); color: #fff; }
   .sel-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin: 4px 0; border-radius: 10px; border: 2px solid var(--rc); background: color-mix(in srgb, var(--rc) 8%, transparent); } .sel-row.on { background: color-mix(in srgb, var(--rc) 22%, transparent); }
   .sel-row .sel-ic { font-size: 24px; width: 30px; text-align: center; } .sel-row > div:nth-child(2) { flex: 1; min-width: 0; } .sel-row small { display: block; opacity: .7; font-size: 11.5px; } .sel-step { display: flex; align-items: center; gap: 6px; } .sel-step b { min-width: 18px; text-align: center; }
   .sel-go { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin: 8px 0; border-radius: 10px; background: var(--card, #fff); box-shadow: 0 -2px 10px rgba(0,0,0,.15); }
   .hunt-meter { display: flex; align-items: center; gap: 8px; margin: 6px 0; } .hunt-meter .hbar { flex: 1; } .hunt-meter small { min-width: 84px; text-align: right; } .hunt-meter.due .hbar i { animation: none; filter: saturate(1.6); }
   .hunt-cash { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(0,0,0,.05); } .hunt-cash b { font-size: 15px; } .hunt-cash small { opacity: .7; } .hunt-cash .btn { margin-left: auto; }
-  .hunt-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 8px 0; } .hunt-slot { min-width: 0; overflow: hidden; } .hunt-slot > span { font-size: clamp(20px, 7vw, 30px); } .hunt-slot small { font-size: 10.5px; } .hunt-cell { min-width: 0; overflow: hidden; } .hunt-cell small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hunt-card, .hunt-cash, .hunt-act, .hunt-inv-head { min-width: 0; max-width: 100%; box-sizing: border-box; } .hunt-slot { aspect-ratio: 1; border-radius: 12px; border: 2px solid rgba(0,0,0,.18); background: rgba(0,0,0,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; font: inherit; color: inherit; } .hunt-slot span { font-size: 24px; line-height: 1; } .hunt-slot small { font-size: 10px; } .hunt-slot.empty { border-style: dashed; opacity: .5; }
+  .hunt-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 8px 0; } .hunt-slot { min-width: 0; overflow: hidden; } .hunt-slot > span { font-size: clamp(20px, 7vw, 30px); } .hunt-slot small { font-size: 11px; } .hunt-cell { min-width: 0; overflow: hidden; } .hunt-cell small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hunt-card, .hunt-cash, .hunt-act, .hunt-inv-head { min-width: 0; max-width: 100%; box-sizing: border-box; } .hunt-slot { aspect-ratio: 1; border-radius: 12px; border: 2px solid rgba(0,0,0,.18); background: rgba(0,0,0,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; font: inherit; color: inherit; } .hunt-slot span { font-size: 24px; line-height: 1; } .hunt-slot small { font-size: 11px; } .hunt-slot.empty { border-style: dashed; opacity: .5; }
   .hunt-cell.pick { border: 0; font: inherit; color: inherit; cursor: pointer; outline: 2px solid rgba(80,160,90,.6); }
   .hunt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(86px, 30%), 1fr)); gap: 8px; margin: 10px 0; }
   .hunt-cell { text-align: center; padding: 8px 4px; border-radius: 12px; background: rgba(0,0,0,.05); position: relative; } .hunt-cell span { font-size: 28px; display: block; } .hunt-cell small { display: block; font-size: 11px; } .hunt-cell b { position: absolute; top: 4px; right: 6px; font-size: 11px; } .hunt-cell.none { opacity: .45; }
@@ -3020,7 +3020,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .wk-lvopts label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
   .wk-lvopts .wk-in { width: auto; padding: 4px 6px; font-size: 13px; }
   .wk-lvl { display: grid; gap: 2px; margin-top: 4px; }
-  .wk-lr { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; background: var(--surface-2); }
+  .wk-lr { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--surface-2); }
   .wk-lr.main { background: #f6ecd2; }
   .wk-lhead { background: none; padding: 2px 8px; font-size: 11px; font-weight: 700; color: var(--muted); }
   .wk-lsum { background: none; font-size: 12px; color: var(--muted); }
@@ -3036,7 +3036,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .wk-tools button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
   .wk-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px 8px; margin: 4px 0 10px; }
   .wk-form label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: var(--muted); }
-  .wk-in { width: 100%; min-width: 0; padding: 7px 8px; font: inherit; font-size: 14px; color: var(--ink); border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
+  .wk-in { width: 100%; min-width: 0; padding: 7px 8px; font: inherit; font-size: 14px; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
   .wk-army { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin-bottom: 10px; }
   .wk-au { display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 2px 4px; padding: 6px; border-radius: var(--radius-sm); background: var(--surface-2); }
   .wk-au span { grid-row: span 2; font-size: 20px; }
@@ -3128,8 +3128,8 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .qs-i { font-size: 22px; }
   .qs-t { flex: 1; min-width: 0; }
   .qs-t b { display: block; font-size: 14px; line-height: 1.25; }
-  .qs-bar { display: block; height: 5px; margin-top: 5px; border-radius: 9px; background: #ece1d5; overflow: hidden; }
-  .qs-bar i { display: block; height: 100%; background: var(--accent); border-radius: 9px; }
+  .qs-bar { display: block; height: 5px; margin-top: 5px; border-radius: 10px; background: #ece1d5; overflow: hidden; }
+  .qs-bar i { display: block; height: 100%; background: var(--accent); border-radius: 10px; }
   .qs-n { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   /* ---------- phones & tablets: quests shrink to one slim line ---------- */
   @media (max-width: 1239px) {
@@ -3161,7 +3161,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .tb-dot {
     position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
     display: flex; align-items: center; justify-content: center; font-style: normal;
-    font-size: 10px; font-weight: 700; line-height: 1; color: #fff; background: var(--green); border-radius: 9px;
+    font-size: 11px; font-weight: 700; line-height: 1; color: #fff; background: var(--green); border-radius: 10px;
     box-shadow: 0 0 0 2px var(--surface);
   }
   .tb-dot.calm { background: var(--teal); }
@@ -3205,7 +3205,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
     .res-icon { font-size: 14px; }
     .res-top b { font-size: 14px; letter-spacing: 0; }
     .res-cap, .res-more, .rsv { display: none; }
-    .res-line { font-size: 10px; flex-direction: column; gap: 0; }
+    .res-line { font-size: 11px; flex-direction: column; gap: 0; }
     .res-line .eta em { display: none; }
     .res-line .eta::before { content: "⏳ "; }
     .res-line .eta.neg::before { content: "⚠️ "; }
@@ -3322,7 +3322,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .report-head { align-items:flex-start; }
   .report .rt { min-width:0; }
   .pylon-ledger, .aurora-steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0; }
-  .pylon-ledger span, .aurora-steps span { padding:9px; background:rgba(120,150,145,.14); border:1px solid rgba(120,150,145,.25); border-radius:9px; }
+  .pylon-ledger span, .aurora-steps span { padding:9px; background:rgba(120,150,145,.14); border:1px solid rgba(120,150,145,.25); border-radius:10px; }
   .pylon-ledger b, .aurora-steps b { display:block; font-variant-numeric:tabular-nums; }
   .au-next { margin:12px 0; line-height:1.5; }
   .aurora-steps { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -3341,7 +3341,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
     .report-head { flex-wrap:wrap; }
     .report-head .rpills { flex-basis:100%; justify-content:flex-start; padding-left:36px; }
     .battle-units th:first-child { width:40%; }
-    .battle-units thead { font-size:10px; }
+    .battle-units thead { font-size:11px; }
   }
 
   .build-badge { font-size: 12px; color: var(--text); padding: 6px; white-space: nowrap; }
@@ -3360,7 +3360,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 .army-matrix { width:100%; border-collapse:collapse; text-align:center; }
 .army-matrix th,.army-matrix td { padding:3px 5px; border-right:1px solid #e8e3d8; min-width:40px; }
 .army-matrix thead { border-bottom:1px solid #ded8ca; }
-.army-matrix thead small { display:block; font-size:10px; font-weight:normal; }
+.army-matrix thead small { display:block; font-size:11px; font-weight:normal; }
 .army-matrix .army-icon { font-size:20px; line-height:1; }
 .army-matrix tbody td { font-size:14px; font-weight:700; }
 .army-matrix tbody th { font-size:11px; text-align:left; }
@@ -3373,7 +3373,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 .battle-statistics table { width:100%; border-collapse:collapse; }
 .battle-statistics th,.battle-statistics td { padding:4px 8px; font-size:12px; border:0; border-bottom:1px solid #e6e1d7; text-align:center; }
 .battle-statistics tbody th { text-align:left; font-weight:normal; }
-.battle-statistics small { display:block; padding:5px 8px; font-size:10px; }
+.battle-statistics small { display:block; padding:5px 8px; font-size:11px; }
 
 .report-body .rbanner { margin:4px 0; padding:5px 8px; border-radius:5px; }
 .report-body .rbanner b { font-size:14px; }
@@ -3394,7 +3394,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 .report-body .rmore summary { padding:7px 2px; }
 @media(max-width:600px) {
   .report-body .battle-cargo .cargo-res { flex-basis:100%; justify-content:space-between; gap:4px; }
-  .army-matrix thead small { font-size:9px; line-height:1.15; max-width:72px; margin:auto; }
+  .army-matrix thead small { font-size:11px; line-height:1.15; max-width:72px; margin:auto; }
   .report-body .simloss h4 small { margin-left:4px; }
 }
 
@@ -3406,7 +3406,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 .report-body .simloss .golink { color:inherit; font-weight:650; }
 .report-body .army-matrix { font-variant-numeric:tabular-nums; }
 .report-body .army-matrix thead { background:rgba(255,255,255,.35); }
-.report-body .army-matrix thead small { color:#68665f; font-size:9px; line-height:1.2; }
+.report-body .army-matrix thead small { color:#68665f; font-size:11px; line-height:1.2; }
 .report-body .army-matrix th:last-child,.report-body .army-matrix td:last-child { border-right:0; }
 .report-body .army-matrix tbody td { font-weight:600; }
 .report-body .army-matrix tbody th { font-weight:500; color:#68665f; }
@@ -3427,7 +3427,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 .report-body .rmore { border-bottom:1px solid var(--line); }
 .report-body .rmore summary { padding:6px 2px; font-size:11px; font-weight:500; }
 .heal-picker {display:grid;gap:6px;margin:10px 0}.heal-row {display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.heal-row>span{flex:1}.heal-row small{display:block;font-size:11px;color:var(--muted)}.heal-row input{width:80px;min-width:60px}
-.stationed-units{display:flex;flex-wrap:wrap;gap:4px 10px;padding:2px 10px 8px;font-size:12px;font-variant-numeric:tabular-nums}.stationed-detail{margin:0 8px;padding:5px 0;border-top:1px solid var(--line)}.stationed-detail>small{font-size:10px;color:var(--muted)}.stationed .mv-n b small{display:inline;font-weight:400}.stationed .mv-n>small{font-size:11px}
+.stationed-units{display:flex;flex-wrap:wrap;gap:4px 10px;padding:2px 10px 8px;font-size:12px;font-variant-numeric:tabular-nums}.stationed-detail{margin:0 8px;padding:5px 0;border-top:1px solid var(--line)}.stationed-detail>small{font-size:11px;color:var(--muted)}.stationed .mv-n b small{display:inline;font-weight:400}.stationed .mv-n>small{font-size:11px}
 
 .report-body .uniform-army { table-layout:fixed; min-width:440px; }
 .report-body .uniform-army th,.report-body .uniform-army td { width:auto!important; min-width:0; padding:4px 2px; text-align:center; }
@@ -3441,15 +3441,15 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 .rep2 .report-head .rt { min-width:0; }
 .rep2 .report-head .rt b { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; line-height:1.35; }
 
-.report.rep2 { margin:0 0 5px; border-radius:9px; overflow:hidden; }
+.report.rep2 { margin:0 0 5px; border-radius:10px; overflow:hidden; }
 .report.rep2 .report-head { display:grid; grid-template-columns:24px minmax(0,1fr); align-items:center; gap:8px; box-sizing:border-box; min-height:50px; padding:6px 9px; }
 .report.rep2 .report-head .ri { width:24px; text-align:center; font-size:19px; }
 .report.rep2 .report-head .ri { grid-row:1 / span 2; }
 .report.rep2 .report-head .rt { min-width:0; }
-.report.rep2 .report-head .rt b { display:block; white-space:nowrap; overflow:visible; text-overflow:clip; line-height:1.3; font-size:10px; }
+.report.rep2 .report-head .rt b { display:block; white-space:nowrap; overflow:visible; text-overflow:clip; line-height:1.3; font-size:11px; }
 .report.rep2 .report-head .rt small { display:block; white-space:normal; overflow-wrap:anywhere; font-size:11px; line-height:1.3; }
 .report.rep2 .report-head .rpills { min-width:0; max-width:100%; flex-direction:row; justify-content:flex-end; gap:3px; overflow:hidden; }
-.report.rep2 .report-head .rp { overflow:hidden; text-overflow:ellipsis; font-size:10px; line-height:1.35; padding:1px 5px; }
+.report.rep2 .report-head .rp { overflow:hidden; text-overflow:ellipsis; font-size:11px; line-height:1.35; padding:1px 5px; }
 .report.rep2:not(.open) .report-head { min-height:0; padding:3px 8px; gap:6px; }
 .report.rep2:not(.open) .report-head .ri { width:20px; font-size:16px; }
 .report.rep2:not(.open) .report-head .rt b { line-height:1.2; }
@@ -3457,9 +3457,9 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 @media(max-width:600px) {
  .report.rep2 .report-head { grid-template-columns:22px minmax(0,1fr); gap:6px; min-height:46px; padding:5px 7px; }
  .report.rep2 .report-head .ri { width:22px; font-size:17px; }
- .report.rep2 .report-head .rt b { font-size:10px; }
- .report.rep2 .report-head .rt small { font-size:10px; }
- .report.rep2 .report-head .rp { font-size:9px; padding:1px 4px; }
+ .report.rep2 .report-head .rt b { font-size:11px; }
+ .report.rep2 .report-head .rt small { font-size:11px; }
+ .report.rep2 .report-head .rp { font-size:11px; padding:1px 4px; }
 }
 
 .retention.panel{padding:10px 14px;line-height:1.35;overflow:hidden}
@@ -3467,7 +3467,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
 .retention small{font-size:12px;color:#746969;line-height:1.4}
 .retention .rt-line>small{flex:0 1 auto}
 .retention .rt-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.retention .btn.small{font-size:12px;padding:5px 10px;min-height:32px;margin:0;border-radius:9px}
+.retention .btn.small{font-size:12px;padding:5px 10px;min-height:32px;margin:0;border-radius:10px}
 .retention .rt-chapter{margin-top:7px}
 .retention progress{display:block;width:100%;height:5px;margin:5px 0;accent-color:#c78022}
 .retention .rt-goals{border-top:1px solid #dbcfc4;margin-top:8px;padding-top:7px}
@@ -3486,7 +3486,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   @media(max-width:600px){.farmlist .btn,.fl-sort button,.fl-on,.fl-del,.fl-move button{min-height:44px;min-width:44px}.fl-name{min-width:0;width:100%;font-size:16px}.fl-top{flex-wrap:wrap}.fl-sends{width:100%;display:flex}.fl-sends button{flex:1}.fl-editor{grid-column:2/4;max-width:none}.fl-troops input{font-size:16px;min-height:40px;width:58px}.fl-sort{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.fl-sort button{flex-shrink:0}.ov-top{flex-wrap:wrap}.ov-top b{flex:1 1 55%;white-space:normal}.ov-res{grid-template-columns:repeat(2,1fr)}.ov-trip{flex-direction:column;gap:2px}.farm-review .btn{min-height:44px}.ov-timeline summary{min-height:36px}}
   .template-tools,.build-advice{padding:8px;margin:8px 0;border:1px solid var(--line);border-radius:10px}.template-tools summary,.build-advice summary{cursor:pointer;font-weight:700}.template-tools p{font-size:12px}.build-advice button{display:block;margin:6px 0}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
   @media(max-width:600px){.template-tools button,.build-advice button,.sendrow input{min-height:44px}.template-tools{max-width:100%;overflow-wrap:anywhere}.sheet input[type=number]{font-size:16px}.topbar{flex-wrap:wrap;gap:4px}.army{gap:5px}.army .pill{font-size:13px}.sheet{overscroll-behavior:contain}.tbtn{min-height:44px}.build-advice summary{padding:8px 0}}
-  .pg-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-2);padding:4px;border-radius:12px;margin:0 0 14px}.pg-nav button{border:0;background:transparent;color:var(--ink);border-radius:9px;min-height:44px;font:inherit;font-size:13px;font-weight:700;padding:8px}.pg-nav button.on{background:var(--surface);box-shadow:0 1px 5px #0002}.pg-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--surface)}.pg-card.ready{border-color:#56884a}.pg-title,.pg-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pg-title small,.pg-foot small,.pg-note{color:var(--muted);font-size:12px}.pg-card h3,.pg-intro h3{margin:8px 0;font-size:18px}.pg-card p,.pg-intro p{font-size:13px;line-height:1.5;margin:8px 0}.pg-card progress{width:100%;height:7px;accent-color:#6d8b46;margin:8px 0 12px}.pg-reserve{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:var(--surface-2);border-radius:10px}.pg-reserve small{display:block;font-size:12px}.pg-open{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:2px}.pg-events-title{font-size:16px;margin:20px 0 6px}.pg-body .seasonbar{margin:0;font-size:12px}.pg-body{padding-bottom:8px}.pg-note{line-height:1.5}.pg-body .btn{min-height:40px;white-space:normal}@media(max-width:600px){.pg-card{padding:12px}.pg-foot .btn{width:100%;min-height:44px}.pg-nav button{font-size:12px}.pg-reserve{align-items:flex-start}.qhead>.btn{font-size:11px;padding:6px}}
+  .pg-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-2);padding:4px;border-radius:12px;margin:0 0 14px}.pg-nav button{border:0;background:transparent;color:var(--ink);border-radius:10px;min-height:44px;font:inherit;font-size:13px;font-weight:700;padding:8px}.pg-nav button.on{background:var(--surface);box-shadow:0 1px 5px #0002}.pg-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--surface)}.pg-card.ready{border-color:#56884a}.pg-title,.pg-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pg-title small,.pg-foot small,.pg-note{color:var(--muted);font-size:12px}.pg-card h3,.pg-intro h3{margin:8px 0;font-size:18px}.pg-card p,.pg-intro p{font-size:13px;line-height:1.5;margin:8px 0}.pg-card progress{width:100%;height:7px;accent-color:#6d8b46;margin:8px 0 12px}.pg-reserve{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:var(--surface-2);border-radius:10px}.pg-reserve small{display:block;font-size:12px}.pg-open{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:2px}.pg-events-title{font-size:16px;margin:20px 0 6px}.pg-body .seasonbar{margin:0;font-size:12px}.pg-body{padding-bottom:8px}.pg-note{line-height:1.5}.pg-body .btn{min-height:40px;white-space:normal}@media(max-width:600px){.pg-card{padding:12px}.pg-foot .btn{width:100%;min-height:44px}.pg-nav button{font-size:12px}.pg-reserve{align-items:flex-start}.qhead>.btn{font-size:11px;padding:6px}}
   /* ---------- 🌄 homepage for visitors ---------- */
   body.landing #newsbar { display: none; }
   .lp { max-width: 1040px; margin: 0 auto; display: grid; gap: 28px; color: var(--ink); }
@@ -3670,6 +3670,10 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
     --r: 24px;
   }
   body { font-family: var(--f-ui); color: var(--ink); background: var(--sky2); }
+  dialog.ask { width: min(340px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 24px; background: var(--card); color: var(--ink); box-shadow: var(--sh); overscroll-behavior: contain; }
+  dialog.ask::backdrop { background: rgba(46, 34, 64, 0.55); }
+  dialog.ask p { margin: 0; padding: 20px 20px 4px; font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+  dialog.ask > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 14px 20px 20px; }
 
   h1, h2, h3, h4, h5, .logo, .topbar b, .panel h2, h2.section, .tr-head b, .qhead b, .btn, .nav button, .subtabs button,
   .count, .nclock b, .sheet-head h3, .sheet h3, .pg-card h3, .journey-track b, .mile h3 {
@@ -3738,7 +3742,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .btn.danger { background: var(--tomato); color: #fff; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 4px 0 #c2301f; }
   .btn.danger:active:not(:disabled) { box-shadow: 0 1px 0 #c2301f; }
   .btn:disabled { background: var(--tray); color: #a5949f; box-shadow: none; }
-  .btn.small { border-radius: 13px; font-weight: 600; }
+  .btn.small { border-radius: 14px; font-weight: 600; }
 
   /* ---------- values sit in tray wells ---------- */
   .chip, .pill, .q-rew span, .need { background: var(--tray); box-shadow: var(--well); }
@@ -3892,9 +3896,9 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .fx-chip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 4px; min-height: 36px; padding: 4px 8px 4px 4px; border: 0; border-radius: var(--radius-sm); background: var(--tray); box-shadow: var(--well); color: var(--ink); font: inherit; cursor: pointer; text-align: left; transition: transform 0.1s, box-shadow 0.1s; }
   .fx-chip:hover { filter: brightness(0.98); transform: translateY(-1px); box-shadow: 0 2px 6px rgba(62,34,38,0.12); }
   .fx-chip:active { transform: translateY(0) scale(0.98); }
-  .fx-chip i { font-style: normal; font-family: var(--f-toy); font-weight: 600; font-size: 12px; min-width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: var(--card); }
+  .fx-chip i { font-style: normal; font-family: var(--f-toy); font-weight: 600; font-size: 12px; min-width: 22px; height: 22px; border-radius: 8px; display: grid; place-items: center; background: var(--card); }
   .fx-chip b { font-family: var(--f-toy); font-weight: 600; font-size: 13px; }
-  .fx-chip small { flex-basis: 100%; font-family: var(--f-toy); font-weight: 600; font-size: 10.5px; text-align: center; color: var(--accent-ink); background: var(--accent-soft); border-radius: 6px; margin-top: 3px; }
+  .fx-chip small { flex-basis: 100%; font-family: var(--f-toy); font-weight: 600; font-size: 11px; text-align: center; color: var(--accent-ink); background: var(--accent-soft); border-radius: 6px; margin-top: 3px; }
   .fx-chip.up i { background: var(--mint); color: #0f4a37; }
   .fx-chip.max i { background: var(--accent); color: var(--accent-ink); }
   .fx-chip.bld { box-shadow: inset 0 0 0 2px var(--accent); background: var(--card); }
@@ -3935,7 +3939,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .lp-art { position: relative; min-width: 0; padding: 0 0 40px 0; }
   .lp-hero-img { display: block; width: 100%; height: auto; border-radius: 32px; box-shadow: 0 26px 50px -22px rgba(122,46,34,.6); }
   .lp-art .lp-front { position: absolute; right: -6px; bottom: 0; width: 150px; border-width: 4px; border-radius: var(--radius-lg); transform: rotate(4deg); }
-  .lp-art .lp-front img { border-radius: 19px; }
+  .lp-art .lp-front img { border-radius: 18px; }
   @media (max-width: 860px) { .lp-art { padding-bottom: 30px; } .lp-art .lp-front { width: 108px; right: 4px; } }
   .lp-tribe { border: 0 !important; box-shadow: var(--sh); text-align: center; }
   .lp-tribe b { font-family: var(--f-toy) !important; font-weight: 600; }
@@ -4091,7 +4095,7 @@ body.trmode #app, body.trmode #side { cursor: text; }
 .res-mrow { display: flex; align-items: center; gap: 6px; }
 .res-mrow .meter { flex: 1; min-width: 0; margin-top: 0; margin-bottom: 0; }
 @media (max-width: 600px) { .res-mrow { flex-wrap: wrap; gap: 3px 6px; } .res-mrow .meter { flex-basis: 100%; } .res-lv { font-size: 10px; padding: 0 5px; } }
-.res-lv { flex: none; padding: 0 6px; border-radius: 999px; background: rgba(120, 90, 60, .08); color: #7d6f64; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.res-lv { flex: none; padding: 0 6px; border-radius: 999px; background: rgba(120, 90, 60, .08); color: #7d6f64; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .res-lv .boostnote { color: #b8741a; }
 @media (min-width: 601px) {
   body.in .topbar { flex-wrap: nowrap; align-items: center; gap: 10px; }
@@ -4119,7 +4123,7 @@ body.trmode #app, body.trmode #side { cursor: text; }
 .mb-dots.dy-track i.dy { width: auto; height: auto; flex: 1; min-width: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 0; opacity: .5; border-radius: 6px; padding: 2px 0; }
 .mb-dots.dy-track i.dy .ca.crate { width: 26px; height: 26px; margin: 0; }
 .mb-dots.dy-track i.dy.t1 .ca.crate, .mb-dots.dy-track i.dy.t2 .ca.crate { width: 32px; height: 32px; }
-.mb-dots.dy-track i.dy b { font-size: 10px; line-height: 1; opacity: .8; font-style: normal; }
+.mb-dots.dy-track i.dy b { font-size: 11px; line-height: 1; opacity: .8; font-style: normal; }
 .mb-dots.dy-track i.dy.done { opacity: 1; filter: saturate(.6); }
 .mb-dots.dy-track i.dy.on { opacity: 1; background: rgba(233, 180, 92, .3); }
 .mb-daily { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -4189,7 +4193,7 @@ body.trmode #app, body.trmode #side { cursor: text; }
 .sverdict .vd.win { color: #1b8a5a; }
 .sverdict .vd.risk { color: #b8741a; }
 .sverdict .vd.loss { color: #c0392b; }
-.tchip { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 9px; background: rgba(120, 90, 60, .1); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.tchip { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 10px; background: rgba(120, 90, 60, .1); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .sheet-head { position: sticky; top: 0; z-index: 2; }
 @media (max-width: 600px) { .sheet-head { padding-top: 10px; padding-bottom: 10px; } .sheet-head .hi { width: 46px; height: 42px; font-size: 24px; } .sheet-head h3 { font-size: 19px; } }
 .sheet-close { z-index: 4; }
@@ -4254,7 +4258,7 @@ body.trmode #app, body.trmode #side { cursor: text; }
 .acts { display: flex; gap: 4px; list-style: none; margin: 6px 0 4px; padding: 0; }
 .acts li { flex: 1; min-width: 0; text-align: center; padding: 4px 2px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .12); opacity: .55; }
 .acts li span { display: block; font-size: 18px; }
-.acts li small { display: block; font-size: 10.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acts li small { display: block; font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .acts li.done { opacity: .85; }
 .acts li.on { opacity: 1; background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 2px #ffc94d; }
 .acts-rule { margin: 2px 0 0; font-size: 12.5px; }
@@ -4370,7 +4374,7 @@ body.trmode #app, body.trmode #side { cursor: text; }
     body.in .topbar b { font-size: 17px; }
     body.in .topbar small { font-size: 12px; }
     body.in .topbtns { flex-wrap: nowrap; align-items: center; flex: none; }
-    body.in .topbtns .build-badge { font-size: 10px; }
+    body.in .topbtns .build-badge { font-size: 11px; }
     body.in h2.section { font-size: 17px; }
     body.in .nav { margin-bottom: 8px; }
   }
@@ -4488,16 +4492,16 @@ body.trmode #app, body.trmode #side { cursor: text; }
   body.in .topbar small { font-size:11px; line-height:1.35; white-space:normal; }
   body.in .topbar .edit { padding:2px; width:28px; height:28px; min-height:28px; font-size:12px; }
   body.in .topbar .topbtns { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:4px; max-width:160px; }
-  body.in .topbar .topbtns .btn { width:34px; height:34px; min-height:34px; padding:4px; font-size:14px; box-shadow:none; border-radius:9px; }
-  body.in .topbar .build-badge { font-size:10px; }
-  body.in .topbar .crown-badge { font-size:10px; padding:1px 5px; }
+  body.in .topbar .topbtns .btn { width:34px; height:34px; min-height:34px; padding:4px; font-size:14px; box-shadow:none; border-radius:10px; }
+  body.in .topbar .build-badge { font-size:11px; }
+  body.in .topbar .crown-badge { font-size:11px; padding:1px 5px; }
   body.in .sinktip { padding:7px 10px; gap:8px; margin:6px 0; border-width:1px; border-radius:12px; box-shadow:none; }
   body.in .sinktip .big { font-size:22px; flex:none; }
   body.in .sinktip > div { flex:1; min-width:0; }
   body.in .sinktip b { font-size:14px; line-height:1.2; }
   body.in .sinktip small { font-size:11px; line-height:1.3; }
-  body.in .sinktip .btn { padding:5px 9px; min-height:34px; font-size:12px; box-shadow:none; border-radius:9px; }
-  .report-body .rbanner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; padding:7px 10px; margin:6px 0; border-radius:9px; box-shadow:none; border-width:1px; }
+  body.in .sinktip .btn { padding:5px 9px; min-height:34px; font-size:12px; box-shadow:none; border-radius:10px; }
+  .report-body .rbanner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; padding:7px 10px; margin:6px 0; border-radius:10px; box-shadow:none; border-width:1px; }
   .report-body .rbanner b { font-size:16px; line-height:1.25; }
   .report-body .rbanner small { font-size:11px; line-height:1.3; margin:0; }
   .report-body .rwhy { font-size:11px; line-height:1.35; margin:4px 0 7px; }
@@ -4544,16 +4548,16 @@ body.trmode #app, body.trmode #side { cursor: text; }
 .report.rep2.open .report-battle-title .report-party { white-space:normal; overflow:visible; }
 .report.rep2 .report-owners { grid-column:1; grid-row:2; min-width:0; font-size:11px; line-height:1.25; font-weight:400; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .report.rep2 .report-meta { grid-column:2; grid-row:2; display:flex; align-items:center; justify-content:flex-end; gap:4px; min-width:0; }
-.report.rep2 .report-time { font-size:10px; line-height:1.25; opacity:.7; font-weight:400; margin:0; white-space:nowrap; }
-.report.rep2 .report-state i { display:inline-block; font-size:9px; padding:1px 4px; white-space:nowrap; }
+.report.rep2 .report-time { font-size:11px; line-height:1.25; opacity:.7; font-weight:400; margin:0; white-space:nowrap; }
+.report.rep2 .report-state i { display:inline-block; font-size:11px; padding:1px 4px; white-space:nowrap; }
 .report.rep2 .report-head .rpills { grid-column:1 / -1; grid-row:3; display:flex; flex-wrap:wrap; justify-content:flex-start; padding-left:0; gap:4px; overflow:visible; }
 .report.rep2 .report-head .rp { font-size:11px; padding:1px 5px; line-height:1.25; white-space:normal; overflow:visible; }
 @media(max-width:360px) {
   .report.rep2 .report-head .rt b { font-size:12px; }
-  .report.rep2 .report-time { font-size:9px; }
+  .report.rep2 .report-time { font-size:11px; }
 }
 
-.stash-origin { display:flex; align-items:center; gap:10px; padding:8px 10px; margin:8px 0 10px; background:rgba(111,83,132,.1); border-left:3px solid var(--grape,#8064a5); border-radius:9px; }
+.stash-origin { display:flex; align-items:center; gap:10px; padding:8px 10px; margin:8px 0 10px; background:rgba(111,83,132,.1); border-left:3px solid var(--grape,#8064a5); border-radius:10px; }
 .stash-origin-icon { font-size:20px; }
 .stash-origin b,.stash-origin small { display:block; }
 .stash-origin b { font-size:13px; }
@@ -4571,14 +4575,14 @@ body.trmode #app, body.trmode #side { cursor: text; }
 .stash-origin { padding:6px 10px; margin:4px 0 6px; }
 .stash-origin-icon { font-size:18px; }
 .st-go { position:sticky; bottom:0; width:100%; margin-top:6px; z-index:1; box-shadow:0 -8px 10px -6px var(--paper,#fff); }
-.stash-short { display:block; margin-top:3px; color:var(--danger,#b33); font-size:10px; line-height:1.2; }
+.stash-short { display:block; margin-top:3px; color:var(--danger,#b33); font-size:11px; line-height:1.2; }
 .st-available { display:flex; align-items:center; gap:6px; }
 .st-available>span { font-size:19px; }
-.st-available small { font-size:10px; line-height:1.2; }
+.st-available small { font-size:11px; line-height:1.2; }
 .st-available b { text-align:left; }
 
 .farmlist .fl-status { font-size:11px; margin-top:2px; line-height:1.3; }
-.farmlist .fl-last-start { font-size:10px; line-height:1.3; opacity:.6; }
+.farmlist .fl-last-start { font-size:11px; line-height:1.3; opacity:.6; }
 .farmlist .fl-top { gap:6px; }
 .farmlist { margin:5px 0; padding:7px 9px; }
 .farmhead { gap:8px; margin:8px 0; }
@@ -4800,7 +4804,7 @@ body .fl-sort.repsub span { flex: 0 0 100%; margin: 0; }
 .cz-hand { margin: 4px 0 8px; text-align: center; }
 .cz-hand small { display: block; opacity: .85; margin-bottom: 4px; }
 .cz-hand > div { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; min-height: 58px; }
-.cz-card { min-width: 42px; height: 58px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #333; border-radius: 7px; background: #fff; color: #222; font-weight: 700; font-size: 17px; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.cz-card { min-width: 42px; height: 58px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #333; border-radius: 8px; background: #fff; color: #222; font-weight: 700; font-size: 17px; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
 .cz-card.red { color: #c23b32; }
 .cz-card.deal { animation: czdeal .35s ease-out both; animation-delay: calc(var(--i, 0) * 140ms); }
 .cz-card.flip { animation: czflip .4s ease-out; }
@@ -5043,7 +5047,7 @@ html[data-juice="low"] button:not(:disabled):active {scale:.99}
   </header>
   <div class="layout">
     <aside class="questbar" id="quests"></aside>
-    <main id="app"><div class="boot"><span>Warming up the rockets...</span></div></main>
+    <main id="app"><div class="boot"><span>Warming up the rockets…</span></div></main>
     <div class="side-back" data-side-close="1" aria-hidden="true"></div>
     <aside class="sidebar" id="side" aria-label="Troop traffic"></aside>
   </div>
@@ -6338,6 +6342,21 @@ var GTR = {
 "Chickens, humans and aliens clash across the red sands of Mars": ["Hühner, Menschen und Aliens prallen im roten Sand des Mars aufeinander", "Polli, umani e alieni si scontrano sulle sabbie rosse di Marte", "Poulets, humains et extraterrestres s’affrontent sur les sables rouges de Mars", "Tavuklar, insanlar ve uzaylılar Mars'ın kızıl kumlarında çarpışıyor", "Gallinas, humanos y alienígenas se enfrentan en las arenas rojas de Marte", "Куры, люди и пришельцы сражаются на красных песках Марса", "Gà, con người và người ngoài hành tinh đụng độ trên cát đỏ sao Hỏa", "Galinhas, humanos e alienígenas se enfrentam nas areias vermelhas de Marte", "Ayam, manusia, dan alien bertarung di pasir merah Mars", "Kury, ludzie i kosmici ścierają się na czerwonych piaskach Marsa", "Slepice, lidé a mimozemšťané se střetávají na rudých píscích Marsu", "Sliepky, ľudia a mimozemšťania sa stretávajú na červených pieskoch Marsu"],
 "Close sidebar": ["Seitenleiste schließen", "Chiudi barra laterale", "Fermer le panneau latéral", "Kenar çubuğunu kapat", "Cerrar barra lateral", "Закрыть боковую панель", "Đóng thanh bên", "Fechar barra lateral", "Tutup bilah samping", "Zamknij panel boczny", "Zavřít postranní panel", "Zavrieť bočný panel"],
 "Codex": ["Kodex", "Codice", "Codex", "Kodeks", "Códice", "Кодекс", "Bách khoa", "Códice", "Kodeks", "Kodeks", "Kodex", "Kódex"],
+"Cancel": ["Abbrechen", "Annulla", "Annuler", "İptal", "Cancelar", "Отмена", "Hủy", "Cancelar", "Batal", "Anuluj", "Zrušit", "Zrušiť"],
+"Finish Now": ["Jetzt abschließen", "Completa ora", "Terminer", "Şimdi bitir", "Terminar ahora", "Завершить сейчас", "Hoàn thành ngay", "Concluir agora", "Selesaikan", "Zakończ teraz", "Dokončit hned", "Dokončiť hneď"],
+"Restation": ["Verlegen", "Trasferisci", "Réaffecter", "Yeniden konuşlandır", "Reasignar", "Переместить", "Chuyển đóng quân", "Realocar", "Pindahkan", "Przenieś", "Přemístit", "Premiestniť"],
+"Choose Archetype": ["Archetyp wählen", "Scegli archetipo", "Choisir l’archétype", "Arketip seç", "Elegir arquetipo", "Выбрать архетип", "Chọn hình mẫu", "Escolher arquétipo", "Pilih arketipe", "Wybierz archetyp", "Vybrat archetyp", "Vybrať archetyp"],
+"Reroll Quirk": ["Eigenart neu würfeln", "Ritira stranezza", "Relancer la manie", "Huyu yeniden çek", "Cambiar rareza", "Перебросить причуду", "Đổi tật", "Sortear mania", "Acak ulang", "Losuj ponownie", "Přehodit zvláštnost", "Prehodiť zvláštnosť"],
+"Merge": ["Zusammenführen", "Unisci", "Fusionner", "Birleştir", "Fusionar", "Объединить", "Gộp", "Mesclar", "Gabungkan", "Połącz", "Sloučit", "Zlúčiť"],
+"Send Report": ["Meldung senden", "Invia segnalazione", "Signaler", "Bildir", "Enviar denuncia", "Отправить жалобу", "Gửi báo cáo", "Enviar denúncia", "Kirim laporan", "Wyślij zgłoszenie", "Odeslat hlášení", "Odoslať hlásenie"],
+"Graduate": ["Schutz verlassen", "Esci dalla protezione", "Quitter la protection", "Korumadan çık", "Salir de la protección", "Выйти из-под защиты", "Tốt nghiệp", "Sair da proteção", "Lulus", "Zakończ ochronę", "Opustit ochranu", "Opustiť ochranu"],
+"Extend": ["Verlängern", "Estendi", "Prolonger", "Uzat", "Ampliar", "Продлить", "Gia hạn", "Estender", "Perpanjang", "Przedłuż", "Prodloužit", "Predĺžiť"],
+"End Protection": ["Schutz beenden", "Termina protezione", "Mettre fin à la protection", "Korumayı bitir", "Terminar protección", "Снять защиту", "Kết thúc bảo vệ", "Encerrar proteção", "Akhiri perlindungan", "Zakończ ochronę", "Ukončit ochranu", "Ukončiť ochranu"],
+"Start Vacation": ["Urlaub starten", "Inizia vacanza", "Partir en vacances", "Tatile başla", "Empezar vacaciones", "Начать отпуск", "Bắt đầu kỳ nghỉ", "Iniciar férias", "Mulai liburan", "Rozpocznij urlop", "Zahájit dovolenou", "Začať dovolenku"],
+"Log Out Everywhere": ["Überall abmelden", "Esci ovunque", "Déconnecter partout", "Her yerden çıkış", "Cerrar todas las sesiones", "Выйти везде", "Đăng xuất mọi nơi", "Sair de tudo", "Keluar di semua", "Wyloguj wszędzie", "Odhlásit všude", "Odhlásiť všade"],
+"Delete Route": ["Route löschen", "Elimina rotta", "Supprimer la route", "Rotayı sil", "Eliminar ruta", "Удалить маршрут", "Xóa tuyến", "Excluir rota", "Hapus rute", "Usuń trasę", "Smazat trasu", "Zmazať trasu"],
+"Delete All": ["Alle löschen", "Elimina tutto", "Tout supprimer", "Tümünü sil", "Eliminar todo", "Удалить всё", "Xóa tất cả", "Excluir tudo", "Hapus semua", "Usuń wszystko", "Smazat vše", "Zmazať všetko"],
+"Let Them Starve": ["Verhungern lassen", "Lasciali morire di fame", "Les affamer", "Aç bırak", "Dejarlos morir de hambre", "Уморить голодом", "Bỏ đói", "Deixar passar fome", "Biarkan kelaparan", "Zagłodź", "Nechat vyhladovět", "Nechať vyhladovať"],
 "Collect": ["Einsammeln", "Raccogli", "Récupérer", "Topla", "Recoger", "Собрать", "Thu thập", "Coletar", "Kumpulkan", "Zbierz", "Vybrat", "Vyzbierať"],
 "Commander": ["Kommandant", "Comandante", "Commandant", "Komutan", "Comandante", "Командир", "Chỉ huy", "Comandante", "Komandan", "Dowódca", "Velitel", "Veliteľ"],
 "Commanders": ["Kommandanten", "Comandanti", "Commandants", "Komutanlar", "Comandantes", "Командиры", "Chỉ huy", "Comandantes", "Komandan", "Dowódcy", "Velitelé", "Velitelia"],
@@ -6606,7 +6625,7 @@ var GTR = {
 "Next:": ["Als Nächstes:", "Prossimo:", "Prochain :", "Sıradaki:", "Siguiente:", "Далее:", "Tiếp theo:", "Próximo:", "Berikutnya:", "Dalej:", "Dále:", "Ďalej:"],
 "Expansion in #d #h": ["Expansion in #d #h", "Espansione tra #d #h", "Expansion dans #d #h", "Genişlemeye #d #h", "Expansión en #d #h", "Расширение через #д #ч", "Mở rộng sau #n #g", "Expansão em #d #h", "Ekspansi dalam #h #j", "Ekspansja za #d #h", "Expanze za #d #h", "Expanzia za #d #h"],
 "· Colony specialisations can be chosen.": ["· Kolonie-Spezialisierungen sind wählbar.", "· Si possono scegliere le specializzazioni delle colonie.", "· Les spécialisations de colonie sont disponibles.", "· Koloni uzmanlıkları seçilebilir.", "· Se pueden elegir las especializaciones de colonia.", "· Можно выбрать специализацию колоний.", "· Có thể chọn chuyên môn cho thuộc địa.", "· É possível escolher especializações de colônia.", "· Spesialisasi koloni bisa dipilih.", "· Można wybrać specjalizacje kolonii.", "· Lze vybrat specializace kolonií.", "· Možno vybrať špecializácie kolónií."],
-"Counting everybody...": ["Zähle alle durch ...", "Sto contando tutti...", "Comptage de tout le monde...", "Herkes sayılıyor...", "Contando a todos...", "Считаем всех...", "Đang đếm mọi người...", "Contando todo mundo...", "Menghitung semua orang...", "Liczymy wszystkich...", "Počítáme všechny...", "Počítame všetkých..."],
+"Counting everybody…": ["Zähle alle durch ...", "Sto contando tutti…", "Comptage de tout le monde…", "Herkes sayılıyor…", "Contando a todos…", "Считаем всех...", "Đang đếm mọi người…", "Contando todo mundo…", "Menghitung semua orang…", "Liczymy wszystkich…", "Počítáme všechny…", "Počítame všetkých…"],
 "points": ["Punkte", "punti", "points", "puan", "puntos", "очков", "điểm", "pontos", "poin", "punktów", "bodů", "bodov"],
 "defeated": ["besiegt", "sconfitti", "vaincus", "yenildi", "derrotados", "побеждено", "đã hạ", "derrotados", "dikalahkan", "pokonanych", "poražených", "porazených"],
 "stopped": ["gestoppt", "fermati", "stoppés", "durduruldu", "detenidos", "остановлено", "đã chặn", "detidos", "dihentikan", "zatrzymanych", "zastavených", "zastavených"],
@@ -6810,9 +6829,9 @@ var GTR = {
 "Scorpion Nest": ["Skorpionnest", "Nido di scorpioni", "Nid de scorpions", "Akrep Yuvası", "Nido de escorpiones", "Гнездо скорпионов", "Tổ bọ cạp", "Ninho de Escorpiões", "Sarang Kalajengking", "Gniazdo skorpionów", "Hnízdo štírů", "Hniezdo škorpiónov"],
 "Reports": ["Berichte", "Rapporti", "Rapports", "Raporlar", "Informes", "Отчёты", "Báo cáo", "Relatórios", "Laporan", "Raporty", "Zprávy", "Správy"],
 "Mail": ["Post", "Posta", "Courrier", "Posta", "Correo", "Почта", "Thư", "Correio", "Surat", "Poczta", "Pošta", "Pošta"],
-"Loading reports...": ["Berichte werden geladen ...", "Caricamento rapporti...", "Chargement des rapports...", "Raporlar yükleniyor...", "Cargando informes...", "Загрузка отчётов...", "Đang tải báo cáo...", "Carregando relatórios...", "Memuat laporan...", "Ładowanie raportów...", "Načítání zpráv...", "Načítanie správ..."],
+"Loading reports…": ["Berichte werden geladen ...", "Caricamento rapporti…", "Chargement des rapports…", "Raporlar yükleniyor…", "Cargando informes…", "Загрузка отчётов...", "Đang tải báo cáo…", "Carregando relatórios…", "Memuat laporan…", "Ładowanie raportów…", "Načítání zpráv…", "Načítanie správ…"],
 "All quiet on Mars": ["Alles ruhig auf dem Mars", "Tutto tranquillo su Marte", "Tout est calme sur Mars", "Mars’ta her şey sakin", "Todo tranquilo en Marte", "На Марсе тихо", "Sao Hỏa yên ắng", "Tudo calmo em Marte", "Mars tenang", "Na Marsie spokojnie", "Na Marsu je klid", "Na Marse je pokoj"],
-"No battles yet. Suspiciously peaceful...": ["Noch keine Schlachten. Verdächtig friedlich ...", "Ancora nessuna battaglia. Sospettosamente pacifico...", "Aucune bataille pour l’instant. Étrangement paisible...", "Henüz savaş yok. Şüpheli derecede huzurlu...", "Aún no hay batallas. Sospechosamente tranquilo...", "Боёв пока нет. Подозрительно мирно...", "Chưa có trận nào. Yên bình đáng ngờ...", "Nenhuma batalha ainda. Suspeitosamente pacífico...", "Belum ada pertempuran. Damai dengan mencurigakan...", "Brak bitew. Podejrzanie spokojnie...", "Zatím žádné bitvy. Podezřele klidné...", "Zatiaľ žiadne bitky. Podozrivo pokojné..."],
+"No battles yet. Suspiciously peaceful…": ["Noch keine Schlachten. Verdächtig friedlich ...", "Ancora nessuna battaglia. Sospettosamente pacifico…", "Aucune bataille pour l’instant. Étrangement paisible…", "Henüz savaş yok. Şüpheli derecede huzurlu…", "Aún no hay batallas. Sospechosamente tranquilo…", "Боёв пока нет. Подозрительно мирно...", "Chưa có trận nào. Yên bình đáng ngờ...", "Nenhuma batalha ainda. Suspeitosamente pacífico…", "Belum ada pertempuran. Damai dengan mencurigakan…", "Brak bitew. Podejrzanie spokojnie…", "Zatím žádné bitvy. Podezřele klidné...", "Zatiaľ žiadne bitky. Podozrivo pokojné..."],
 "Change that": ["Ändere das", "Cambia le cose", "Change ça", "Bunu değiştir", "Cámbialo", "Изменить это", "Thay đổi điều đó", "Mude isso", "Ubah itu", "Zmień to", "Změnit to", "Zmeniť to"],
 "Close": ["Schließen", "Chiudi", "Fermer", "Kapat", "Cerrar", "Закрыть", "Đóng", "Fechar", "Tutup", "Zamknij", "Zavřít", "Zavrieť"],
 "🔊 Sound": ["🔊 Ton", "🔊 Audio", "🔊 Son", "🔊 Ses", "🔊 Sonido", "🔊 Звук", "🔊 Âm thanh", "🔊 Som", "🔊 Suara", "🔊 Dźwięk", "🔊 Zvuk", "🔊 Zvuk"],
@@ -8641,7 +8660,7 @@ var GTR = {
 "Please do not poke the volcano.": ["Bitte den Vulkan nicht anstupsen.", "Per favore, non stuzzicare il vulcano.", "Merci de ne pas titiller le volcan.", "Lütfen yanardağı dürtmeyin.", "Por favor, no piques al volcán.", "Пожалуйста, не тыкайте в вулкан.", "Xin đừng chọc núi lửa.", "Por favor, não cutuque o vulcão.", "Mohon jangan colek gunung berapi.", "Prosimy nie szturchać wulkanu.", "Prosíme, nešťourejte do sopky.", "Prosíme, nešťuchajte do sopky."],
 "No messages yet. Even the aliens are quiet.": ["Noch keine Nachrichten. Sogar die Aliens sind still.", "Ancora nessun messaggio. Persino gli alieni sono silenziosi.", "Pas encore de messages. Même les extraterrestres se taisent.", "Henüz mesaj yok. Uzaylılar bile sessiz.", "Aún no hay mensajes. Hasta los aliens están callados.", "Сообщений пока нет. Даже пришельцы молчат.", "Chưa có tin nhắn. Ngay cả người ngoài hành tinh cũng im lặng.", "Ainda sem mensagens. Até os alienígenas estão quietos.", "Belum ada pesan. Bahkan alien pun diam.", "Brak wiadomości. Nawet kosmici milczą.", "Zatím žádné zprávy. Dokonce i mimozemšťané mlčí.", "Zatiaľ žiadne správy. Dokonca aj votrelci mlčia."],
 "You haven't written anything yet.": ["Du hast noch nichts geschrieben.", "Non hai ancora scritto niente.", "Tu n’as encore rien écrit.", "Henüz hiçbir şey yazmadın.", "Aún no has escrito nada.", "Ты пока ничего не написал.", "Bạn chưa viết gì cả.", "Você ainda não escreveu nada.", "Kamu belum menulis apa pun.", "Jeszcze nic nie napisałeś.", "Zatím jsi nic nenapsal.", "Zatiaľ si nič nenapísal."],
-"Checking the mailbox...": ["Postfach wird geprüft …", "Controllo della casella…", "Vérification de la boîte aux lettres…", "Posta kutusu kontrol ediliyor…", "Revisando el buzón…", "Проверяем почтовый ящик…", "Đang kiểm tra hộp thư…", "Verificando a caixa de correio…", "Memeriksa kotak surat…", "Sprawdzanie skrzynki…", "Kontroluji schránku…", "Kontrolujem schránku…"],
+"Checking the mailbox…": ["Postfach wird geprüft …", "Controllo della casella…", "Vérification de la boîte aux lettres…", "Posta kutusu kontrol ediliyor…", "Revisando el buzón…", "Проверяем почтовый ящик…", "Đang kiểm tra hộp thư…", "Verificando a caixa de correio…", "Memeriksa kotak surat…", "Sprawdzanie skrzynki…", "Kontroluji schránku…", "Kontrolujem schránku…"],
 "{0} wiped {1} off the map!": ["{0} hat {1} von der Karte gefegt!", "{0} ha cancellato {1} dalla mappa!", "{0} a rayé {1} de la carte !", "{0}, {1} kolonisini haritadan sildi!", "¡{0} ha borrado {1} del mapa!", "{0} стёр {1} с карты!", "{0} đã xóa sổ {1} khỏi bản đồ!", "{0} varreu {1} do mapa!", "{0} menghapus {1} dari peta!", "{0} zmiótł {1} z mapy!", "{0} smetl {1} z mapy!", "{0} zmietol {1} z mapy!"],
 "{0} settled a rich site at (#|#).": ["{0} hat einen reichen Ort bei (#|#) besiedelt.", "{0} ha colonizzato un sito ricco in (#|#).", "{0} a colonisé un site riche en (#|#).", "{0}, (#|#) konumundaki zengin bir bölgeye yerleşti.", "{0} ha colonizado un sitio rico en (#|#).", "{0} основал колонию на богатом месте (#|#).", "{0} đã lập thuộc địa tại điểm giàu tài nguyên (#|#).", "{0} colonizou um local rico em (#|#).", "{0} menetap di lokasi kaya di (#|#).", "{0} osiedlił się w bogatym miejscu (#|#).", "{0} osídlil bohaté místo na (#|#).", "{0} osídlil bohaté miesto na (#|#)."],
 "{0} founded a second colony. The neighbourhood is growing!": ["{0} hat eine zweite Kolonie gegründet. Die Nachbarschaft wächst!", "{0} ha fondato una seconda colonia. Il vicinato cresce!", "{0} a fondé une deuxième colonie. Le voisinage s’agrandit !", "{0} ikinci bir koloni kurdu. Mahalle büyüyor!", "{0} ha fundado una segunda colonia. ¡El vecindario crece!", "{0} основал вторую колонию. Район растёт!", "{0} đã lập thuộc địa thứ hai. Khu phố đang lớn dần!", "{0} fundou uma segunda colônia. A vizinhança está crescendo!", "{0} mendirikan koloni kedua. Lingkungan makin ramai!", "{0} założył drugą kolonię. Okolica się rozrasta!", "{0} založil druhou kolonii. Sousedství roste!", "{0} založil druhú kolóniu. Susedstvo rastie!"],
@@ -10997,8 +11016,8 @@ function moveSheet(d, id) {
     var ps = paceState(m);
     if (m.spottedAt) h += '<p class="pace-spot">' + '📌' + ' First spotted <b>' + clockText(m.spottedAt) + "</b>" + (ps.left !== clockText(m.spottedAt) ? ' <button class="mini" data-pace-spot="' + m.id + '" title="Use the spotted time again">↺</button>' : "") + "</p>";
     else h += '<button class="btn small ghost" data-spot="' + m.id + '">' + '📌' + ' Spotted now</button>';
-    h += '<div class="mkrow"><b>Left at</b><input data-pace-left="' + m.id + '" inputmode="numeric" placeholder="hh:mm:ss" value="' + esc(ps.left) + '"></div>';
-    h += '<div class="mkrow"><b>Travel time</b><input data-pace="' + m.id + '" inputmode="numeric" placeholder="h:mm:ss" value="' + esc(ps.trip) + '"></div>';
+    h += '<div class="mkrow"><b>Left at</b><input aria-label="Left at" data-pace-left="' + m.id + '" inputmode="numeric" placeholder="hh:mm:ss" value="' + esc(ps.left) + '"></div>';
+    h += '<div class="mkrow"><b>Travel time</b><input aria-label="Trip time" data-pace="' + m.id + '" inputmode="numeric" placeholder="h:mm:ss" value="' + esc(ps.trip) + '"></div>';
     h += '<p class="pace-res" id="pace-res-' + m.id + '">' + paceResult(m) + "</p></div>";
   }
   var canRedirect = m.mission === "reinforce" && !m.endAt && (m.dir === "out" || m.canRedirect);
@@ -11011,7 +11030,7 @@ function moveSheet(d, id) {
       others.forEach(function (c) { h += '<button type="button" class="chipbtn" data-redirect-to="' + c.x + "," + c.y + '">' + esc(c.name) + "</button>"; });
       h += "</div>";
     }
-    h += '<div class="mkrow"><b>Coordinates</b><input data-rd="x" type="number" placeholder="X" value="' + esc(rd.x) + '"><input data-rd="y" type="number" placeholder="Y" value="' + esc(rd.y) + '"></div>';
+    h += '<div class="mkrow"><b>Coordinates</b><input aria-label="X coordinate" data-rd="x" type="number" placeholder="X" value="' + esc(rd.x) + '"><input aria-label="Y coordinate" data-rd="y" type="number" placeholder="Y" value="' + esc(rd.y) + '"></div>';
     h += '<p class="hint">They walk there straight from where they are stationed now.</p>';
     h += "</div>";
   }
@@ -12069,7 +12088,7 @@ function weeklyPanel(w) {
 
 function renderRanking() {
   var h = "";
-  if (!ranking) return h + '<section class="panel"><p class="empty">Counting everybody...</p></section>';
+  if (!ranking) return h + '<section class="panel"><p class="empty">Counting everybody…</p></section>';
   var key = rankSort;
   var list = ranking.players;
   var meIndex = ranking.myRank - 1;
@@ -13539,9 +13558,9 @@ function rTitle(r) {
 
 function renderReports() {
   var h = inboxTabs();
-  if (!reports) return h + '<section class="panel"><p class="empty">Loading reports...</p></section>';
+  if (!reports) return h + '<section class="panel"><p class="empty">Loading reports…</p></section>';
   if (!reports.reports.length && (!reports.counts || !reports.counts.all) && repCursors.length === 1) {
-    return h + '<section class="panel" style="text-align:center"><div class="big" style="font-size:56px">🕊️</div><h2>All quiet on Mars</h2><p>No battles yet. Suspiciously peaceful...</p><button class="btn" data-view="map">🗺️ Change that</button></section>';
+    return h + '<section class="panel" style="text-align:center"><div class="big" style="font-size:56px">🕊️</div><h2>All quiet on Mars</h2><p>No battles yet. Suspiciously peaceful…</p><button class="btn" data-view="map">🗺️ Change that</button></section>';
   }
   // filter chips: find the report you want quickly
   var kinds = {
@@ -13668,6 +13687,25 @@ function sheetWipe() {
   box._html = null;
   box.innerHTML = "";
 }
+// Yes/no question in the game's own style. <dialog> keeps focus inside; Escape cancels.
+function uiConfirm(text, yesLabel, danger, onYes) {
+  if (document.querySelector("dialog.ask")) return;
+  var d = document.createElement("dialog");
+  d.className = "ask";
+  d.innerHTML = '<p></p><div><button type="button" class="btn small ghost" autofocus>Cancel</button><button type="button" class="btn small' + (danger ? " danger" : "") + '"></button></div>';
+  d.querySelector("p").textContent = text;
+  var b = d.querySelectorAll("button");
+  b[1].textContent = yesLabel;
+  function done() { d.close(); d.remove(); }
+  b[0].onclick = done;
+  b[1].onclick = function () { done(); onYes(); };
+  d.addEventListener("cancel", function () { d.remove(); });
+  d.addEventListener("keydown", function (e) { e.stopPropagation(); });
+  d.addEventListener("click", function (e) { e.stopPropagation(); if (e.target === d) done(); });
+  document.body.appendChild(d);
+  d.showModal();
+}
+
 function closeSheet() {
   sheet = null;
   a11yClose();
@@ -14760,7 +14798,7 @@ function renderMessages() {
     h += '<button class="btn" type="submit">' + '🚀' + ' Send message</button></form></section>';
     return h;
   }
-  if (!msgs || (msgs.box && msgs.box !== msgBox)) return h + '<section class="panel"><p class="empty">' + trStr("Checking the mailbox...") + '</p></section>';
+  if (!msgs || (msgs.box && msgs.box !== msgBox)) return h + '<section class="panel"><p class="empty">' + trStr("Checking the mailbox…") + '</p></section>';
   var list = msgBox === "inbox" ? msgs.inbox : msgs.sent;
   if (msgBox === "inbox" && msgs.blockedSenders && msgs.blockedSenders.length) {
     h += '<details class="panel"><summary>Blocked senders</summary>';
@@ -21428,9 +21466,10 @@ document.addEventListener("click", function (e) {
     post("/api/traps/release", { c: Number(attr("data-trap-release")) }, function () { toast("🔓 Let go. The traps are being rebuilt.", true); });
   } else if (has("data-trap-starve")) {
     var ts = attr("data-trap-starve").split(":");
-    if (ts[1] === "0" || confirm("Let these prisoners starve? They die one by one, as fast as troops in a colony without any food. The owner stops feeding them when they are gone.")) post("/api/traps/starve", { c: Number(ts[0]), on: ts[1] === "1" }, function () { toast(ts[1] === "1" ? "☠️ They are starving now" : "They are fed again", true); });
+    var starve = function () { post("/api/traps/starve", { c: Number(ts[0]), on: ts[1] === "1" }, function () { toast(ts[1] === "1" ? "☠️ They are starving now" : "They are fed again", true); }); };
+    if (ts[1] === "0") starve(); else uiConfirm("Let these prisoners starve? They die one by one, as fast as troops in a colony without any food. The owner stops feeding them when they are gone.", "Let Them Starve", true, starve);
   } else if (has("data-rush-research")) {
-    if (confirm("Finish the research now for " + el.textContent.replace(/[^0-9]/g, "") + " Star Credits?")) post("/api/rush-research", {}, function (r) { toast("⚡ Research done · −" + (r && r.cost || 0) + " 🎫", true); });
+    uiConfirm("Finish the research now for " + el.textContent.replace(/[^0-9]/g, "") + " Star Credits?", "Finish Now", false, function () { post("/api/rush-research", {}, function (r) { toast("⚡ Research done · −" + (r && r.cost || 0) + " 🎫", true); }); });
   } else if (has("data-hero-respec")) {
     var rk = Number(attr("data-hero-respec")) || 1;
     if (heroRespecArm !== rk || Date.now() - heroRespecArmAt > 4000) { heroRespecArm = rk; heroRespecArmAt = Date.now(); renderSheet(); }
@@ -21482,9 +21521,9 @@ document.addEventListener("click", function (e) {
   } else if (has("data-hero-move")) {
     post("/api/hero", { action: "move" }, function () { toast("🚶 Your commander is on the way", true); });
   } else if (has("data-hero-move-to")) {
-    if (confirm("Restation your commander here? It will travel over and this becomes its new home colony.")) {
+    uiConfirm("Restation your commander here? It will travel over and this becomes its new home colony.", "Restation", false, function () {
       post("/api/hero", { action: "move", to: attr("data-hero-move-to") }, function () { toast("🚶 Your commander is heading there to restation", true); });
-    }
+    });
   } else if (has("data-hero-revive")) {
     post("/api/hero", { action: "revive" }, function () { toast("💉 Back on its feet, sooner than planned", true); sfx("coins"); });
   } else if (has("data-hero-edit")) {
@@ -21497,7 +21536,7 @@ document.addEventListener("click", function (e) {
     renderSheet();
   } else if (has("data-hero-arch")) {
     var ak = attr("data-hero-arch");
-    if (confirm("Choose this archetype? Changing it later means resetting all skill points.")) post("/api/hero", { action: "arch", key: ak }, function (r) { confetti(); toast("🎭 " + (r && r.archPicked || "Archetype") + " it is!", true); });
+    uiConfirm("Choose this archetype? Changing it later means resetting all skill points.", "Choose Archetype", false, function () { post("/api/hero", { action: "arch", key: ak }, function (r) { confetti(); toast("🎭 " + (r && r.archPicked || "Archetype") + " it is!", true); }); });
   } else if (has("data-casino")) {
     openCasino();
   } else if (has("data-casino-tab")) {
@@ -21573,8 +21612,8 @@ document.addEventListener("click", function (e) {
   } else if (has("data-cmd-merge")) {
     var mg = attr("data-cmd-merge").split(",");
     var lose = el.getAttribute("data-loses");
-    if (lose && !confirm("This copy is " + lose + ". Merging uses it up and its tier is lost. Merge anyway?")) return;
-    cmdPost({ action: "merge", id: mg[0], into: mg[1] }, "🎖️ Copies merged");
+    var merge = function () { cmdPost({ action: "merge", id: mg[0], into: mg[1] }, "🎖️ Copies merged"); };
+    if (!lose) merge(); else uiConfirm("This copy is " + lose + ". Merging uses it up and its tier is lost. Merge anyway?", "Merge", true, merge);
   } else if (has("data-cmd-switch")) {
     cmdPost({ action: "switch", id: attr("data-cmd-switch") }, "🎖️ Commander switched");
   } else if (has("data-hero-collect")) {
@@ -21583,7 +21622,7 @@ document.addEventListener("click", function (e) {
     post("/api/hero", { action: "stance", key: attr("data-hero-stance") }, function () { toast("🛡️ Stance set"); });
   } else if (has("data-hero-quirk")) {
     var qpay = has("data-pay");
-    if (confirm(qpay ? "Reroll this quirk for " + el.textContent.replace(/[^0-9]/g, "") + " Star Credits?" : "Reroll this quirk? You get one free reroll per round.")) post("/api/hero", { action: "quirk", slot: Number(attr("data-hero-quirk")) || 1, pay: qpay ? 1 : 0 }, function (r) { toast("🎲 New quirk: " + (r && r.quirk || ""), true); });
+    uiConfirm(qpay ? "Reroll this quirk for " + el.textContent.replace(/[^0-9]/g, "") + " Star Credits?" : "Reroll this quirk? You get one free reroll per round.", "Reroll Quirk", false, function () { post("/api/hero", { action: "quirk", slot: Number(attr("data-hero-quirk")) || 1, pay: qpay ? 1 : 0 }, function (r) { toast("🎲 New quirk: " + (r && r.quirk || ""), true); }); });
   } else if (has("data-adv-pick")) {
     post("/api/hero", { action: "event", pick: attr("data-adv-pick") }, function (r) { toast(r && r.eventText || "Done", true); });
   } else if (has("data-send-order")) {
@@ -21787,11 +21826,11 @@ document.addEventListener("click", function (e) {
       loadMessages();
     });
   } else if (has("data-msg-report")) {
-    if (window.confirm("Send this message and its sender details to the moderator?")) {
+    uiConfirm("Send this message and its sender details to the moderator?", "Send Report", false, function () {
       post("/api/messages/report", { id: Number(attr("data-msg-report")) }, function () {
         toast("The message was reported.");
       });
-    }
+    });
   } else if (has("data-msg-del")) {
     post("/api/messages/delete", { id: parseInt(attr("data-msg-del"), 10) }, function () {
       msgOpen = null;
@@ -21821,20 +21860,20 @@ document.addEventListener("click", function (e) {
   } else if (has("data-plan-del")) {
     post("/api/plan/del", { i: Number(attr("data-plan-del")) }, function () { toast("Removed from the plan"); });
   } else if (has("data-graduate")) {
-    if (confirm("Graduate now? Your beginner protection ends and other players can attack you.")) {
+    uiConfirm("Graduate now? Your beginner protection ends and other players can attack you.", "Graduate", true, function () {
       post("/api/graduate", {}, function (r) { confetti(); toast("🎓 Graduated!" + (r && r.graduated ? " +" + shortNum(r.graduated) + " 🎫 Star Credits" : ""), true); });
-    }
+    });
   } else if (has("data-extend-protection")) {
-    if (confirm("Extend your beginner protection by " + shortTime(Number(attr("data-ms"))) + "? You can do this once.")) {
+    uiConfirm("Extend your beginner protection by " + shortTime(Number(attr("data-ms"))) + "? You can do this once.", "Extend", false, function () {
       post("/api/extend-protection", {}, function () { toast("🛡️ Protection extended"); });
-    }
+    });
   } else if (has("data-end-protection")) {
-    if (confirm("End your beginner protection now? Other players can then attack you.")) {
+    uiConfirm("End your beginner protection now? Other players can then attack you.", "End Protection", true, function () {
       post("/api/end-protection", {}, function () { toast("🛡️ Protection ended. Good luck!"); });
-    }
+    });
   } else if (has("data-vac-start")) {
     var vd = document.getElementById("vacdays");
-    if (confirm("Start your vacation? You can’t send troops or goods until it ends.")) post("/api/vacation/start", { days: vd ? parseInt(vd.value, 10) : 7 }, function () { toast("🏖️ Enjoy your vacation!"); });
+    uiConfirm("Start your vacation? You can’t send troops or goods until it ends.", "Start Vacation", false, function () { post("/api/vacation/start", { days: vd ? parseInt(vd.value, 10) : 7 }, function () { toast("🏖️ Enjoy your vacation!"); }); });
   } else if (has("data-vac-end")) {
     post("/api/vacation/end", {}, function () { toast("Welcome back! You are shielded for a short while."); });
   } else if (has("data-sit-add")) {
@@ -21858,7 +21897,7 @@ document.addEventListener("click", function (e) {
       fetch("/api/account").then(function (r) { return r.json(); }).then(function (x) { accountInfo = x; renderSheet(); });
     });
   } else if (has("data-logout-all")) {
-    if (confirm("Log out on ALL devices, this one too?")) post("/api/logout-all");
+    uiConfirm("Log out on ALL devices, this one too?", "Log Out Everywhere", true, function () { post("/api/logout-all"); });
   } else if (has("data-logout")) {
     playFlag(false);
     post("/api/logout");
@@ -22602,7 +22641,7 @@ document.addEventListener("click", function (e) {
   } else if (has("data-route-toggle")) {
     post("/api/routes/toggle", { id: attr("data-route-toggle") });
   } else if (has("data-route-del")) {
-    if (confirm("Fire these merchants and delete the route?")) post("/api/routes/delete", { id: attr("data-route-del") });
+    uiConfirm("Fire these merchants and delete the route?", "Delete Route", true, function () { post("/api/routes/delete", { id: attr("data-route-del") }); });
   } else if (has("data-mk-step")) {
     // whole camel loads: +1 rounds up to the next full camel, −1 down to the one before
     var ms = attr("data-mk-step").split(":");
@@ -22988,9 +23027,9 @@ document.addEventListener("click", function (e) {
       closeSheet();
     });
   } else if (has("data-clear-reports")) {
-    if (confirm("Delete all reports? They are gone forever. Like socks.")) {
+    uiConfirm("Delete all reports? They are gone forever. Like socks.", "Delete All", true, function () {
       fetch("/api/reports/clear", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(function () { repCursors = [null]; reports = null; loadReports(false); });
-    }
+    });
   }
 });
 

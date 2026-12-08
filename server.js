@@ -559,7 +559,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.597";
+const GAME_VERSION = "1.0.599";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -18415,6 +18415,8 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.599",date:"2026-12-08",title:"Tidier interface",groups:[["Interface",["Questions before important actions now open in a MarsL dialog with clearly named buttons instead of the browser popup.","The smallest labels are a bit larger and corner shapes are more consistent."]],["Accessibility",["The travel time and coordinate fields now have names for screen readers."]]]},
+  {v:"1.0.598",date:"2026-12-02",title:"New names for the wandering traders",groups:[["🐫 Traders",["The wandering traders have new names: The Dune Drifters, Red Dust Haulers, Ochre Wheel Co., The Crater Rim Peddlers, Basalt & Brine Traders, The Rolling Regolith Market, Lantern Wagon Trading and Windward Wanderers. Offers and prices are unchanged; caravans already on the map keep their old name until they leave."]]]},
   {v:"1.0.597",date:"2026-12-01",title:"An even lighter start page and more translations",groups:[["Speed",["The start page now carries only the drawn icons it shows; the other icons arrive with the game, so the page itself is about four times smaller."]],["Languages",["Sentences with a name or date in them (for example who settled a rich site) are translated again from the first screen; since 1.0.595 they could stay in English until the game had loaded.","The start page paragraph about building a base on Mars is fully translated; before, only its first words changed language.","About 280 more texts are translated into all 12 languages: troop traffic, settings, wallet, commanders, terraforming, the Hunt, round seasons, dates and the start page questions."]]]},
   {v:"1.0.596",date:"2026-12-01",title:"A faster Hunt, a compact commander and a sturdier start",groups:[["Hunt",["Defeat a creature early and the next opponent appears with a fresh five-minute timer."]],["Interface",["Commander bonuses display rounded values, and Safe and Risky adventure buttons fit neatly on small screens."]],["Reliability",["If an outdated page cannot reload itself after an update, it tries once more and then offers Try again instead of waiting forever."]],["Languages",["The Aurora teamwork texts, loading notes and connection messages are translated into all 12 languages."]]]},
   {v:"1.0.595",date:"2026-12-01",title:"A lighter start and Aurora teamwork",groups:[["Speed",["Phones now download only the portrait loading and start-page pictures instead of the desktop ones as well.","Music no longer loads while you register or the colony starts; songs stream after the page has settled.","Fonts ship as WOFF2 only, and start-page screenshots below the first screen load as you scroll.","The start page, signup and login download about a third of what they did (code and styles for those screens only); the rest of the game follows quietly in the background, so Play is still instant.","Returning players load the page and the game in parallel. The wiki, simulator, casino, auction, codex and commander sheets arrive once the colony is on screen.","Start-page translations now come with the chosen language only."]],["Project Aurora",["Each pylon window shows which alliance members delivered how much (top five) next to the en-route and still-needed amounts, so the team can split the rest.","Standings, ley lines and en-route cargo are read with far fewer database queries, and the 30-second Aurora clock only looks at the flag holder's alliance."]]]},
@@ -22732,7 +22734,7 @@ db.exec(`
 addColumn("users", "milestone", "TEXT NOT NULL DEFAULT ''");
 const TRADER_RANGE = 12; // tiles: a colony this close can trade with the caravan
 const TRADER_BASE = 1200; // the most it swaps
-const TRADER_NAMES = ["Dusty Pete's Caravan", "The Rust Nomads", "Granny Ox & Sons", "Crater Bazaar", "The Wandering Spoon", "Sol & Moon Traders", "Old Meteorite Mo", "Tumbleweed Express"];
+const TRADER_NAMES = ["The Dune Drifters", "Red Dust Haulers", "Ochre Wheel Co.", "The Crater Rim Peddlers", "Basalt & Brine Traders", "The Rolling Regolith Market", "Lantern Wagon Trading", "Windward Wanderers"];
 function traderLifeMs() { return Math.max(30 * 60000, Math.round(holdDayMs() / 3)); }
 function traderAt(x, y, now) {
   return db.prepare("SELECT * FROM npc_traders WHERE x = ? AND y = ? AND until > ?").get(x, y, now || Date.now()) || null;
