@@ -11,6 +11,8 @@
 
 ## Current release scope
 
+1.0.600 cleanup: removed the unused modular copy (config/, routes/, render/, most of game/ and lib/, stale client files, their tests, five dependencies and dead functions). The live code is server.js, client/game-page.js, game/battle-odds.js, game/trade-schedule.js and lib/ (css-split, gateway, lazy-chunks, lazy-plan.json, runtime-timing). lib/migrate.js and migrations/ remain for Docker only. Older notes below may mention removed files.
+
 1.0.598 candidate: new names for the wandering traders (`TRADER_NAMES`, mirrored in `config/ui.js`; `tests/trader-names.test.js` keeps them distinct and in sync). Caravans already on the map keep their old name until they expire. Nothing else changes.
 
 1.0.596 candidate (former PR #133, renumbered after 1.0.595): compact commander display and rolling Hunt encounters. Server-side encounter IDs reject stale tap batches; the five-minute clock restarts on a catch without carrying damage or refilling tap credits. Offline catch-up remains bounded. A legacy wall-clock checkpoint protects the roster against replay on code rollback. Verify the candidate and live release before updating the production marker.
