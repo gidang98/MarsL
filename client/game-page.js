@@ -4729,6 +4729,16 @@ body.in .nav { border: 3px solid var(--band); box-shadow: 0 0 0 1px var(--ring),
   body.in .protect > div { flex: 1 1 200px; }
   body.in .protect .btn { min-height: 32px; padding: 4px 12px; font-size: 12px; box-shadow: none; }
   body.in .tf-sum { border-radius: 16px; }
+  body.in #app:has(.resbar) .topbar { margin-bottom: 0; border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: 0 0 0 1px var(--ring); }
+  body.in .resbar.resource-strip { margin-top: 0; border-top-width: 1px; border-radius: 0 0 16px 16px; }
+  body.in .questbar .qslim { padding-top: 4px; padding-bottom: 4px; min-height: 0; }
+  body.in .questbar .qs-go { min-height: 40px; padding-top: 2px; padding-bottom: 2px; }
+  body.in .sinktip .btn { min-height: 32px; padding: 4px 12px; font-size: 12px; box-shadow: none; }
+  body.in .tf-sum { min-height: 40px; padding-top: 8px; padding-bottom: 8px; }
+  body.in .subtabs.ptabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  body.in .subtabs.ptabs button { padding-left: 0; padding-right: 0; font-size: 11px; line-height: 1.2; }
+  body.in :is(.army, .wk) p.empty { padding: 12px; margin: 4px 0; }
+  body.in .wrap { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
   body.in .nav { margin-bottom: 0; }
   .news .label { font-size: 0; padding-left: 12px; padding-right: 4px; }
   .news .label > * { font-size: 16px; }
