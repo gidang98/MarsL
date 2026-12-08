@@ -6390,6 +6390,7 @@ var GTR = {
 "All (#)": ["Alle (#)", "Tutti (#)", "Tous (#)", "Tümü (#)", "Todos (#)", "Все (#)", "Tất cả (#)", "Todos (#)", "Semua (#)", "Wszystkie (#)", "Vše (#)", "Všetko (#)"],
 "All colonies": ["Alle Kolonien", "Tutte le colonie", "Toutes les colonies", "Tüm koloniler", "Todas las colonias", "Все колонии", "Tất cả thuộc địa", "Todas as colônias", "Semua koloni", "Wszystkie kolonie", "Všechny kolonie", "Všetky kolónie"],
 "All missions": ["Alle Missionen", "Tutte le missioni", "Toutes les missions", "Tüm görevler", "Todas las misiones", "Все задания", "Tất cả nhiệm vụ", "Todas as missões", "Semua misi", "Wszystkie misje", "Všechny mise", "Všetky misie"],
+"Team-up": ["Zusammentun", "Fai squadra", "Faites équipe", "Takım ol", "Haz equipo", "Объединяйся", "Lập đội", "Forme equipe", "Bergabung", "Połącz siły", "Spoj síly", "Spoj sily"],
 "Ally": ["Verbündeter", "Alleato", "Allié", "Müttefik", "Aliado", "Союзник", "Đồng minh", "Aliado", "Sekutu", "Sojusznik", "Spojenec", "Spojenec"],
 "Ambient chatter": ["Umgebungsgeplauder", "Chiacchiericcio di sottofondo", "Bavardages d’ambiance", "Ortam sohbeti", "Charla ambiental", "Фоновая болтовня", "Trò chuyện nền", "Conversa ambiente", "Obrolan latar", "Gwar w tle", "Okolní štěbetání", "Okolité štebotanie"],
 "Animation intensity": ["Animationsstärke", "Intensità delle animazioni", "Intensité des animations", "Animasyon yoğunluğu", "Intensidad de las animaciones", "Интенсивность анимации", "Cường độ hoạt ảnh", "Intensidade das animações", "Intensitas animasi", "Intensywność animacji", "Intenzita animací", "Intenzita animácií"],
@@ -9185,7 +9186,7 @@ function renderLanding() {
   h += "<h2>Build a colony.<br>Raise an army.<br>Win Mars together.</h2>";
   h += "<p>Build up a base on Mars, train troops and battle real players for the planet, side by side with your alliance. Your colony keeps working while you are away, so a few minutes a day are enough.</p>";
   h += '<div class="lp-cta"><button class="btn" data-landing="register">' + "🚀" + ' Play for free</button><button class="btn ghost" data-landing="login">Log in</button></div>';
-  h += '<ul class="lp-loop" aria-label="What you do in MarsL"><li><span>🏗️</span><b>Build</b><small>fields and buildings</small></li><li><span>⚔️</span><b>Train</b><small>an army</small></li><li><span>🗺️</span><b>Raid</b><small>monsters and players</small></li><li><span>🤝</span><b>Ally</b><small>and win the round</small></li></ul>';
+  h += '<ul class="lp-loop" aria-label="What you do in MarsL"><li><span>🏗️</span><b>Build</b><small>fields and buildings</small></li><li><span>⚔️</span><b>Train</b><small>an army</small></li><li><span>🗺️</span><b>Raid</b><small>monsters and players</small></li><li><span>🤝</span><b>Team-up</b><small>and win the round</small></li></ul>';
   h += '<ul class="lp-facts"><li>Free to play</li><li>No download</li><li>Phone or computer</li><li>Beginner protection</li></ul>';
   var lpOn = 0, lpAll = 0;
   (config.servers || []).forEach(function (s) { lpOn += s.online || 0; lpAll += s.players || 0; });
