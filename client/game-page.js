@@ -673,6 +673,7 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   .crewfree.off { opacity: 0.6; }
   .crewfree { margin-top: 8px; padding: 8px 10px; font-size: 13px; font-weight: 700; border: 1px dashed var(--line); border-radius: var(--radius-sm); opacity: 0.8; }
   .crewrow { display: flex; gap: 8px; } .crewrow .btn:first-child { flex: 1; }
+  .crewrow .btn + .btn { flex: 0 0 auto; width: auto; }
   .boostfree { margin: 8px 0 12px; } .boostfree small { display: block; margin-bottom: 4px; opacity: 0.75; }
   .boostrow { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
   .boostrow .bi { font-size: 24px; text-align: center; }
@@ -4744,6 +4745,8 @@ body.in .nav { border: 3px solid var(--band); box-shadow: 0 0 0 1px var(--ring),
   .news .label > * { font-size: 16px; }
   .nclock b { font-size: 14px; }
 }
+#renameform input { margin-bottom: 12px; }
+.setquick .btn { padding-left: 4px; padding-right: 4px; line-height: 1.2; white-space: normal; }
 /* drawn icons: a warm outline around each one */
 #gi-sprite symbol { overflow: visible; }
 .gio { stroke: var(--gi-ol, #5b2f16); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
@@ -17256,6 +17259,8 @@ function flashGain(gain) {
     if (!gain[k] || !b) return;
     var r = b.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
+    var top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!top || !b.contains(top)) return;
     any = true;
     var gl = document.createElement("div");
     gl.className = "gainglow";
