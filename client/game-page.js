@@ -4720,6 +4720,20 @@ body.in .nav { border: 3px solid var(--band); box-shadow: 0 0 0 1px var(--ring),
   body.in .nav { border-width: 3px 0 0; box-shadow: 0 -1px 0 var(--ring), 0 -8px 24px -6px rgba(0, 0, 0, .35); }
   body.in .mapgrid .mappanel { border-left: 0; border-right: 0; box-shadow: none; }
 }
+/* calm phone layout: header and resources read as one block, notices are slim rows with one frame style */
+@media (max-width: 559px) {
+  body.in .topbar { margin-bottom: 4px; }
+  body.in .resbar.resource-strip { margin-bottom: 8px; border-radius: 16px; }
+  body.in :is(.protect, .sinktip) { margin: 0 0 8px; padding: 8px 12px; gap: 4px 8px; border-radius: 16px; box-shadow: var(--sh-sm); }
+  body.in .protect > .big { font-size: 22px; }
+  body.in .protect > div { flex: 1 1 200px; }
+  body.in .protect .btn { min-height: 32px; padding: 4px 12px; font-size: 12px; box-shadow: none; }
+  body.in .tf-sum { border-radius: 16px; }
+  body.in .nav { margin-bottom: 0; }
+  .news .label { font-size: 0; padding-left: 12px; padding-right: 4px; }
+  .news .label > * { font-size: 16px; }
+  .nclock b { font-size: 14px; }
+}
 /* drawn icons: a warm outline around each one */
 #gi-sprite symbol { overflow: visible; }
 .gio { stroke: var(--gi-ol, #5b2f16); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
@@ -17600,7 +17614,7 @@ function renderColony(d) {
   }
   renderSide(d);
   renderQuests(d);
-  var h = renderTop(d) + PART + renderAlarm(d) + PART + renderResbar(d) + todayFold(d) + PART;
+  var h = renderTop(d) + PART + renderResbar(d) + PART + renderAlarm(d) + todayFold(d) + PART;
   if (view === "resources") h += renderResources(d);
   else if (view === "buildings") h += renderBuildings(d);
   else if (view === "troops") h += renderTroops(d);

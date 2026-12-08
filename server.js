@@ -558,7 +558,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.600";
+const GAME_VERSION = "1.0.601";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -18363,6 +18363,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.601",date:"2026-12-08",title:"A calmer phone screen",groups:[["Interface",["On phones, resources now sit right under the colony name, with notices below in slimmer rows.","The news ticker has more room and the tab bar sits lower."]]]},
   {v:"1.0.600",date:"2026-12-08",title:"Spring cleaning",groups:[["Under the hood",["Removed old unused code. The game plays the same."]]]},
   {v:"1.0.599",date:"2026-12-08",title:"Tidier interface",groups:[["Interface",["Questions before important actions now open in a MarsL dialog with clearly named buttons instead of the browser popup.","The smallest labels are a bit larger and corner shapes are more consistent."]],["Accessibility",["The travel time and coordinate fields now have names for screen readers."]]]},
   {v:"1.0.598",date:"2026-12-02",title:"New names for the wandering traders",groups:[["🐫 Traders",["The wandering traders have new names: The Dune Drifters, Red Dust Haulers, Ochre Wheel Co., The Crater Rim Peddlers, Basalt & Brine Traders, The Rolling Regolith Market, Lantern Wagon Trading and Windward Wanderers. Offers and prices are unchanged; caravans already on the map keep their old name until they leave."]]]},
