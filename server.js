@@ -558,7 +558,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.603";
+const GAME_VERSION = "1.0.604";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -18363,6 +18363,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.604",date:"2026-12-08",title:"New start page and army screen",groups:[["Start page",["The painted Mars scene now fills the top, with the headline and buttons on it.","Quieter cards and text below."]],["Army",["The raid check, your troops and their strength are now one board.","Troops at home are shown as large unit tiles.","Presets sit below the board, and the five workshops fit in one row."]]]},
   {v:"1.0.603",date:"2026-12-08",title:"Popup tidy-up",groups:[["Interface",["The upgrade button has room again next to the Crew button.","Resource gain animations no longer appear on top of popups.","Cleaner spacing in the rename and settings popups."]]]},
   {v:"1.0.602",date:"2026-12-08",title:"Tidier screens on phones",groups:[["Interface",["The colony header and resources are now one panel.","Quest, notice and event rows are slimmer on every tab.","The Players tabs fit in one row, empty boards are smaller, and the last cards scroll clear of the round buttons."]]]},
   {v:"1.0.601",date:"2026-12-08",title:"A calmer phone screen",groups:[["Interface",["On phones, resources now sit right under the colony name, with notices below in slimmer rows.","The news ticker has more room and the tab bar sits lower."]]]},

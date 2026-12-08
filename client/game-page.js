@@ -4747,6 +4747,58 @@ body.in .nav { border: 3px solid var(--band); box-shadow: 0 0 0 1px var(--ring),
 }
 #renameform input { margin-bottom: 12px; }
 .setquick .btn { padding-left: 4px; padding-right: 4px; line-height: 1.2; white-space: normal; }
+/* army screen: the troops board is the one rich moment, everything around it stays quiet */
+body.in .armyboard .verdict { display: grid; gap: 2px; margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: rgba(184,50,47,.1); line-height: 1.25; }
+body.in .armyboard.holds .verdict { background: rgba(47,143,78,.12); }
+.armyboard .verdict small { color: var(--muted); font-variant-numeric: tabular-nums; }
+body.in .armyboard .army { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+body.in .armyboard .army p.empty { grid-column: 1 / -1; }
+.troop { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 4px 8px; border-radius: 12px; background: linear-gradient(#e8946c, #c9694b); color: #fff; text-align: center; line-height: 1.15; }
+.troop > :first-child { width: 48px; height: 48px; object-fit: contain; font-size: 36px; }
+.troop b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.troop small { font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+body.in .panel.notbuilt { display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; align-items: center; text-align: left; }
+.panel.notbuilt .big { grid-row: span 2; align-self: start; font-size: 48px; line-height: 1; }
+.panel.notbuilt .big img { width: 56px; height: 56px; object-fit: contain; }
+.panel.notbuilt h2, .panel.notbuilt p { margin: 0; }
+.panel.notbuilt .needs, .panel.notbuilt .btn { grid-column: 1 / -1; justify-content: flex-start; }
+.panel.notbuilt .btn { justify-content: center; margin-top: 8px; }
+/* landing: one painted scene with the headline on its calm lower part, quiet text below */
+.lp-hero { grid-template-columns: 1fr; gap: 0; padding: 0; align-items: end; border-radius: 20px; overflow: hidden; background: #1d1230; }
+.lp-hero > .lp-art, .lp-hero > .lp-copy { grid-area: 1 / 1; }
+.lp-art { padding: 0; align-self: stretch; position: relative; }
+.lp-art picture, .lp-art .lp-hero-img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
+.lp-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(29,18,48,.92) 0%, rgba(29,18,48,.75) 40%, rgba(29,18,48,0) 70%); }
+.lp-art .lp-front { right: 32px; bottom: 32px; z-index: 1; width: 160px; }
+.lp-copy { position: relative; z-index: 2; align-self: center; max-width: 520px; padding: 64px 40px; gap: 16px; color: #fff1e0; }
+.lp-copy .lp-kind { background: none; padding: 0; font-weight: 600; opacity: .8; }
+.lp-copy h2 { color: #fff; text-wrap: balance; }
+.lp-copy > p { color: #fff1e0; font-size: 16px; }
+.lp-copy .lp-loop { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: none; }
+.lp-copy .lp-loop li { display: flex; align-items: center; gap: 4px; padding: 0; background: none; border: 0; border-radius: 0; text-align: left; }
+.lp-copy .lp-loop li::before { content: none; }
+.lp-copy .lp-loop span { font-size: 16px; }
+.lp-copy .lp-loop b { color: #fff; font-size: 14px; }
+.lp-copy .lp-loop small { color: #d9c8e0; font-size: 13px; }
+.lp-copy .lp-facts { gap: 4px 12px; }
+.lp-copy .lp-facts li { background: none; padding: 0; font-weight: 600; opacity: .8; }
+.lp-copy .lp-cta .btn.ghost { background: transparent; color: #fff1e0; box-shadow: inset 0 0 0 1px rgba(255,241,224,.45); }
+.lp-band, .lp-steps, .lp-final { padding: 32px 24px; box-shadow: none; }
+.lp-tribe { transform: none; }
+@media (max-width: 860px) {
+  .lp-hero > .lp-art { grid-area: 1 / 1; height: 340px; align-self: start; }
+  .lp-hero > .lp-copy { grid-area: 1 / 1; padding: 264px 20px 24px; }
+  .lp-art::after { background: linear-gradient(rgba(29,18,48,0) 40%, #1d1230 100%); }
+  .lp-art .lp-front { display: none; }
+  .lp-band, .lp-steps, .lp-final { padding: 24px 16px; }
+}
+.lp-copy { max-width: 600px; }
+.lp-min li { border: 0; border-radius: 12px; }
+.lp-min b { color: var(--ink); }
+@media (max-width: 559px) {
+  body.in .subtabs.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  body.in .subtabs.five button { padding-left: 0; padding-right: 0; font-size: 11px; line-height: 1.2; }
+}
 /* drawn icons: a warm outline around each one */
 #gi-sprite symbol { overflow: visible; }
 .gio { stroke: var(--gi-ol, #5b2f16); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
@@ -11018,10 +11070,6 @@ function leadLine(d) {
     var q = d.queue && d.queue.filter(function (x) { return x.finishAt; })[0];
     if (q) { t = "🏗️ Next build done in " + shortTime(Math.max(0, q.finishAt - serverNow())); sub = esc(q.name || "") + " · " + clockText(q.finishAt) + (d.plan && d.plan.list.length ? " · " + d.plan.list.length + " planned" : ""); }
     else { t = "🏗️" + " Builders are idle"; sub = (d.lotsTotal - d.lotsUsed) + " free lots · pick something to build"; }
-  } else if (view === "troops" && d.army) {
-    var A = d.army, R = d.typicalRaid || 0, ok = A.defG >= R;
-    t = "🛡️ " + trStr(ok ? "Holds a typical raid" : "Too weak for a typical raid");
-    sub = "defense " + shortNum(A.defG) + " vs " + shortNum(R) + " attack" + (A.atkGround !== undefined ? " · your attack " + shortNum(A.atkGround + (A.atkAir || 0)) : "");
   }
   if (!t) return "";
   return '<div class="lead"><b>' + t + "</b><small>" + sub + "</small></div>";
@@ -11671,11 +11719,15 @@ function farmSheet(d) {
   return h + (groupColony !== null ? '</section>' : '');
 }
 
+function raidVerdict(d) {
+  if (!d.army) return "";
+  var A = d.army, R = d.typicalRaid || 0, ok = A.defG >= R;
+  return '<p class="verdict"><b>' + "🛡️ " + trStr(ok ? "Holds a typical raid" : "Too weak for a typical raid") + "</b><small>defense " + shortNum(A.defG) + " vs " + shortNum(R) + " attack" + (A.atkGround !== undefined ? " · your attack " + shortNum(A.atkGround + (A.atkAir || 0)) : "") + "</small></p>";
+}
 function renderTroops(d) {
-  var h = armyTemplateBar(d);
-
-  // Army overview
-  h += '<section class="panel"><h2>' + "🏠" + ' Troops at home</h2>';
+  // Army overview: one board with the raid verdict, the troops and their strength
+  var h = '<section class="panel armyboard' + (d.army && d.army.defG >= (d.typicalRaid || 0) ? " holds" : " weak") + '"><h2>' + "🏠" + ' Troops at home</h2>';
+  h += raidVerdict(d);
   (d.panic || []).forEach(function (p) { h += '<p class="hint left">' + '🐔' + ' ' + p.n + " panicked chickens are running back, home at " + clockText(p.at) + ".</p>"; });
   if (d.coffee) h += '<p class="hint left">' + '☕' + ' Coffee break: +10% defense here until ' + clockText(d.coffee) + ".</p>";
   h += '<div class="army">';
@@ -11683,7 +11735,7 @@ function renderTroops(d) {
   d.units.forEach(function (u) {
     if (u.home > 0) {
       any = true;
-      h += '<span class="pill">' + (UNIT_ICO[u.name] ? UI(u) : unitPic(u, "upic xs")) + " <b>" + u.home + "</b> " + u.name + "</span>"; // the drawn icon, like the battle reports
+      h += '<span class="troop">' + (UNIT_ICO[u.name] ? UI(u) : unitPic(u, "upic xs")) + "<b>" + u.home + "</b> <small>" + u.name + "</small></span>"; // the drawn icon, like the battle reports
     }
   });
   if (!any) h += '<p class="empty">Nobody home but the cat.</p>';
@@ -11699,7 +11751,7 @@ function renderTroops(d) {
   if (!any) {
     h += '<p class="pagehint left">Train troops below, then send them from the Map.</p>';
     h += "</section>";
-    return h + heroChip(d) + armyRest(d);
+    return h + armyTemplateBar(d) + heroChip(d) + armyRest(d);
   }
   // one small table: rows = attack / defense, columns = ground / air
   h += '<div class="powertable">';
@@ -11720,7 +11772,7 @@ function renderTroops(d) {
   h += '<span><button class="btn small ghost" data-targets="1">' + '🎯' + ' Targets</button> <button class="btn small ghost" data-sim-free="1">' + '🧮' + ' Fight simulator</button></span></div>';
   h += "</section>";
 
-  return h + heroChip(d) + armyRest(d);
+  return h + armyTemplateBar(d) + heroChip(d) + armyRest(d);
 }
 
 // Everything below the "Troops at home" box
@@ -11782,7 +11834,7 @@ function needChips(d, type) {
 }
 
 function notBuilt(d, b, what, type) {
-  var h = '<section class="panel" style="text-align:center"><div class="big" style="font-size:56px">' + b.icon + "</div>";
+  var h = '<section class="panel notbuilt"><div class="big">' + b.icon + "</div>";
   h += "<h2>No " + b.name + " yet</h2><p>" + what + "</p>";
   if (type) h += needChips(d, type);
   h += '<button class="btn" data-view="buildings">🏗️ ' + trStr("Go to the colony") + '</button></section>';
