@@ -10,6 +10,13 @@ describe('room catalogue', () => {
     assert.strictEqual(new Set(room.PIECES.map((p) => p.id)).size, room.PIECES.length);
     for (const p of room.PIECES) assert.ok(room.SOURCE_OF_CAT[p.cat], 'no source for ' + p.cat);
   });
+  test('the room is an isometric 12 x 12 floor with 4 hanging places on each of two walls', () => {
+    assert.deepStrictEqual([room.GRID.cols, room.GRID.rows, room.GRID.slots], [12, 12, 8]);
+  });
+  test('a layout saved on the first 8 x 6 floor stays valid', () => {
+    const old = { floor: 'floor-clay', wall: 'wall-sand', window: 'window-dawn', items: [{ id: 'table', x: 6, y: 5, r: 0 }, { id: 'fern', x: 0, y: 0, r: 0 }], hangings: [{ id: 'banner', slot: 5 }] };
+    assert.ok(room.checkLayout(old, new Set(['table', 'fern', 'banner'])).ok);
+  });
   test('launch size: 24 pieces', () => {
     assert.strictEqual(room.PIECES.length, 24);
   });
@@ -77,12 +84,12 @@ describe('room layout check', () => {
     assert.strictEqual(room.checkLayout({ items: [null] }, ALL).ok, false);
   });
   test('rejects cells outside the grid', () => {
-    for (const [x, y] of [[-1, 0], [0, -1], [8, 0], [0, 6], [1.5, 0]]) {
+    for (const [x, y] of [[-1, 0], [0, -1], [12, 0], [0, 12], [1.5, 0]]) {
       assert.strictEqual(room.checkLayout({ items: [{ id: 'fern', x, y }] }, ALL).ok, false, x + ',' + y);
     }
-    assert.strictEqual(room.checkLayout({ items: [{ id: 'table', x: 7, y: 0, r: 0 }] }, ALL).ok, false);
-    assert.strictEqual(room.checkLayout({ items: [{ id: 'table', x: 0, y: 5, r: 1 }] }, ALL).ok, false);
-    assert.ok(room.checkLayout({ items: [{ id: 'table', x: 6, y: 5, r: 0 }] }, ALL).ok);
+    assert.strictEqual(room.checkLayout({ items: [{ id: 'table', x: 11, y: 0, r: 0 }] }, ALL).ok, false);
+    assert.strictEqual(room.checkLayout({ items: [{ id: 'table', x: 0, y: 11, r: 1 }] }, ALL).ok, false);
+    assert.ok(room.checkLayout({ items: [{ id: 'table', x: 10, y: 11, r: 0 }] }, ALL).ok);
   });
   test('rejects overlap, including turned pieces', () => {
     const r = room.checkLayout({ items: [{ id: 'table', x: 0, y: 0, r: 0 }, { id: 'fern', x: 1, y: 0 }] }, ALL);
@@ -96,7 +103,7 @@ describe('room layout check', () => {
     assert.strictEqual(room.checkLayout({ items: [{ id: 'fern', x: 0, y: 0, r: 2 }] }, ALL).ok, false);
   });
   test('hanging slots: range and uniqueness', () => {
-    assert.strictEqual(room.checkLayout({ hangings: [{ id: 'banner', slot: 6 }] }, ALL).ok, false);
+    assert.strictEqual(room.checkLayout({ hangings: [{ id: 'banner', slot: 8 }] }, ALL).ok, false);
     assert.strictEqual(room.checkLayout({ hangings: [{ id: 'banner', slot: 1 }, { id: 'frame', slot: 1 }] }, ALL).ok, false);
     assert.strictEqual(room.checkLayout({ hangings: [{ id: 'fern', slot: 1 }] }, ALL).ok, false);
   });

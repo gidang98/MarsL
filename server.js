@@ -559,7 +559,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.607";
+const GAME_VERSION = "1.0.608";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -18368,6 +18368,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.608",date:"2026-12-10",title:"Isometric Room",groups:[["Room",["The Room is now an isometric room with two walls and a floor three times as big (12 by 12).","Zoom buttons let you look closer; drag to move around the room.","Each wall now has four places for wall hangings. Pieces you already placed keep their floor spots."]]]},
   {v:"1.0.607",date:"2026-12-10",title:"The Room",groups:[["Room",["New Room page with its own button at the top: furnish a room with floors, walls, window views, furniture and wall hangings.","Pieces are only for decoration and never change production, storage or defence.","Earn them through play: milestones (floors), every 7th daily supply (walls), new badges (window views), meteor crates (small pieces), trades (large pieces) and quests (wall hangings).","New pieces show a dot on the Room button until you have seen them."]]]},
   {v:"1.0.606",date:"2026-12-08",title:"Start page wording",groups:[["Start page",["\"Ally\" now reads \"Team-up\"."]]]},
   {v:"1.0.605",date:"2026-12-08",title:"Compact troop list",groups:[["Army",["Troops at home are shown as a compact list with name and number."]]]},
