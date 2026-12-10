@@ -1655,6 +1655,8 @@ module.exports = function gamePageTemplate(TRIBES, MONSTERS) {
   #tut-dim { position: fixed; inset: 0; z-index: 8; pointer-events: none; background: rgba(34, 22, 12, 0.5); opacity: 0; transition: opacity .25s; }
   #tut-dim.on { opacity: 1; }
   .tut-spot { position: relative; z-index: 3; border-radius: var(--radius-md); animation: tutglow 1.6s ease-in-out infinite; }
+  .room-btn { position: relative; }
+  .room-dot { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
   .topbtns .tut-spot, .topbtns [data-wiki].tut-spot { border-radius: var(--radius-sm); }
   @keyframes tutglow { 0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(124, 92, 255, .8), 0 10px 30px -6px rgba(124, 92, 255, .5); } 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 12px rgba(124, 92, 255, .3), 0 10px 30px -6px rgba(124, 92, 255, .5); } }
   @media (prefers-reduced-motion: reduce) { .tut-spot { animation: none; box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(124, 92, 255, .8); } .onb-spot { box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(242, 169, 59, .9); } }
@@ -6351,6 +6353,48 @@ function trHtml(h) {
 // GTR: English text (numbers written as #) -> [de, it, fr, tr, es]
 var GTR = {
 /*GTR*/
+"Room": ["Zimmer", "Stanza", "Pièce", "Oda", "Habitación", "Комната", "Phòng", "Quarto", "Ruangan", "Pokój", "Pokoj", "Izba"],
+"Edit": ["Bearbeiten", "Modifica", "Modifier", "Düzenle", "Editar", "Изменить", "Sửa", "Editar", "Ubah", "Edytuj", "Upravit", "Upraviť"],
+"Done": ["Fertig", "Fatto", "Terminé", "Bitti", "Listo", "Готово", "Xong", "Concluído", "Selesai", "Gotowe", "Hotovo", "Hotovo"],
+"Turn": ["Drehen", "Ruota", "Pivoter", "Çevir", "Girar", "Повернуть", "Xoay", "Girar", "Putar", "Obróć", "Otočit", "Otočiť"],
+"Put away": ["Wegräumen", "Rimuovi", "Ranger", "Kaldır", "Guardar", "Убрать", "Cất đi", "Guardar", "Simpan", "Schowaj", "Odložit", "Odložiť"],
+"Floors": ["Böden", "Pavimenti", "Sols", "Zeminler", "Suelos", "Полы", "Sàn nhà", "Pisos", "Lantai", "Podłogi", "Podlahy", "Podlahy"],
+"Walls": ["Wände", "Pareti", "Murs", "Duvarlar", "Paredes", "Стены", "Tường phòng", "Paredes", "Dinding", "Ściany", "Stěny", "Steny"],
+"Views": ["Aussichten", "Viste", "Vues", "Manzaralar", "Vistas", "Виды", "Khung cảnh", "Vistas", "Pemandangan", "Widoki", "Výhledy", "Výhľady"],
+"Furniture": ["Möbel", "Mobili", "Meubles", "Mobilyalar", "Muebles", "Мебель", "Nội thất", "Móveis", "Perabot", "Meble", "Nábytek", "Nábytok"],
+"Hangings": ["Wandschmuck", "Decorazioni da parete", "Décorations murales", "Duvar süsleri", "Adornos de pared", "Настенные украшения", "Đồ treo tường", "Enfeites de parede", "Hiasan dinding", "Ozdoby ścienne", "Nástěnné ozdoby", "Nástenné ozdoby"],
+"Doesn't fit there": ["Das passt dort nicht hin", "Non entra lì", "Ça n'entre pas là", "Buraya sığmıyor", "No cabe ahí", "Сюда не помещается", "Không vừa chỗ này", "Não cabe ali", "Tidak muat di sana", "Nie mieści się tutaj", "Tam se to nevejde", "Tam sa to nezmestí"],
+"Could not load the room. Try again.": ["Das Zimmer konnte nicht geladen werden. Versuche es erneut.", "Impossibile caricare la stanza. Riprova.", "Impossible de charger la pièce. Réessaie.", "Oda yüklenemedi. Tekrar dene.", "No se pudo cargar la habitación. Inténtalo de nuevo.", "Не удалось загрузить комнату. Попробуй ещё раз.", "Không tải được phòng. Hãy thử lại.", "Não foi possível carregar o quarto. Tente de novo.", "Ruangan tidak dapat dimuat. Coba lagi.", "Nie udało się wczytać pokoju. Spróbuj ponownie.", "Pokoj se nepodařilo načíst. Zkus to znovu.", "Izbu sa nepodarilo načítať. Skús to znova."],
+"Earned through milestones": ["Gibt es für Meilensteine", "Si ottiene con le pietre miliari", "S'obtient avec les jalons", "Kilometre taşlarıyla kazanılır", "Se consigue con hitos", "Награда за вехи", "Nhận được từ các cột mốc", "Ganha-se com marcos", "Didapat dari pencapaian", "Zdobywane za kamienie milowe", "Získává se za milníky", "Získava sa za míľniky"],
+"Earned from the daily supply, a full week in a row": ["Gibt es für die Tagesration, eine ganze Woche am Stück", "Si ottiene con la scorta giornaliera, per una settimana intera di fila", "S'obtient avec le ravitaillement quotidien, une semaine entière d'affilée", "Günlük erzakla kazanılır, bir hafta üst üste", "Se consigue con el suministro diario, una semana seguida", "Награда за ежедневный паёк целую неделю подряд", "Nhận được từ tiếp tế hằng ngày, cả tuần liên tiếp", "Ganha-se com o suprimento diário, uma semana seguida", "Didapat dari pasokan harian, seminggu penuh berturut-turut", "Zdobywane za codzienne zaopatrzenie, cały tydzień z rzędu", "Získává se za denní zásobu, celý týden v kuse", "Získava sa za dennú zásobu, celý týždeň v kuse"],
+"Earned with new badges": ["Gibt es für neue Abzeichen", "Si ottiene con nuovi distintivi", "S'obtient avec de nouveaux badges", "Yeni rozetlerle kazanılır", "Se consigue con insignias nuevas", "Награда за новые значки", "Nhận được từ huy hiệu mới", "Ganha-se com novas insígnias", "Didapat dari lencana baru", "Zdobywane za nowe odznaki", "Získává se za nové odznaky", "Získava sa za nové odznaky"],
+"Earned from meteor crates": ["Gibt es aus Meteoritenkisten", "Si ottiene dalle casse dei meteoriti", "S'obtient avec les caisses de météorites", "Meteor sandıklarından kazanılır", "Se consigue con cajas de meteoritos", "Награда из ящиков с метеоритов", "Nhận được từ thùng thiên thạch", "Ganha-se com caixas de meteoro", "Didapat dari peti meteor", "Zdobywane ze skrzyń meteorytów", "Získává se z meteorových beden", "Získava sa z meteorových debien"],
+"Earned from caravan trades": ["Gibt es durch Handel mit Karawanen", "Si ottiene commerciando con le carovane", "S'obtient en commerçant avec les caravanes", "Kervan ticaretinden kazanılır", "Se consigue comerciando con caravanas", "Награда за торговлю с караванами", "Nhận được từ giao dịch với đoàn lữ hành", "Ganha-se negociando com caravanas", "Didapat dari berdagang dengan karavan", "Zdobywane za handel z karawanami", "Získává se za obchod s karavanami", "Získava sa za obchod s karavánami"],
+"Earned from quests": ["Gibt es für Aufgaben", "Si ottiene con le missioni", "S'obtient avec les quêtes", "Görevlerden kazanılır", "Se consigue con misiones", "Награда за задания", "Nhận được từ nhiệm vụ", "Ganha-se com missões", "Didapat dari misi", "Zdobywane za zadania", "Získává se za úkoly", "Získava sa za úlohy"],
+"Clay floor": ["Lehmboden", "Pavimento d'argilla", "Sol d'argile", "Kil zemin", "Suelo de arcilla", "Глиняный пол", "Sàn đất sét", "Piso de argila", "Lantai tanah liat", "Podłoga z gliny", "Hliněná podlaha", "Hlinená podlaha"],
+"Dust floor": ["Staubboden", "Pavimento polveroso", "Sol poussiéreux", "Tozlu zemin", "Suelo polvoriento", "Пыльный пол", "Sàn bụi", "Piso empoeirado", "Lantai berdebu", "Zakurzona podłoga", "Prašná podlaha", "Prašná podlaha"],
+"Slate floor": ["Schieferboden", "Pavimento d'ardesia", "Sol d'ardoise", "Arduvaz zemin", "Suelo de pizarra", "Сланцевый пол", "Sàn đá phiến", "Piso de ardósia", "Lantai batu tulis", "Podłoga z łupka", "Břidlicová podlaha", "Bridlicová podlaha"],
+"Moss floor": ["Moosboden", "Pavimento muschioso", "Sol moussu", "Yosunlu zemin", "Suelo de musgo", "Мшистый пол", "Sàn rêu", "Piso de musgo", "Lantai lumut", "Podłoga z mchu", "Mechová podlaha", "Machová podlaha"],
+"Sand wall": ["Sandwand", "Parete sabbia", "Mur sable", "Kum duvar", "Pared arena", "Песчаная стена", "Tường cát", "Parede de areia", "Dinding pasir", "Piaskowa ściana", "Písková stěna", "Piesková stena"],
+"Rust wall": ["Rostwand", "Parete ruggine", "Mur rouille", "Pas duvar", "Pared óxido", "Ржавая стена", "Tường gỉ sét", "Parede ferrugem", "Dinding karat", "Rdzawa ściana", "Rezavá stěna", "Hrdzavá stena"],
+"Dusk wall": ["Abendwand", "Parete crepuscolo", "Mur crépuscule", "Alacakaranlık duvarı", "Pared crepúsculo", "Сумеречная стена", "Tường hoàng hôn", "Parede crepúsculo", "Dinding senja", "Zmierzchowa ściana", "Soumračná stěna", "Súmračná stena"],
+"Mint wall": ["Minzwand", "Parete menta", "Mur menthe", "Nane duvar", "Pared menta", "Мятная стена", "Tường bạc hà", "Parede menta", "Dinding mint", "Miętowa ściana", "Mátová stěna", "Mätová stena"],
+"Dawn view": ["Morgenaussicht", "Vista all'alba", "Vue de l'aube", "Şafak manzarası", "Vista del amanecer", "Вид на рассвет", "Cảnh bình minh", "Vista do amanhecer", "Pemandangan fajar", "Widok o świcie", "Výhled za úsvitu", "Výhľad za úsvitu"],
+"Night view": ["Nachtaussicht", "Vista notturna", "Vue de nuit", "Gece manzarası", "Vista nocturna", "Ночной вид", "Cảnh ban đêm", "Vista noturna", "Pemandangan malam", "Widok nocny", "Noční výhled", "Nočný výhľad"],
+"Fern": ["Farn", "Felce", "Fougère", "Eğreltiotu", "Helecho", "Папоротник", "Cây dương xỉ", "Samambaia", "Pakis", "Paproć", "Kapradina", "Papraď"],
+"Cactus": ["Kaktus", "Cactus", "Cactus", "Kaktüs", "Cactus", "Кактус", "Xương rồng", "Cacto", "Kaktus", "Kaktus", "Kaktus", "Kaktus"],
+"Round lamp": ["Runde Lampe", "Lampada rotonda", "Lampe ronde", "Yuvarlak lamba", "Lámpara redonda", "Круглая лампа", "Đèn tròn", "Lâmpada redonda", "Lampu bulat", "Okrągła lampa", "Kulatá lampa", "Guľatá lampa"],
+"Tall lamp": ["Stehlampe", "Lampada alta", "Lampadaire", "Boy lambası", "Lámpara alta", "Торшер", "Đèn cao", "Abajur alto", "Lampu tinggi", "Wysoka lampa", "Vysoká lampa", "Vysoká lampa"],
+"Stool": ["Hocker", "Sgabello", "Tabouret", "Tabure", "Taburete", "Табурет", "Ghế đẩu", "Banco", "Bangku", "Stołek", "Stolička", "Stolička"],
+"Supply crate": ["Vorratskiste", "Cassa di rifornimenti", "Caisse de ravitaillement", "Erzak sandığı", "Caja de suministros", "Ящик с припасами", "Thùng tiếp tế", "Caixa de suprimentos", "Peti pasokan", "Skrzynia z zapasami", "Bedna se zásobami", "Debna so zásobami"],
+"Moon rock": ["Mondgestein", "Roccia lunare", "Roche lunaire", "Ay kayası", "Roca lunar", "Лунный камень", "Đá mặt trăng", "Rocha lunar", "Batu bulan", "Skała księżycowa", "Měsíční kámen", "Mesačný kameň"],
+"Little globe": ["Kleiner Globus", "Piccolo globo", "Petit globe", "Küçük küre", "Globo pequeño", "Маленький глобус", "Quả địa cầu nhỏ", "Globo pequeno", "Globe kecil", "Mały globus", "Malý glóbus", "Malý glóbus"],
+"Table": ["Tisch", "Tavolo", "Table", "Masa", "Mesa", "Стол", "Cái bàn", "Mesa", "Meja", "Stół", "Stůl", "Stôl"],
+"Sofa": ["Sofa", "Divano", "Canapé", "Kanepe", "Sofá", "Диван", "Ghế sofa", "Sofá", "Sofa", "Sofa", "Pohovka", "Pohovka"],
+"Fountain": ["Brunnen", "Fontana", "Fontaine", "Çeşme", "Fuente", "Фонтан", "Đài phun nước", "Fonte", "Air mancur", "Fontanna", "Fontána", "Fontána"],
+"Banner": ["Banner", "Stendardo", "Bannière", "Sancak", "Estandarte", "Знамя", "Cờ hiệu", "Estandarte", "Panji", "Sztandar", "Prapor", "Zástava"],
+"Picture": ["Bild", "Quadro", "Tableau", "Resim", "Cuadro", "Картина", "Bức tranh", "Quadro", "Lukisan", "Obraz", "Obraz", "Obraz"],
+"Star chart": ["Sternkarte", "Mappa stellare", "Carte du ciel", "Yıldız haritası", "Mapa estelar", "Звёздная карта", "Bản đồ sao", "Mapa estelar", "Peta bintang", "Mapa gwiazd", "Hvězdná mapa", "Hviezdna mapa"],
 "# colony": ["# Kolonie", "# colonia", "# colonie", "# koloni", "# colonia", "# колония", "# thuộc địa", "# colônia", "# koloni", "# kolonia", "# kolonie", "# kolónia"],
 "# of each resource": ["# von jedem Rohstoff", "# di ogni risorsa", "# de chaque ressource", "her kaynaktan #", "# de cada recurso", "по # каждого ресурса", "# mỗi loại tài nguyên", "# de cada recurso", "# dari setiap sumber daya", "# każdego surowca", "# od každé suroviny", "# z každej suroviny"],
 "# on the map · only you see them": ["# auf der Karte · nur du siehst sie", "# sulla mappa · le vedi solo tu", "# sur la carte · toi seul les vois", "haritada # · yalnızca sen görürsün", "# en el mapa · solo tú los ves", "# на карте · видишь только ты", "# trên bản đồ · chỉ bạn thấy", "# no mapa · só você vê", "# di peta · hanya kamu yang melihatnya", "# na mapie · widzisz je tylko ty", "# na mapě · vidíš je jen ty", "# na mape · vidíš ich len ty"],
@@ -9865,6 +9909,7 @@ function renderTop(d) {
   // phones: quests and troop traffic open from here (no floating buttons)
   h += '<button class="btn small ghost desk-only" data-sound="1" title="Sound on/off">' + (sound.on ? "🔊" : "🔇") + '</button><button class="btn small ghost desk-only" data-tutorial="1" title="Show the tour again">' + "❓" + '</button>';
   if (d.world && d.world.open) h += '<button class="btn small ghost" data-relics="1" title="Relics: where they are">' + "🗿" + '</button>';
+  h += '<button class="btn small ghost room-btn" data-room="open" title="Room">' + "🛋️" + (d.roomNew ? '<i class="room-dot"></i>' : "") + '</button>';
   h += '<button class="btn small ghost" data-auction="1" title="Auction · ' + esc(String(d.cash || 0)) + ' Space-Cash">' + "🏛️" + '</button>';
   h += '<button class="btn small ghost" data-wiki="basics" title="Guide: how the game works">' + "📖" + '</button><button class="btn small ghost" data-account="1" title="Settings">' + "⚙️" + '</button><button class="btn small ghost desk-only" data-logout="1" title="Log out">' + "🚪" + '</button></div></div>';
   var tabs = [["resources", "🌾", "Fields", "fields"], ["buildings", "🏗️", "Colony", "colony"], ["troops", "⚔️", "Army", "army"], ["map", "🗺️", "Map", "map"], ["ranking", "🏆", "Players", "players"], ["reports", "📬", "Inbox", "inbox"]];
@@ -17690,6 +17735,7 @@ function renderColony(d) {
   else if (view === "reports") h += renderReports();
   else if (view === "ranking") h += renderPlayers();
   else if (view === "messages") h += renderMessages();
+  else if (view === "room") h += viewRoomPage(d);
   renderParts(h.split(PART));
   phaseFeel.watch();
   // jump to a report that was opened from the map
@@ -20765,7 +20811,248 @@ function switchColony(id) {
 // reports read during this visit to the Reports tab: they keep their NEW tag
 // until you leave, so it doesn't vanish under your finger
 var justRead = {};
-var VIEWS = { resources: 1, buildings: 1, troops: 1, map: 1, ranking: 1, reports: 1, messages: 1 };
+// =====================================================================
+//  🛋️ THE ROOM (v607)
+//  A quiet page where the player furnishes a room. Pieces are decoration
+//  only, earned through peaceful parts of the game (rules: lib/room.js).
+//  The code below is one lazy chunk ("room"): it loads when the Room is
+//  opened. The art is drawn in code, no image files.
+// =====================================================================
+var roomSt = { data: null, edit: false, tab: "floor", pick: "", draft: null };
+// the Room as a page of the colony view; the chunk fills roomSt.data
+function viewRoomPage(d) {
+  if (!roomSt.data) return '<section class="panel room-page"><p class="empty">Loading…</p></section>';
+  return roomSheet();
+}
+function roomCss() {
+  if (document.getElementById("room-css")) return;
+  var s = document.createElement("style");
+  s.id = "room-css";
+  s.textContent =
+    ".room-page{padding:10px}" +
+    ".room-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}" +
+    ".room-head h3{margin:0}.room-btns{display:flex;gap:6px}" +
+    ".room-svg{display:block;width:100%;height:auto;border-radius:var(--radius-md);background:#2a1c18}" +
+    ".room-cell{fill:transparent;stroke:rgba(255,255,255,.18);stroke-width:.5}" +
+    ".room-sel{fill:none;stroke:#ffd36e;stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none}" +
+    ".room-tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px}" +
+    ".room-tabs button{flex:0 0 auto;font:inherit;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}" +
+    ".room-tabs button.on{background:var(--accent);color:var(--accent-ink,#fff);border-color:transparent}" +
+    ".room-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}" +
+    ".room-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:11px;cursor:pointer}" +
+    ".room-tile svg{width:60px;height:46px}.room-tile.on{outline:2px solid var(--accent)}" +
+    ".room-tile.lock svg{filter:brightness(0);opacity:.35}" +
+    ".room-tile .src{position:absolute;top:3px;right:4px;font-size:12px}" +
+    ".room-tile .ck{position:absolute;top:2px;left:5px;font-size:11px;color:var(--green)}" +
+    ".room-acts{display:flex;gap:8px;margin-top:10px}";
+  document.head.appendChild(s);
+}
+function roomRedraw() { if (data) renderColony(data); }
+function roomLoad() {
+  roomCss();
+  if (roomSt.edit) return;
+  fetch("/api/room").then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.room) throw new Error("room");
+    roomSt.data = j.room;
+    roomRedraw();
+    // opening the Room counts as seeing the new pieces: the dot on the button goes away
+    if (j.room.pieces.some(function (p) { return p.fresh; })) {
+      fetch("/api/room/seen", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(function () { if (data) { data.roomNew = 0; if (view === "room") roomRedraw(); } });
+    }
+  }).catch(function () { if (view === "room") toast(trStr("Could not load the room. Try again.")); });
+}
+function roomPiece(id) {
+  var list = roomSt.data ? roomSt.data.pieces : [];
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function roomDims(pc, r) {
+  var w = pc.w || 1, h = pc.h || 1;
+  return r ? { w: h, h: w } : { w: w, h: h };
+}
+function roomPlaced(L, id) {
+  return (L.items || []).some(function (o) { return o.id === id; }) || (L.hangings || []).some(function (o) { return o.id === id; });
+}
+// does the piece fit with its top-left cell at x,y (turned if r)? "skip" is the piece being moved
+function roomFit(L, pc, x, y, r, skip) {
+  var d = roomDims(pc, r);
+  if (x < 0 || y < 0 || x + d.w > 8 || y + d.h > 6) return false;
+  return !(L.items || []).some(function (o) {
+    if (o.id === skip) return false;
+    var q = roomPiece(o.id);
+    if (!q) return false;
+    var e = roomDims(q, o.r);
+    return x < o.x + e.w && o.x < x + d.w && y < o.y + e.h && o.y < y + d.h;
+  });
+}
+function roomHint(src) {
+  return trStr({
+    milestone: "Earned through milestones",
+    daily: "Earned from the daily supply, a full week in a row",
+    badge: "Earned with new badges",
+    crate: "Earned from meteor crates",
+    trade: "Earned from caravan trades",
+    quest: "Earned from quests"
+  }[src] || "Earned through play");
+}
+function roomSheet() {
+  var S = roomSt, L = S.edit ? S.draft : S.data.layout;
+  var h = '<section class="panel room-page"><div class="room-head"><h3><span>🛋️</span> Room</h3><div class="room-btns">';
+  if (S.edit) h += '<button class="btn small ghost" data-room="cancel">Cancel</button><button class="btn small" data-room="done">Done</button>';
+  else h += '<button class="btn small" data-room="edit">Edit</button>';
+  h += "</div></div>" + roomSvg(L, S.edit);
+  if (S.edit) h += roomTray(L);
+  return h + "</section>";
+}
+function roomSurface(kind, id) {
+  var pal = {
+    "floor-clay": ["#c98b62", "#b57750"], "floor-dust": ["#d9c3a0", "#c4ab86"], "floor-slate": ["#7d8795", "#6a7482"], "floor-moss": ["#7f9a63", "#6c874f"],
+    "wall-sand": ["#e6cfa8", "#d6bc92"], "wall-rust": ["#b8644a", "#a35640"], "wall-dusk": ["#6f6a8f", "#5f5a7e"], "wall-mint": ["#a9cdb8", "#93b9a2"]
+  }[id] || ["#c98b62", "#b57750"];
+  var s = "", i, j;
+  if (kind === "floor") {
+    s += '<rect x="0" y="100" width="320" height="150" fill="' + pal[0] + '"/>';
+    for (i = 1; i < 6; i++) s += '<rect x="0" y="' + (100 + i * 25) + '" width="320" height="1" fill="' + pal[1] + '"/>';
+    for (j = 0; j < 6; j++) for (i = 0; i < 8; i += 2) s += '<rect x="' + ((i + (j % 2)) * 40) + '" y="' + (100 + j * 25) + '" width="1" height="25" fill="' + pal[1] + '"/>';
+    return s;
+  }
+  s += '<rect x="0" y="0" width="320" height="100" fill="' + pal[0] + '"/>';
+  for (i = 0; i < 320; i += 32) s += '<rect x="' + i + '" y="0" width="1" height="90" fill="' + pal[1] + '" opacity=".5"/>';
+  return s + '<rect x="0" y="90" width="320" height="10" fill="' + pal[1] + '"/><rect x="0" y="98" width="320" height="2" fill="#000" opacity=".15"/>';
+}
+function roomWindow(id) {
+  var night = id === "window-night";
+  var s = '<rect x="122" y="14" width="76" height="60" rx="3" fill="#5b3a2a"/><rect x="128" y="20" width="64" height="48" fill="' + (night ? "#1e2a4a" : "#f7c59a") + '"/>';
+  if (night) s += '<circle cx="178" cy="34" r="7" fill="#f4ecc8"/><circle cx="140" cy="30" r="1.2" fill="#fff"/><circle cx="152" cy="40" r="1" fill="#fff"/><circle cx="166" cy="27" r="1" fill="#fff"/><circle cx="145" cy="50" r="1" fill="#fff"/>';
+  else s += '<circle cx="150" cy="52" r="11" fill="#ffd36e"/>';
+  s += '<path d="M128,68 L128,56 Q142,48 156,56 Q172,46 192,58 L192,68Z" fill="' + (night ? "#2d3b5e" : "#c98b62") + '"/>';
+  return s + '<rect x="159" y="20" width="3" height="48" fill="#5b3a2a"/><rect x="128" y="43" width="64" height="3" fill="#5b3a2a"/><rect x="118" y="72" width="84" height="5" rx="2" fill="#7a5530"/>';
+}
+// a wall hanging, drawn around x = 0 and from y = 0 down
+function roomHang(id) {
+  if (id === "banner") return '<rect x="-14" y="-2" width="28" height="3" rx="1.5" fill="#5b3a2a"/><path d="M-12,1 H12 V44 L0,36 L-12,44Z" fill="#b8483a"/><circle cx="0" cy="16" r="5" fill="#ffd36e"/>';
+  if (id === "frame") return '<rect x="-15" y="4" width="30" height="26" rx="2" fill="#5b3a2a"/><rect x="-12" y="7" width="24" height="20" fill="#f1e2c0"/><path d="M-12,27 L-4,15 L2,22 L7,13 L12,27Z" fill="#7f9a63"/><circle cx="6" cy="12" r="3" fill="#f2a93b"/>';
+  return '<rect x="-16" y="2" width="32" height="30" rx="2" fill="#5b3a2a"/><rect x="-13" y="5" width="26" height="24" fill="#243050"/><path d="M-8,24 L-2,12 L4,20 L9,9" stroke="#f4ecc8" stroke-width="1" fill="none"/><circle cx="-8" cy="24" r="1.6" fill="#f4ecc8"/><circle cx="-2" cy="12" r="1.6" fill="#f4ecc8"/><circle cx="4" cy="20" r="1.6" fill="#f4ecc8"/><circle cx="9" cy="9" r="1.6" fill="#f4ecc8"/>';
+}
+// a floor piece: the bottom of its footprint is y = 0, w is the footprint width in pixels
+function roomArt(id, w) {
+  var hw = Math.max(8, w / 2 - 3), s = '<g transform="translate(' + (w / 2) + ',0)"><ellipse cx="0" cy="-1" rx="' + hw + '" ry="3" fill="#000" opacity=".18"/>';
+  if (id === "fern") s += '<path d="M-8,0 L8,0 L6,-11 L-6,-11Z" fill="#b8683a"/><path d="M0,-11 Q-15,-18 -11,-32 Q-3,-24 0,-11Z" fill="#5da668"/><path d="M0,-11 Q15,-18 11,-32 Q3,-24 0,-11Z" fill="#4f9a5d"/><path d="M0,-11 Q-4,-24 0,-36 Q4,-24 0,-11Z" fill="#6cb577"/>';
+  else if (id === "cactus") s += '<path d="M-8,0 L8,0 L6,-10 L-6,-10Z" fill="#b8683a"/><rect x="-5" y="-32" width="10" height="23" rx="5" fill="#4f9a5d"/><rect x="-12" y="-27" width="6" height="12" rx="3" fill="#4f9a5d"/><rect x="6" y="-24" width="6" height="10" rx="3" fill="#4f9a5d"/><circle cx="0" cy="-33" r="2.2" fill="#d67a9e"/>';
+  else if (id === "lamp-round") s += '<circle cx="0" cy="-30" r="15" fill="#ffd36e" opacity=".25"/><rect x="-1" y="-22" width="2" height="22" fill="#5b3a2a"/><ellipse cx="0" cy="-1" rx="7" ry="2.5" fill="#5b3a2a"/><circle cx="0" cy="-30" r="9" fill="#ffd36e"/>';
+  else if (id === "lamp-tall") s += '<circle cx="0" cy="-52" r="15" fill="#ffd36e" opacity=".22"/><rect x="-1" y="-48" width="2" height="48" fill="#5b3a2a"/><ellipse cx="0" cy="-1" rx="7" ry="2.5" fill="#5b3a2a"/><path d="M-8,-46 H8 L5,-58 H-5Z" fill="#f2a93b"/>';
+  else if (id === "stool") s += '<rect x="-9" y="-16" width="3" height="16" fill="#8a5f33"/><rect x="6" y="-16" width="3" height="16" fill="#8a5f33"/><ellipse cx="0" cy="-16" rx="12" ry="4.5" fill="#c79b63"/>';
+  else if (id === "crate") s += '<rect x="-13" y="-19" width="26" height="19" fill="#b8834a" stroke="#7a5530" stroke-width="1.5"/><path d="M-13,-10 H13 M-13,-19 L13,0 M13,-19 L-13,0" stroke="#7a5530" stroke-width="1" fill="none"/>';
+  else if (id === "rock") s += '<path d="M-14,0 L-9,-14 L0,-20 L10,-12 L14,0Z" fill="#8d8a99"/><path d="M0,-20 L10,-12 L14,0 L2,0Z" fill="#767386"/><circle cx="-3" cy="-9" r="2" fill="#7ee0e8"/><circle cx="5" cy="-5" r="1.4" fill="#7ee0e8"/>';
+  else if (id === "globe") s += '<rect x="-1" y="-12" width="2" height="12" fill="#5b3a2a"/><ellipse cx="0" cy="-1" rx="8" ry="2.5" fill="#5b3a2a"/><circle cx="0" cy="-22" r="11" fill="#4b86c7"/><path d="M-6,-26 Q-1,-30 3,-25 Q0,-20 -4,-18Z" fill="#5da668"/><path d="M3,-17 Q8,-18 8,-13 Q4,-11 3,-17Z" fill="#5da668"/>';
+  else if (id === "table") s += '<rect x="' + (-hw) + '" y="-26" width="' + (hw * 2) + '" height="6" rx="2" fill="#c79b63"/><rect x="' + (-hw + 3) + '" y="-20" width="4" height="20" fill="#8a5f33"/><rect x="' + (hw - 7) + '" y="-20" width="4" height="20" fill="#8a5f33"/>';
+  else if (id === "sofa") s += '<rect x="' + (-hw) + '" y="-28" width="' + (hw * 2) + '" height="18" rx="6" fill="#7f6fa8"/><rect x="' + (-hw + 6) + '" y="-15" width="' + (hw * 2 - 12) + '" height="13" rx="3" fill="#9a8ac2"/><rect x="' + (-hw) + '" y="-20" width="8" height="20" rx="3" fill="#6c5d94"/><rect x="' + (hw - 8) + '" y="-20" width="8" height="20" rx="3" fill="#6c5d94"/>';
+  else if (id === "fountain") s += '<ellipse cx="0" cy="-8" rx="' + hw + '" ry="11" fill="#b9b6c4"/><ellipse cx="0" cy="-10" rx="' + (hw - 4) + '" ry="8" fill="#7ec8e3"/><rect x="-3" y="-36" width="6" height="28" fill="#9a97a8"/><ellipse cx="0" cy="-36" rx="11" ry="3.5" fill="#b9b6c4"/><circle cx="-6" cy="-30" r="1.6" fill="#7ec8e3"/><circle cx="6" cy="-28" r="1.6" fill="#7ec8e3"/><circle cx="0" cy="-42" r="1.8" fill="#7ec8e3"/>';
+  return s + "</g>";
+}
+function roomSvg(L, edit) {
+  var S = roomSt, slots = [20, 62, 104, 216, 258, 300];
+  var s = '<svg class="room-svg" viewBox="0 0 320 250" role="img" aria-label="Room">' + roomSurface("wall", L.wall) + roomSurface("floor", L.floor) + roomWindow(L.window);
+  var n, x, y;
+  if (edit) {
+    for (n = 0; n < 6; n++) s += '<rect class="room-cell" data-room="slot:' + n + '" x="' + (slots[n] - 17) + '" y="18" width="34" height="56" rx="3"/>';
+    for (y = 0; y < 6; y++) for (x = 0; x < 8; x++) s += '<rect class="room-cell" data-room="cell:' + x + ":" + y + '" x="' + (x * 40) + '" y="' + (100 + y * 25) + '" width="40" height="25"/>';
+  }
+  (L.hangings || []).forEach(function (hg) {
+    s += "<g" + (edit ? ' data-room="hang:' + hg.id + '"' : "") + ' transform="translate(' + slots[hg.slot] + ',22)">' + roomHang(hg.id) + (edit && S.pick === hg.id ? '<rect class="room-sel" x="-18" y="-4" width="36" height="56" rx="3"/>' : "") + "</g>";
+  });
+  var list = [];
+  (L.items || []).forEach(function (it) {
+    var pc = roomPiece(it.id);
+    if (pc) list.push({ it: it, d: roomDims(pc, it.r) });
+  });
+  list.sort(function (a, b) { return (a.it.y + a.d.h) - (b.it.y + b.d.h) || a.it.x - b.it.x; });
+  list.forEach(function (o) {
+    var it = o.it, px = o.d.w * 40, py = o.d.h * 25;
+    s += "<g" + (edit ? ' data-room="item:' + it.id + '"' : "") + ' transform="translate(' + (it.x * 40) + "," + (100 + (it.y + o.d.h) * 25) + ')">' + roomArt(it.id, px) + (edit && S.pick === it.id ? '<rect class="room-sel" x="1" y="' + (1 - py) + '" width="' + (px - 2) + '" height="' + (py - 2) + '" rx="3"/>' : "") + "</g>";
+  });
+  return s + "</svg>";
+}
+function roomPreview(p) {
+  if (p.cat === "floor") return '<svg viewBox="0 100 320 150" aria-hidden="true">' + roomSurface("floor", p.id) + "</svg>";
+  if (p.cat === "wall") return '<svg viewBox="0 0 320 100" aria-hidden="true">' + roomSurface("wall", p.id) + "</svg>";
+  if (p.cat === "window") return '<svg viewBox="100 0 120 100" aria-hidden="true">' + roomSurface("wall", "wall-sand") + roomWindow(p.id) + "</svg>";
+  if (p.cat === "hanging") return '<svg viewBox="-20 -4 40 60" aria-hidden="true">' + roomHang(p.id) + "</svg>";
+  var w = (p.w || 1) * 40;
+  return '<svg viewBox="-4 -62 ' + (w + 8) + ' 68" aria-hidden="true">' + roomArt(p.id, w) + "</svg>";
+}
+function roomTray(L) {
+  var S = roomSt, tabs = [["floor", "Floors"], ["wall", "Walls"], ["window", "Views"], ["furn", "Furniture"], ["hang", "Hangings"]];
+  var cats = { floor: ["floor"], wall: ["wall"], window: ["window"], furn: ["small", "large"], hang: ["hanging"] }[S.tab] || ["floor"];
+  var SRC = { milestone: "🏁", daily: "📦", badge: "🎖️", crate: "☄️", trade: "🤝", quest: "📜" };
+  var h = '<div class="room-tabs">' + tabs.map(function (t) { return '<button class="' + (S.tab === t[0] ? "on" : "") + '" data-room="tab:' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>";
+  h += '<div class="room-tray">' + S.data.pieces.filter(function (p) { return cats.indexOf(p.cat) >= 0; }).map(function (p) {
+    var surface = p.cat === "floor" || p.cat === "wall" || p.cat === "window";
+    var on = surface ? L[p.cat] === p.id : S.pick === p.id;
+    return '<button class="room-tile' + (on ? " on" : "") + (p.own ? "" : " lock") + '" data-room="tile:' + p.id + '" title="' + esc(p.name) + '">' + roomPreview(p) + "<span>" + esc(p.name) + "</span>" +
+      (p.own ? "" : '<b class="src">' + (SRC[p.src] || "🔒") + "</b>") + (!surface && roomPlaced(L, p.id) ? '<b class="ck">✓</b>' : "") + (p.fresh ? '<i class="room-dot"></i>' : "") + "</button>";
+  }).join("") + "</div>";
+  var pk = S.pick ? roomPiece(S.pick) : null;
+  if (pk && roomPlaced(L, pk.id)) {
+    h += '<div class="room-acts">' + (pk.cat === "large" && (pk.w || 1) !== (pk.h || 1) ? '<button class="btn small ghost" data-room="turn">Turn</button>' : "") + '<button class="btn small ghost" data-room="away">Put away</button></div>';
+  }
+  return h;
+}
+// every tap in the Room: data-room="action[:a[:b]]"
+function roomTap(a) {
+  var S = roomSt, p = String(a).split(":"), k = p[0], pc, i;
+  if (k === "open") { switchView("room"); return; }
+  if (!S.data) return;
+  if (k === "edit") { S.edit = true; S.draft = JSON.parse(JSON.stringify(S.data.layout)); S.pick = ""; roomRedraw(); return; }
+  if (k === "cancel") { S.edit = false; S.draft = null; S.pick = ""; roomRedraw(); return; }
+  if (!S.edit || !S.draft) return;
+  if (k === "done") {
+    post("/api/room", { layout: S.draft }, function (d) {
+      if (d && d.layout) S.data.layout = d.layout;
+      S.edit = false; S.draft = null; S.pick = "";
+      roomRedraw();
+    });
+    return;
+  }
+  if (k === "tab") { S.tab = p[1]; S.pick = ""; roomRedraw(); return; }
+  if (k === "tile") {
+    pc = roomPiece(p[1]);
+    if (!pc) return;
+    if (!pc.own) { toast(roomHint(pc.src)); return; }
+    if (pc.cat === "floor" || pc.cat === "wall" || pc.cat === "window") S.draft[pc.cat] = pc.id;
+    else S.pick = S.pick === pc.id ? "" : pc.id;
+    roomRedraw();
+    return;
+  }
+  if (k === "item" || k === "hang") { S.pick = S.pick === p[1] ? "" : p[1]; roomRedraw(); return; }
+  pc = S.pick ? roomPiece(S.pick) : null;
+  if (!pc) return;
+  if (k === "away") {
+    S.draft.items = S.draft.items.filter(function (o) { return o.id !== pc.id; });
+    S.draft.hangings = S.draft.hangings.filter(function (o) { return o.id !== pc.id; });
+    S.pick = "";
+  } else if (k === "turn") {
+    var cur = null;
+    S.draft.items.forEach(function (o) { if (o.id === pc.id) cur = o; });
+    if (!cur) return;
+    if (!roomFit(S.draft, pc, cur.x, cur.y, cur.r ? 0 : 1, pc.id)) { toast(trStr("Doesn't fit there")); return; }
+    cur.r = cur.r ? 0 : 1;
+  } else if (k === "cell" && (pc.cat === "small" || pc.cat === "large")) {
+    var old = null, x = +p[1], y = +p[2];
+    S.draft.items.forEach(function (o) { if (o.id === pc.id) old = o; });
+    var r = old ? old.r : 0, d = roomDims(pc, r);
+    x = Math.min(x, 8 - d.w); y = Math.min(y, 6 - d.h);
+    if (!roomFit(S.draft, pc, x, y, r, pc.id)) { toast(trStr("Doesn't fit there")); return; }
+    S.draft.items = S.draft.items.filter(function (o) { return o.id !== pc.id; });
+    S.draft.items.push({ id: pc.id, x: x, y: y, r: r });
+  } else if (k === "slot" && pc.cat === "hanging") {
+    S.draft.hangings = S.draft.hangings.filter(function (o) { return o.id !== pc.id; });
+    S.draft.hangings.push({ id: pc.id, slot: +p[1] });
+  } else return;
+  roomRedraw();
+}
+
+var VIEWS = { resources: 1, buildings: 1, troops: 1, map: 1, ranking: 1, reports: 1, messages: 1, room: 1 };
 // the page that comes in slides a little from the side of its tab (fades for the map); no transform, so fixed buttons inside never jump
 function viewMotion(from, to) {
   if (calmMotion || from === to) return;
@@ -20837,6 +21124,7 @@ function switchView(v, target) {
   if (v === "reports") loadReports(true);
   if (v === "ranking") { loadRanking(); loadAlliance(); loadMyProfile(); }
   if (v === "messages") loadMessages();
+  if (v === "room") roomLoad();
   if (data) { renderColony(data); viewMotion(prevView, v); navGlide(navFrom); if (v === "troops") setTimeout(function () { voiceArmy(data); }, 900); }
   if (v === "reports" || v === "messages") setTimeout(function () { beppoSay("inbox", true); }, 700);
   if (v === "ranking") setTimeout(function () { beppoSay("alliance", true); }, 700);
@@ -21261,7 +21549,7 @@ document.addEventListener("submit", function (e) {
 
 document.addEventListener("click", function (e) {
   var el = e.target.closest ? e.target.closest(
-    "[data-mvcat],[data-mvdetail],[data-lp-tribe],[data-tfold],[data-specfold],[data-close],[data-respawn-cancel],[data-hop],[data-hop-land],[data-srv-join],[data-acct-out],[data-acct-fold],[data-mode],[data-lang],[data-langmore],[data-trl-open],[data-trsend],[data-trmode],[data-trdone],[data-trskip],[data-landing],[data-tribe],[data-logout],[data-account],[data-logout-all],[data-logout-dev],[data-view]," +
+    "[data-room],[data-mvcat],[data-mvdetail],[data-lp-tribe],[data-tfold],[data-specfold],[data-close],[data-respawn-cancel],[data-hop],[data-hop-land],[data-srv-join],[data-acct-out],[data-acct-fold],[data-mode],[data-lang],[data-langmore],[data-trl-open],[data-trsend],[data-trmode],[data-trdone],[data-trskip],[data-landing],[data-tribe],[data-logout],[data-account],[data-logout-all],[data-logout-dev],[data-view]," +
     "[data-music],[data-help],[data-graduate],[data-legacy-title],[data-spec],[data-send-order],[data-hero-arch],[data-hero-stance],[data-hero-collect],[data-wallet-open],[data-hunt-open],[data-codex-open],[data-codex-tab],[data-codex-claim],[data-hunt-tap],[data-hunt-place],[data-hunt-remove],[data-hunt-view],[data-sel-step],[data-sel-rar],[data-sel-all],[data-sell-go],[data-auto],[data-auc-crea],[data-hunt-index],[data-cmd-open],[data-cmd-tab],[data-cmd-buy],[data-cmd-switch],[data-cmd-merge],[data-auc-cmd],[data-cmd-helper],[data-cmd-fuse],[data-hero-quirk],[data-adv-pick],[data-plan-add],[data-plan-del],[data-sound],[data-dark-mode],[data-tutorial],[data-beppo],[data-tut],[data-onb],[data-onb-kit],[data-msgbox],[data-msg-open],[data-msg-del],[data-write],[data-end-protection],[data-extend-protection],[data-vac-start],[data-vac-end],[data-sit-add],[data-sit-rm],[data-sit-go],[data-sit-stop],[data-field],[data-lot]," +
     "[data-free-job],[data-up-field],[data-up-lot],[data-construct],[data-cancel],[data-cancel-train],[data-up-field-crew],[data-up-lot-crew],[data-construct-crew],[data-boost],[data-boost-do],[data-hands-pick],[data-build-help]," +
     "[data-max],[data-train],[data-zoom],[data-map-home],[data-map-full],[data-pan],[data-send],[data-send-attack],[data-send-spy]," +
@@ -21832,6 +22120,8 @@ document.addEventListener("click", function (e) {
     });
   } else if (has("data-relics")) {
     openRelics();
+  } else if (has("data-room")) {
+    roomTap(attr("data-room"));
   } else if (has("data-auction")) {
     openAuction(attr("data-auction") === "1" ? "" : attr("data-auction"));
   } else if (has("data-auc-tab")) {

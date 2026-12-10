@@ -13,7 +13,7 @@ describe('lazy chunks', () => {
     assert.ok(main, 'main game script not found');
     const out = splitLazy(main[1]);
     assert.ok(out, 'splitLazy must accept the real script');
-    assert.deepEqual(Object.keys(out.chunks).sort(), ['auction', 'casino', 'codex', 'commanders', 'game', 'guide', 'sim']);
+    assert.deepEqual(Object.keys(out.chunks).sort(), ['auction', 'casino', 'codex', 'commanders', 'game', 'guide', 'room', 'sim']);
     assert.ok(out.core.startsWith('LZ_init('), 'the stubs must be made before anything else runs');
   });
 

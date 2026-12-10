@@ -8,6 +8,7 @@ const express = require("express");
 const runtimeTiming = require("./lib/runtime-timing")();
 const { splitLazy, plan: lazyPlan } = require("./lib/lazy-chunks");
 const { splitCss } = require("./lib/css-split");
+const roomLib = require("./lib/room");
 const nextRouteTime = require("./game/trade-schedule");
 const crypto = require("crypto");
 const path = require("path");
@@ -558,7 +559,7 @@ const FIELD_TYPES = {
 //  multi: true = you may build more than one (when the first is maxed)
 // =====================================================================
 // MarsL is in Open Beta. Bump this with every delivery (shown small on the page, the wiki and the admin page).
-const GAME_VERSION = "1.0.606";
+const GAME_VERSION = "1.0.607";
 const RELEASE_COMMIT = "local";
 // The servers a player can pick on the login screen. Every server is its own
 // program with its own database (same server.js, started with SERVER_ID=...).
@@ -6265,6 +6266,7 @@ function snapshot(user, colony) {
     colonies: myColonies(user.id, colony.id, now),
     unread: unreadReports(user.id),
     unreadMessages: unreadMessages(user.id),
+    roomNew: roomNewCount(user.id),
     tipsSeen: (() => { try { return JSON.parse((db.prepare("SELECT tips_seen FROM users WHERE id = ?").get(user.id) || {}).tips_seen || "[]"); } catch (e) { return []; } })(),
     protection: protectionOf(user.id, now),
     graduation: graduationView(user.id, colony, now),
@@ -6953,6 +6955,7 @@ app.post("/api/quest", requireLogin, (req, res) => {
 
     claimed[id] = Date.now(); // saved together with the colony
     boardDone(req.user.id);
+    decorBump(req.user.id, "quest"); // quests earn wall hangings for the Room
     // 🎖️ a little experience for the commander as well
     const h = heroOf(req.user.id);
     if (h) heroAfterFight(req.user.id, h, { xp: questXp(quest), at: Date.now() });
@@ -9799,8 +9802,9 @@ function medalWeek(at, startedAt) {
 function giveBadge(userId, key, icon, title, at) {
   if (!userId || !meaningfulBadge(key, title)) return;
   const earned = at || Date.now();
-  db.prepare("INSERT OR IGNORE INTO badges (user_id, key, icon, title, earned_at, server_name, server_week) VALUES (?, ?, ?, ?, ?, ?, ?)")
+  const added = db.prepare("INSERT OR IGNORE INTO badges (user_id, key, icon, title, earned_at, server_name, server_week) VALUES (?, ?, ?, ?, ?, ?, ?)")
     .run(userId, key, icon, title, earned, thisServerName(), medalWeek(earned, serverStartAt()));
+  if (added && added.changes > 0) decorEarn(userId, "badge", 1); // a new badge earns a window view for the Room
 }
 function medalDisplay(b, startedAt, server, history) {
   const at = b.earned_at || b.at;
@@ -11343,6 +11347,7 @@ function resolveMeteor(m) {
   }
   if (met && !tooMany && !bagFull) {
     db.prepare("INSERT INTO meteor_claims (event_id, user_id, n) VALUES (?, ?, 1) ON CONFLICT(event_id, user_id) DO UPDATE SET n = n + 1").run(meteorEventId(T), att.userId);
+    decorBump(att.userId, "crate"); // crates earn small pieces for the Room
     loot = takeLoot(met.res, carryOf(troops, tribe), 0);
     const left = RESOURCES.reduce((n, k) => n + Math.floor(met.res[k]), 0);
     if (left > 0) db.prepare("UPDATE meteors SET res = ? WHERE x = ? AND y = ?").run(JSON.stringify(met.res), m.target_x, m.target_y);
@@ -18308,7 +18313,7 @@ const LEGAL_SHELL = `<!DOCTYPE html>
 function eraseUserData(userId, username, colonyIds) {
   const del = (sql, ...args) => db.prepare(sql).run(...args);
   const u = db.prepare("SELECT norm_email FROM users WHERE id = ?").get(userId);
-  for (const t of ["activity", "farm_stats", "map_marks", "device_links", "mail_tokens", "appeals", "stats_log", "meteor_claims", "alliance_posts", "alliance_bank_log", "alliance_project_donors", "alliance_plan_joins", "build_asks", "market_offers", "account_sitters", "sit_log"]) {
+  for (const t of ["activity", "farm_stats", "map_marks", "device_links", "mail_tokens", "appeals", "stats_log", "meteor_claims", "alliance_posts", "alliance_bank_log", "alliance_project_donors", "alliance_plan_joins", "build_asks", "market_offers", "account_sitters", "sit_log", "decor_owned", "decor_prog", "room_layout"]) {
     del("DELETE FROM " + t + " WHERE user_id = ?", userId);
   }
   del("DELETE FROM player_reports WHERE by_id = ? OR target_id = ?", userId, userId);
@@ -18363,6 +18368,7 @@ function escHtml(t) {
 //  Entry: { v, date?, title, groups: [[heading, [lines]]] }
 // =====================================================================
 const PATCH_NOTES = [
+  {v:"1.0.607",date:"2026-12-10",title:"The Room",groups:[["Room",["New Room page with its own button at the top: furnish a room with floors, walls, window views, furniture and wall hangings.","Pieces are only for decoration and never change production, storage or defence.","Earn them through play: milestones (floors), every 7th daily supply (walls), new badges (window views), meteor crates (small pieces), trades (large pieces) and quests (wall hangings).","New pieces show a dot on the Room button until you have seen them."]]]},
   {v:"1.0.606",date:"2026-12-08",title:"Start page wording",groups:[["Start page",["\"Ally\" now reads \"Team-up\"."]]]},
   {v:"1.0.605",date:"2026-12-08",title:"Compact troop list",groups:[["Army",["Troops at home are shown as a compact list with name and number."]]]},
   {v:"1.0.604",date:"2026-12-08",title:"New start page and army screen",groups:[["Start page",["The painted Mars scene now fills the top, with the headline and buttons on it.","Quieter cards and text below."]],["Army",["The raid check, your troops and their strength are now one board.","Presets sit below the board, and the five workshops fit in one row."]]]},
@@ -22419,6 +22425,7 @@ app.post("/api/daily", requireLogin, (req, res) => {
     if (!v.can) return "Today's supply is already collected. The next one comes at the start of the next server day.";
     refund(s, { wood: v.amount, stone: v.amount, metal: v.amount, food: v.amount });
     db.prepare("UPDATE users SET daily = ? WHERE id = ?").run(JSON.stringify({ day: serverDayNo(now), streak: Math.min(v.nextStreak, 99) }), req.user.id);
+    decorEarn(req.user.id, "daily", Math.min(v.nextStreak, 99)); // every 7th streak day earns a wall for the Room
     req.extra = { daily: { amount: v.amount, streak: v.nextStreak, bonus: v.bonus } };
     return null;
   });
@@ -22719,6 +22726,7 @@ app.post("/api/npc-trade", requireLogin, (req, res) => {
     s.res[t.want] -= n;
     s.res[t.give] += n;
     db.prepare("INSERT INTO npc_trader_uses (trader_id, user_id) VALUES (?, ?)").run(t.id, req.user.id);
+    decorBump(req.user.id, "trade"); // trades earn large pieces for the Room
     req.extra = { npcTrade: { n, want: t.want, give: t.give } };
     return null;
   });
@@ -22772,6 +22780,7 @@ const FIRST_COLONY_GIFT = 1000;
 const FIRST_LANDMARK_GIFT = 1500;
 function setMilestone(userId, m) {
   db.prepare("UPDATE users SET milestone = ? WHERE id = ?").run(JSON.stringify(m), userId);
+  decorEarn(userId, "milestone", 1); // every milestone earns a floor for the Room
 }
 function milestoneView(userId) {
   const r = db.prepare("SELECT milestone FROM users WHERE id = ?").get(userId);
@@ -22779,6 +22788,81 @@ function milestoneView(userId) {
 }
 app.post("/api/milestone/seen", requireLogin, (req, res) => {
   db.prepare("UPDATE users SET milestone = '' WHERE id = ?").run(req.user.id);
+  res.json({ ok: true });
+});
+
+// =====================================================================
+//  v607 - 🛋️ THE ROOM
+//  A quiet page with a room the player furnishes. The pieces are only
+//  decoration, earned through parts of the game that already exist
+//  (milestones, daily supply, badges, meteor crates, trades, quests).
+//  The rules and the layout check live in lib/room.js.
+// =====================================================================
+db.exec(`
+  CREATE TABLE IF NOT EXISTS decor_owned (
+    user_id INTEGER NOT NULL,
+    piece   TEXT NOT NULL,
+    source  TEXT NOT NULL,
+    got_at  INTEGER NOT NULL,
+    seen    INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, piece)
+  );
+  CREATE TABLE IF NOT EXISTS decor_prog (
+    user_id INTEGER NOT NULL,
+    source  TEXT NOT NULL,
+    n       INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, source)
+  );
+  CREATE TABLE IF NOT EXISTS room_layout (
+    user_id    INTEGER PRIMARY KEY,
+    layout     TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+`);
+function decorOwnedSet(userId) {
+  return new Set(db.prepare("SELECT piece FROM decor_owned WHERE user_id = ?").all(userId).map((r) => r.piece));
+}
+// the player did a peaceful thing "source" for the n-th time: maybe a new piece. Never breaks the game itself.
+function decorEarn(userId, source, n) {
+  try {
+    if (!userId) return;
+    const id = roomLib.pieceFor(source, n, decorOwnedSet(userId));
+    if (id) db.prepare("INSERT OR IGNORE INTO decor_owned (user_id, piece, source, got_at) VALUES (?, ?, ?, ?)").run(userId, id, source, Date.now());
+  } catch (e) { console.error("decorEarn failed:", e.message); }
+}
+// counted sources: add one, then check
+function decorBump(userId, source) {
+  try {
+    if (!userId) return;
+    db.prepare("INSERT INTO decor_prog (user_id, source, n) VALUES (?, ?, 1) ON CONFLICT(user_id, source) DO UPDATE SET n = n + 1").run(userId, source);
+    const row = db.prepare("SELECT n FROM decor_prog WHERE user_id = ? AND source = ?").get(userId, source);
+    decorEarn(userId, source, row ? row.n : 0);
+  } catch (e) { console.error("decorBump failed:", e.message); }
+}
+function roomNewCount(userId) {
+  try { return db.prepare("SELECT COUNT(*) AS c FROM decor_owned WHERE user_id = ? AND seen = 0").get(userId).c; } catch (e) { return 0; }
+}
+function roomView(userId) {
+  const rows = db.prepare("SELECT piece, seen FROM decor_owned WHERE user_id = ?").all(userId);
+  const saved = db.prepare("SELECT layout FROM room_layout WHERE user_id = ?").get(userId);
+  return {
+    grid: { cols: roomLib.GRID.cols, rows: roomLib.GRID.rows, slots: roomLib.GRID.slots, max: roomLib.GRID.max },
+    pieces: roomLib.catalogue(rows),
+    layout: roomLib.parseLayout(saved && saved.layout),
+  };
+}
+app.get("/api/room", requireLogin, (req, res) => {
+  res.json({ ok: true, room: roomView(req.user.id) });
+});
+app.post("/api/room", requireLogin, (req, res) => {
+  const checked = roomLib.checkLayout((req.body || {}).layout, decorOwnedSet(req.user.id));
+  if (!checked.ok) return res.status(400).json({ error: checked.error });
+  db.prepare("INSERT INTO room_layout (user_id, layout, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET layout = excluded.layout, updated_at = excluded.updated_at")
+    .run(req.user.id, JSON.stringify(checked.layout), Date.now());
+  res.json({ ok: true, layout: checked.layout });
+});
+app.post("/api/room/seen", requireLogin, (req, res) => {
+  db.prepare("UPDATE decor_owned SET seen = 1 WHERE user_id = ? AND seen = 0").run(req.user.id);
   res.json({ ok: true });
 });
 
