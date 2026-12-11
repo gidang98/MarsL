@@ -14,7 +14,7 @@ describe('room page', () => {
   test('the room code is its own chunk and the start page stays small', () => {
     const out = splitLazy(main[1]);
     assert.ok(out.chunks.room, 'room chunk');
-    for (const fn of ['roomSvg', 'roomArt', 'roomTap', 'roomLoad', 'roomSheet', 'roomTray']) {
+    for (const fn of ['roomSvg', 'roomArt', 'roomTap', 'roomLoad', 'roomSheet', 'roomTray', 'roomFloor', 'roomWall', 'roomBox']) {
       assert.ok(out.names.room.includes(fn), fn + ' belongs in the room chunk');
       assert.ok(!out.core.includes('\nfunction ' + fn + '('), fn + ' must not stay in the core');
     }
@@ -83,9 +83,9 @@ describe('room client behaviour', () => {
       fetch: () => Promise.resolve({ json: () => ({}) }),
     };
     ctx.window = ctx;
-    const src = 'var roomSt = { data: null, edit: false, tab: "floor", pick: "", draft: null };\n' + out.chunks.room + '\nthis.roomSt = roomSt;';
+    const src = 'var roomSt = { data: null, edit: false, tab: "floor", pick: "", draft: null, zoom: 0 };\n' + out.chunks.room + '\nthis.roomSt = roomSt;';
     require('node:vm').runInNewContext(src, ctx);
-    ctx.roomSt.data = { grid: room.GRID, pieces: room.catalogue([...owned].map((p) => ({ piece: p, seen: 1 }))), layout: room.freshLayout() };
+    ctx.roomSt.data = { grid: { cols: room.GRID.cols, rows: room.GRID.rows }, pieces: room.catalogue([...owned].map((p) => ({ piece: p, seen: 1 }))), layout: room.freshLayout() };
     return { ctx, toasts, posts };
   }
   test('the empty room and the editor draw', () => {
@@ -93,7 +93,7 @@ describe('room client behaviour', () => {
     assert.ok(ctx.roomSheet().includes('<svg class="room-svg"'));
     ctx.roomTap('edit');
     const html = ctx.roomSheet();
-    assert.ok(html.includes('data-room="cell:7:5"') && html.includes('data-room="slot:5"') && html.includes('data-room="done"'));
+    assert.ok(html.includes('data-room="cell:11:11"') && html.includes('data-room="slot:7"') && html.includes('data-room="done"'));
     for (const p of room.PIECES) assert.ok(ctx.roomPreview(p).includes('<svg'), p.id);
   });
   test('placing, turning, overlap, removing and saving', () => {
@@ -103,10 +103,10 @@ describe('room client behaviour', () => {
     assert.strictEqual(ctx.roomSt.draft.floor, 'floor-dust');
     ctx.roomTap('tab:furn');
     ctx.roomTap('tile:table');
-    ctx.roomTap('cell:7:5'); // does not fit as drawn: it is moved in
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.roomSt.draft.items)), [{ id: 'table', x: 6, y: 5, r: 0 }]);
+    ctx.roomTap('cell:11:11'); // does not fit as drawn: it is moved in
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.roomSt.draft.items)), [{ id: 'table', x: 10, y: 11, r: 0 }]);
     ctx.roomTap('turn');
-    assert.strictEqual(ctx.roomSt.draft.items[0].r, 0, 'a turned table would leave the room'); // 2 tall at the bottom row
+    assert.strictEqual(ctx.roomSt.draft.items[0].r, 0, 'a turned table would leave the room'); // 2 tall in the last row
     assert.ok(toasts.length === 1);
     ctx.roomTap('cell:0:0');
     ctx.roomTap('turn');
@@ -117,8 +117,8 @@ describe('room client behaviour', () => {
     ctx.roomTap('cell:3:3');
     assert.strictEqual(ctx.roomSt.draft.items.length, 2);
     ctx.roomTap('tile:banner');
-    ctx.roomTap('slot:2');
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.roomSt.draft.hangings)), [{ id: 'banner', slot: 2 }]);
+    ctx.roomTap('slot:6');
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.roomSt.draft.hangings)), [{ id: 'banner', slot: 6 }]);
     ctx.roomTap('tile:fern');
     ctx.roomTap('away');
     assert.strictEqual(ctx.roomSt.draft.items.length, 1);
@@ -141,5 +141,89 @@ describe('room client behaviour', () => {
     ctx.roomTap('tile:floor-dust');
     ctx.roomTap('cancel');
     assert.strictEqual(ctx.roomSt.data.layout.floor, 'floor-clay');
+  });
+});
+
+describe('room isometric drawing', () => {
+  function boot() {
+    const out = splitLazy(main[1]);
+    const ctx = { console, JSON, Math, String, Array, Object, parseInt, document: { getElementById: () => ({}), createElement: () => ({}), head: { appendChild() {} } },
+      esc: (t) => String(t), trStr: (t) => t, toast() {}, view: 'room', data: {}, renderColony() {}, switchView() {}, post() {}, fetch: () => Promise.resolve({ json: () => ({}) }) };
+    ctx.window = ctx;
+    require('node:vm').runInNewContext('var roomSt = { data: null, edit: false, tab: "floor", pick: "", draft: null, zoom: 0 };\n' + out.chunks.room + '\nthis.roomSt = roomSt;', ctx);
+    ctx.roomSt.data = { grid: { cols: 12, rows: 12 }, pieces: room.catalogue(room.PIECES.map((p) => ({ piece: p.id, seen: 1 }))), layout: room.freshLayout() };
+    return ctx;
+  }
+  test('the projection puts cells where an isometric room expects them', () => {
+    const c = boot();
+    assert.strictEqual(c.roomPt(0, 0, 0), '0,0');
+    assert.strictEqual(c.roomPt(1, 0, 0), '24,12');
+    assert.strictEqual(c.roomPt(0, 1, 0), '-24,12');
+    assert.strictEqual(c.roomPt(1, 1, 10), '0,14');
+    const g = c.roomGeo(12);
+    assert.strictEqual(g.vw, 596);
+    assert.strictEqual(c.roomXY(g, 0, 0, 0), g.ox + ',' + g.oy);
+  });
+  test('every piece draws as blocks and stays inside its picture frame', () => {
+    const c = boot();
+    for (const p of room.PIECES.filter((q) => q.cat === 'small' || q.cat === 'large')) {
+      const w = p.w || 1, d = p.h || 1, art = c.roomArt(p.id, w, d, 0);
+      assert.ok(art.includes('<polygon') || art.includes('<circle'), p.id);
+      assert.ok(!/NaN|undefined/.test(art), p.id + ' has a bad number');
+      // nothing may be drawn outside the footprint's left/right corners
+      for (const m of art.matchAll(/points="([^"]+)"/g)) for (const pt of m[1].split(' ')) {
+        const [x, y] = pt.split(',').map(Number);
+        assert.ok(x >= -d * 24 - 1 && x <= w * 24 + 1, p.id + ' leaves its footprint: ' + pt);
+        assert.ok(y >= -70 && y <= (w + d) * 12 + 1, p.id + ' is out of range: ' + pt);
+      }
+    }
+    assert.ok(c.roomArt('sofa', 2, 1, 0) !== c.roomArt('sofa', 1, 2, 1), 'a turned sofa looks different');
+  });
+  test('the room draws two walls, a floor slab and, when editing, every cell and all 8 places', () => {
+    const c = boot();
+    const svg = c.roomSvg(c.roomSt.data.layout, false);
+    assert.ok(!svg.includes('data-room'), 'viewing has nothing to tap');
+    assert.ok(!/NaN|undefined/.test(svg));
+    c.roomSt.edit = true;
+    c.roomSt.draft = JSON.parse(JSON.stringify(c.roomSt.data.layout));
+    const ed = c.roomSvg(c.roomSt.draft, true);
+    assert.strictEqual((ed.match(/data-room="cell:/g) || []).length, 144);
+    assert.strictEqual((ed.match(/data-room="slot:/g) || []).length, 8);
+  });
+  test('zoom steps stay between the first and the last', () => {
+    const c = boot();
+    c.roomTap('zoom:out'); assert.strictEqual(c.roomSt.zoom, 0);
+    c.roomTap('zoom:in'); c.roomTap('zoom:in'); c.roomTap('zoom:in');
+    assert.strictEqual(c.roomSt.zoom, 2);
+    assert.ok(c.roomSvg(c.roomSt.data.layout, false).includes('style="width:240%"'));
+  });
+  test('hangings land on the wall they belong to', () => {
+    const c = boot();
+    const L = { floor: 'floor-clay', wall: 'wall-sand', window: 'window-dawn', items: [], hangings: [{ id: 'banner', slot: 1 }, { id: 'frame', slot: 5 }] };
+    const svg = c.roomSvg(L, false);
+    assert.ok(svg.includes('translate(68,24) scale(-1,1)'), 'left wall, place 1');
+    assert.ok(svg.includes('translate(108,24)'), 'right wall, place 5');
+  });
+});
+
+describe('room art coverage', () => {
+  test('every piece has its own drawing', () => {
+    const out = splitLazy(main[1]);
+    const ctx = { console, JSON, Math, String, Array, Object, parseInt, document: { getElementById: () => ({}), createElement: () => ({}), head: { appendChild() {} } },
+      esc: (t) => String(t), trStr: (t) => t, toast() {}, view: 'room', data: {}, renderColony() {}, switchView() {}, post() {}, fetch: () => Promise.resolve({ json: () => ({}) }) };
+    ctx.window = ctx;
+    require('node:vm').runInNewContext('var roomSt = { data: null, edit: false, tab: "floor", pick: "", draft: null, zoom: 0 };\n' + out.chunks.room + '\nthis.roomSt = roomSt;', ctx);
+    const seen = new Map();
+    for (const p of room.PIECES) {
+      let art;
+      if (p.cat === 'small' || p.cat === 'large') {
+        art = ctx.roomArt(p.id, p.w || 1, p.h || 1, 0);
+        assert.ok((art.match(/<polygon|<path|<circle|<ellipse|<rect/g) || []).length > 3, p.id + ' draws only its shadow');
+      } else if (p.cat === 'hanging') art = ctx.roomHang(p.id);
+      else if (p.cat === 'window') art = ctx.roomWindow(p.id);
+      else { art = ctx.roomPal(p.id).join(); if (p.id !== 'floor-clay') assert.notStrictEqual(art, ctx.roomPal('nope').join(), p.id + ' has no colours'); }
+      if (seen.has(art)) assert.fail(p.id + ' looks the same as ' + seen.get(art));
+      seen.set(art, p.id);
+    }
   });
 });

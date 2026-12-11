@@ -6353,6 +6353,30 @@ function trHtml(h) {
 // GTR: English text (numbers written as #) -> [de, it, fr, tr, es]
 var GTR = {
 /*GTR*/
+"Brick floor": ["Ziegelboden", "Pavimento di mattoni", "Sol en brique", "Tuğla zemin", "Suelo de ladrillo", "Кирпичный пол", "Sàn gạch", "Piso de tijolo", "Lantai bata", "Podłoga z cegły", "Cihlová podlaha", "Tehlová podlaha"],
+"Ice floor": ["Eisboden", "Pavimento di ghiaccio", "Sol de glace", "Buz zemin", "Suelo de hielo", "Ледяной пол", "Sàn băng", "Piso de gelo", "Lantai es", "Lodowa podłoga", "Ledová podlaha", "Ľadová podlaha"],
+"Night floor": ["Nachtboden", "Pavimento notturno", "Sol de nuit", "Gece zemini", "Suelo nocturno", "Ночной пол", "Sàn đêm", "Piso noturno", "Lantai malam", "Nocna podłoga", "Noční podlaha", "Nočná podlaha"],
+"Ocean wall": ["Meereswand", "Parete oceano", "Mur océan", "Okyanus duvarı", "Pared océano", "Океанская стена", "Tường đại dương", "Parede oceano", "Dinding samudra", "Oceaniczna ściana", "Oceánová stěna", "Oceánová stena"],
+"Plum wall": ["Pflaumenwand", "Parete prugna", "Mur prune", "Erik duvar", "Pared ciruela", "Сливовая стена", "Tường mận", "Parede ameixa", "Dinding plum", "Śliwkowa ściana", "Švestková stěna", "Slivková stena"],
+"Stone wall": ["Steinwand", "Parete di pietra", "Mur de pierre", "Taş duvar", "Pared de piedra", "Каменная стена", "Tường đá", "Parede de pedra", "Dinding batu", "Kamienna ściana", "Kamenná stěna", "Kamenná stena"],
+"Dusk view": ["Abendaussicht", "Vista al tramonto", "Vue du crépuscule", "Akşam manzarası", "Vista del atardecer", "Вид на закат", "Cảnh hoàng hôn", "Vista do entardecer", "Pemandangan senja", "Widok o zmierzchu", "Výhled za soumraku", "Výhľad za súmraku"],
+"Snow view": ["Schneeaussicht", "Vista innevata", "Vue enneigée", "Karlı manzara", "Vista nevada", "Вид на снег", "Cảnh tuyết", "Vista nevada", "Pemandangan salju", "Widok na śnieg", "Zasněžený výhled", "Zasnežený výhľad"],
+"Palm": ["Palme", "Palma", "Palmier", "Palmiye", "Palmera", "Пальма", "Cây cọ", "Palmeira", "Palem", "Palma", "Palma", "Palma"],
+"Candle": ["Kerze", "Candela", "Bougie", "Mum", "Vela", "Свеча", "Nến", "Vela", "Lilin", "Świeca", "Svíčka", "Sviečka"],
+"Book stack": ["Bücherstapel", "Pila di libri", "Pile de livres", "Kitap yığını", "Pila de libros", "Стопка книг", "Chồng sách", "Pilha de livros", "Tumpukan buku", "Stos książek", "Hromada knih", "Kôpka kníh"],
+"Vase": ["Vase", "Vaso", "Vase", "Vazo", "Jarrón", "Ваза", "Bình hoa", "Vaso", "Vas", "Wazon", "Váza", "Váza"],
+"Radio": ["Radio", "Radio", "Radio", "Radyo", "Radio", "Радио", "Radio", "Rádio", "Radio", "Radio", "Rádio", "Rádio"],
+"Basket": ["Korb", "Cesto", "Panier", "Sepet", "Cesta", "Корзина", "Giỏ", "Cesto", "Keranjang", "Kosz", "Koš", "Kôš"],
+"Anvil": ["Amboss", "Incudine", "Enclume", "Örs", "Yunque", "Наковальня", "Cái đe", "Bigorna", "Landasan", "Kowadło", "Kovadlina", "Nákova"],
+"Lantern": ["Laterne", "Lanterna", "Lanterne", "Fener", "Linterna", "Фонарь", "Đèn lồng", "Lanterna", "Lentera", "Latarnia", "Lucerna", "Lucerna"],
+"Bed": ["Bett", "Letto", "Lit", "Yatak", "Cama", "Кровать", "Giường", "Cama", "Tempat tidur", "Łóżko", "Postel", "Posteľ"],
+"Bookshelf": ["Bücherregal", "Libreria", "Bibliothèque", "Kitaplık", "Estantería", "Книжный шкаф", "Kệ sách", "Estante", "Rak buku", "Regał na książki", "Knihovna", "Knižnica"],
+"Workbench": ["Werkbank", "Banco da lavoro", "Établi", "Tezgâh", "Banco de trabajo", "Верстак", "Bàn thợ", "Bancada", "Meja kerja", "Warsztat", "Dílenský stůl", "Dielenský stôl"],
+"Aquarium": ["Aquarium", "Acquario", "Aquarium", "Akvaryum", "Acuario", "Аквариум", "Bể cá", "Aquário", "Akuarium", "Akwarium", "Akvárium", "Akvárium"],
+"Planter": ["Pflanzkasten", "Fioriera", "Jardinière", "Saksı", "Jardinera", "Кашпо", "Chậu cây dài", "Jardineira", "Pot tanaman", "Donica", "Truhlík", "Truhlík"],
+"Wall clock": ["Wanduhr", "Orologio da parete", "Horloge murale", "Duvar saati", "Reloj de pared", "Настенные часы", "Đồng hồ treo tường", "Relógio de parede", "Jam dinding", "Zegar ścienny", "Nástěnné hodiny", "Nástenné hodiny"],
+"Wall map": ["Wandkarte", "Mappa da parete", "Carte murale", "Duvar haritası", "Mapa de pared", "Настенная карта", "Bản đồ treo tường", "Mapa de parede", "Peta dinding", "Mapa ścienna", "Nástěnná mapa", "Nástenná mapa"],
+"Garland": ["Girlande", "Ghirlanda", "Guirlande", "Girlant", "Guirnalda", "Гирлянда", "Dây cờ", "Guirlanda", "Untaian hiasan", "Girlanda", "Girlanda", "Girlanda"],
 "Room": ["Zimmer", "Stanza", "Pièce", "Oda", "Habitación", "Комната", "Phòng", "Quarto", "Ruangan", "Pokój", "Pokoj", "Izba"],
 "Edit": ["Bearbeiten", "Modifica", "Modifier", "Düzenle", "Editar", "Изменить", "Sửa", "Editar", "Ubah", "Edytuj", "Upravit", "Upraviť"],
 "Done": ["Fertig", "Fatto", "Terminé", "Bitti", "Listo", "Готово", "Xong", "Concluído", "Selesai", "Gotowe", "Hotovo", "Hotovo"],
@@ -20812,13 +20836,15 @@ function switchColony(id) {
 // until you leave, so it doesn't vanish under your finger
 var justRead = {};
 // =====================================================================
-//  🛋️ THE ROOM (v607)
-//  A quiet page where the player furnishes a room. Pieces are decoration
-//  only, earned through peaceful parts of the game (rules: lib/room.js).
-//  The code below is one lazy chunk ("room"): it loads when the Room is
-//  opened. The art is drawn in code, no image files.
+//  🛋️ THE ROOM (v608)
+//  A quiet page where the player furnishes an isometric room. Pieces are
+//  decoration only, earned through peaceful parts of the game (rules:
+//  lib/room.js). The code below is one lazy chunk ("room"): it loads when
+//  the Room is opened. The art is drawn in code, no image files.
+//  Floor cell (x, y): x runs to the lower right, y to the lower left.
+//  A cell is 48 x 24 px; heights are in px.
 // =====================================================================
-var roomSt = { data: null, edit: false, tab: "floor", pick: "", draft: null };
+var roomSt = { data: null, edit: false, tab: "floor", pick: "", draft: null, zoom: 0 };
 // the Room as a page of the colony view; the chunk fills roomSt.data
 function viewRoomPage(d) {
   if (!roomSt.data) return '<section class="panel room-page"><p class="empty">Loading…</p></section>';
@@ -20832,9 +20858,10 @@ function roomCss() {
     ".room-page{padding:10px}" +
     ".room-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}" +
     ".room-head h3{margin:0}.room-btns{display:flex;gap:6px}" +
-    ".room-svg{display:block;width:100%;height:auto;border-radius:var(--radius-md);background:#2a1c18}" +
-    ".room-cell{fill:transparent;stroke:rgba(255,255,255,.18);stroke-width:.5}" +
-    ".room-sel{fill:none;stroke:#ffd36e;stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none}" +
+    ".room-scroll{overflow:auto;border-radius:var(--radius-md);background:#2a1c18;-webkit-overflow-scrolling:touch;max-height:70vh}" +
+    ".room-svg{display:block;max-width:none;height:auto}" +
+    ".room-cell{fill:transparent;stroke:rgba(255,255,255,.2);stroke-width:.6}" +
+    ".room-sel{fill:rgba(255,211,110,.18);stroke:#ffd36e;stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none}" +
     ".room-tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px}" +
     ".room-tabs button{flex:0 0 auto;font:inherit;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}" +
     ".room-tabs button.on{background:var(--accent);color:var(--accent-ink,#fff);border-color:transparent}" +
@@ -20873,10 +20900,10 @@ function roomDims(pc, r) {
 function roomPlaced(L, id) {
   return (L.items || []).some(function (o) { return o.id === id; }) || (L.hangings || []).some(function (o) { return o.id === id; });
 }
-// does the piece fit with its top-left cell at x,y (turned if r)? "skip" is the piece being moved
+// does the piece fit with its top corner cell at x,y (turned if r)? "skip" is the piece being moved
 function roomFit(L, pc, x, y, r, skip) {
-  var d = roomDims(pc, r);
-  if (x < 0 || y < 0 || x + d.w > 8 || y + d.h > 6) return false;
+  var gr = roomSt.data.grid, d = roomDims(pc, r);
+  if (x < 0 || y < 0 || x + d.w > gr.cols || y + d.h > gr.rows) return false;
   return !(L.items || []).some(function (o) {
     if (o.id === skip) return false;
     var q = roomPiece(o.id);
@@ -20898,88 +20925,199 @@ function roomHint(src) {
 function roomSheet() {
   var S = roomSt, L = S.edit ? S.draft : S.data.layout;
   var h = '<section class="panel room-page"><div class="room-head"><h3><span>🛋️</span> Room</h3><div class="room-btns">';
+  h += '<button class="btn small ghost" data-room="zoom:out" title="Zoom out">−</button><button class="btn small ghost" data-room="zoom:in" title="Zoom in">+</button>';
   if (S.edit) h += '<button class="btn small ghost" data-room="cancel">Cancel</button><button class="btn small" data-room="done">Done</button>';
   else h += '<button class="btn small" data-room="edit">Edit</button>';
-  h += "</div></div>" + roomSvg(L, S.edit);
+  h += '</div></div><div class="room-scroll">' + roomSvg(L, S.edit) + "</div>";
   if (S.edit) h += roomTray(L);
   return h + "</section>";
 }
-function roomSurface(kind, id) {
-  var pal = {
+// ---------- drawing helpers ----------
+function roomPal(id) {
+  return {
     "floor-clay": ["#c98b62", "#b57750"], "floor-dust": ["#d9c3a0", "#c4ab86"], "floor-slate": ["#7d8795", "#6a7482"], "floor-moss": ["#7f9a63", "#6c874f"],
-    "wall-sand": ["#e6cfa8", "#d6bc92"], "wall-rust": ["#b8644a", "#a35640"], "wall-dusk": ["#6f6a8f", "#5f5a7e"], "wall-mint": ["#a9cdb8", "#93b9a2"]
+    "floor-brick": ["#a8553f", "#8f4632"], "floor-ice": ["#bcd8e6", "#a3c3d3"], "floor-night": ["#3b3f5c", "#2f3350"],
+    "wall-sand": ["#e6cfa8", "#d6bc92"], "wall-rust": ["#b8644a", "#a35640"], "wall-dusk": ["#6f6a8f", "#5f5a7e"], "wall-mint": ["#a9cdb8", "#93b9a2"],
+    "wall-ocean": ["#6b9bb8", "#5a88a4"], "wall-plum": ["#8a5a7a", "#784a69"], "wall-stone": ["#a3a3ab", "#8e8e97"]
   }[id] || ["#c98b62", "#b57750"];
-  var s = "", i, j;
-  if (kind === "floor") {
-    s += '<rect x="0" y="100" width="320" height="150" fill="' + pal[0] + '"/>';
-    for (i = 1; i < 6; i++) s += '<rect x="0" y="' + (100 + i * 25) + '" width="320" height="1" fill="' + pal[1] + '"/>';
-    for (j = 0; j < 6; j++) for (i = 0; i < 8; i += 2) s += '<rect x="' + ((i + (j % 2)) * 40) + '" y="' + (100 + j * 25) + '" width="1" height="25" fill="' + pal[1] + '"/>';
-    return s;
-  }
-  s += '<rect x="0" y="0" width="320" height="100" fill="' + pal[0] + '"/>';
-  for (i = 0; i < 320; i += 32) s += '<rect x="' + i + '" y="0" width="1" height="90" fill="' + pal[1] + '" opacity=".5"/>';
-  return s + '<rect x="0" y="90" width="320" height="10" fill="' + pal[1] + '"/><rect x="0" y="98" width="320" height="2" fill="#000" opacity=".15"/>';
 }
+function roomShade(hex, f) {
+  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  function m(v) { return Math.max(0, Math.min(255, Math.round(v * f))); }
+  return "rgb(" + m(r) + "," + m(g) + "," + m(b) + ")";
+}
+// a point of the floor (cell units, height z in px) relative to the cell (0, 0) of a piece
+function roomPt(x, y, z) { return Math.round((x - y) * 240) / 10 + "," + Math.round(((x + y) * 12 - z) * 10) / 10; }
+// the same for the whole room
+function roomXY(g, x, y, z) { return Math.round((g.ox + (x - y) * 24) * 10) / 10 + "," + Math.round((g.oy + (x + y) * 12 - (z || 0)) * 10) / 10; }
+function roomGeo(n) { return { n: n, ox: n * 24 + 10, oy: 136, h: 130, vw: n * 48 + 20, vh: 136 + n * 24 + 22 }; }
+// flat drawing (in px) placed on a point of a piece
+function roomAt(x, y, z, inner) { return '<g transform="translate(' + roomPt(x, y, z) + ')">' + inner + "</g>"; }
+function roomTop(x, y, w, d, z, fill, op) {
+  return '<polygon points="' + [roomPt(x, y, z), roomPt(x + w, y, z), roomPt(x + w, y + d, z), roomPt(x, y + d, z)].join(" ") + '" fill="' + fill + '" opacity="' + op + '"/>';
+}
+// a block: x, y, w, d in cells, z0 and h in px
+function roomBox(x, y, w, d, z0, h, hex) {
+  var t = z0 + h, st = ' stroke="rgba(0,0,0,.28)" stroke-width=".6" stroke-linejoin="round"';
+  return '<polygon points="' + [roomPt(x, y + d, t), roomPt(x + w, y + d, t), roomPt(x + w, y + d, z0), roomPt(x, y + d, z0)].join(" ") + '" fill="' + roomShade(hex, 0.92) + '"' + st + "/>" +
+    '<polygon points="' + [roomPt(x + w, y + d, t), roomPt(x + w, y, t), roomPt(x + w, y, z0), roomPt(x + w, y + d, z0)].join(" ") + '" fill="' + roomShade(hex, 0.72) + '"' + st + "/>" +
+    '<polygon points="' + [roomPt(x, y, t), roomPt(x + w, y, t), roomPt(x + w, y + d, t), roomPt(x, y + d, t)].join(" ") + '" fill="' + roomShade(hex, 1.12) + '"' + st + "/>";
+}
+// the walls are drawn flat (u along the wall, y down from the top) and then laid onto the room
+function roomWallTf(side, g) { return "matrix(" + (side === "left" ? "-1" : "1") + ",.5,0,1," + g.ox + "," + (g.oy - g.h) + ")"; }
+function roomWall(side, id, g) {
+  var pal = roomPal(id), W = g.n * 24, s = '<g transform="' + roomWallTf(side, g) + '"><rect x="0" y="0" width="' + W + '" height="' + g.h + '" fill="' + pal[0] + '"/>';
+  for (var i = 0; i < W; i += 32) s += '<rect x="' + i + '" y="0" width="1" height="' + (g.h - 10) + '" fill="' + pal[1] + '" opacity=".5"/>';
+  s += '<rect x="0" y="' + (g.h - 10) + '" width="' + W + '" height="10" fill="' + pal[1] + '"/>';
+  if (side === "left") s += '<rect x="0" y="0" width="' + W + '" height="' + g.h + '" fill="#000" opacity=".12"/>';
+  return s + "</g>";
+}
+function roomFloor(id, g) {
+  var pal = roomPal(id), n = g.n, P = function (x, y, z) { return roomXY(g, x, y, z); }, i;
+  var s = '<polygon points="' + [P(0, n, 0), P(n, n, 0), P(n, n, -14), P(0, n, -14)].join(" ") + '" fill="' + pal[1] + '"/>';
+  s += '<polygon points="' + [P(n, n, 0), P(n, 0, 0), P(n, 0, -14), P(n, n, -14)].join(" ") + '" fill="' + roomShade(pal[1], 0.75) + '"/>';
+  s += '<polygon points="' + [P(0, 0, 0), P(n, 0, 0), P(n, n, 0), P(0, n, 0)].join(" ") + '" fill="' + pal[0] + '"/><path fill="none" stroke="' + pal[1] + '" stroke-width=".8" opacity=".7" d="';
+  for (i = 1; i < n; i++) s += "M" + P(i, 0, 0) + "L" + P(i, n, 0) + "M" + P(0, i, 0) + "L" + P(n, i, 0);
+  return s + '"/>';
+}
+// the window, in wall drawing (u, y)
 function roomWindow(id) {
-  var night = id === "window-night";
-  var s = '<rect x="122" y="14" width="76" height="60" rx="3" fill="#5b3a2a"/><rect x="128" y="20" width="64" height="48" fill="' + (night ? "#1e2a4a" : "#f7c59a") + '"/>';
-  if (night) s += '<circle cx="178" cy="34" r="7" fill="#f4ecc8"/><circle cx="140" cy="30" r="1.2" fill="#fff"/><circle cx="152" cy="40" r="1" fill="#fff"/><circle cx="166" cy="27" r="1" fill="#fff"/><circle cx="145" cy="50" r="1" fill="#fff"/>';
-  else s += '<circle cx="150" cy="52" r="11" fill="#ffd36e"/>';
-  s += '<path d="M128,68 L128,56 Q142,48 156,56 Q172,46 192,58 L192,68Z" fill="' + (night ? "#2d3b5e" : "#c98b62") + '"/>';
-  return s + '<rect x="159" y="20" width="3" height="48" fill="#5b3a2a"/><rect x="128" y="43" width="64" height="3" fill="#5b3a2a"/><rect x="118" y="72" width="84" height="5" rx="2" fill="#7a5530"/>';
+  var v = { "window-night": ["#1e2a4a", "#2d3b5e"], "window-dusk": ["#d98a6c", "#5a3f6b"], "window-snow": ["#cfe3ee", "#f4f8fb"] }[id] || ["#f7c59a", "#c98b62"];
+  var s = '<rect x="100" y="20" width="88" height="76" rx="3" fill="#5b3a2a"/><rect x="107" y="27" width="74" height="62" fill="' + v[0] + '"/>';
+  if (id === "window-night") s += '<circle cx="164" cy="42" r="8" fill="#f4ecc8"/><circle cx="120" cy="38" r="1.3" fill="#fff"/><circle cx="134" cy="50" r="1.1" fill="#fff"/><circle cx="150" cy="35" r="1.1" fill="#fff"/><circle cx="125" cy="58" r="1.1" fill="#fff"/>';
+  else if (id === "window-dusk") s += '<rect x="107" y="27" width="74" height="16" fill="#b86f9a" opacity=".55"/><circle cx="150" cy="72" r="13" fill="#ffb35c"/>';
+  else if (id === "window-snow") s += '<circle cx="118" cy="36" r="1.5" fill="#fff"/><circle cx="135" cy="46" r="1.5" fill="#fff"/><circle cx="156" cy="34" r="1.5" fill="#fff"/><circle cx="170" cy="50" r="1.5" fill="#fff"/><circle cx="126" cy="60" r="1.5" fill="#fff"/>';
+  else s += '<circle cx="130" cy="68" r="13" fill="#ffd36e"/>';
+  s += '<path d="M107,89 L107,72 Q124,62 142,72 Q162,60 181,74 L181,89Z" fill="' + v[1] + '"/>';
+  if (id === "window-snow") s += '<path d="M118,80 L126,60 L134,80Z" fill="#3f6b4a"/><path d="M150,82 L159,58 L168,82Z" fill="#3f6b4a"/>';
+  return s + '<rect x="142" y="27" width="3" height="62" fill="#5b3a2a"/><rect x="107" y="56" width="74" height="3" fill="#5b3a2a"/><rect x="95" y="96" width="98" height="6" rx="2" fill="#7a5530"/>';
 }
 // a wall hanging, drawn around x = 0 and from y = 0 down
 function roomHang(id) {
   if (id === "banner") return '<rect x="-14" y="-2" width="28" height="3" rx="1.5" fill="#5b3a2a"/><path d="M-12,1 H12 V44 L0,36 L-12,44Z" fill="#b8483a"/><circle cx="0" cy="16" r="5" fill="#ffd36e"/>';
   if (id === "frame") return '<rect x="-15" y="4" width="30" height="26" rx="2" fill="#5b3a2a"/><rect x="-12" y="7" width="24" height="20" fill="#f1e2c0"/><path d="M-12,27 L-4,15 L2,22 L7,13 L12,27Z" fill="#7f9a63"/><circle cx="6" cy="12" r="3" fill="#f2a93b"/>';
+  if (id === "clock") return '<circle cx="0" cy="18" r="13" fill="#5b3a2a"/><circle cx="0" cy="18" r="10.5" fill="#f1e2c0"/><path d="M0,18 V11 M0,18 L5,21" stroke="#3a2a22" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="18" r="1.4" fill="#3a2a22"/>';
+  if (id === "wallmap") return '<rect x="-17" y="2" width="34" height="3" rx="1.5" fill="#7a5530"/><rect x="-15" y="5" width="30" height="24" fill="#e6cfa8"/><rect x="-17" y="29" width="34" height="3" rx="1.5" fill="#7a5530"/><path d="M-12,25 L-8,19 L-4,25Z" fill="#7f9a63"/><path d="M-10,22 Q-4,10 2,18 T11,10" stroke="#b8483a" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/><path d="M9,8 L13,12 M13,8 L9,12" stroke="#b8483a" stroke-width="1.6"/>';
+  if (id === "garland") {
+    var pts = [[-14.4, 4.9, "#b8483a"], [-7.2, 8.7, "#f2a93b"], [0, 10, "#4b86c7"], [7.2, 8.7, "#5da668"], [14.4, 4.9, "#d67a9e"]];
+    return '<path d="M-18,2 Q0,18 18,2" stroke="#5b3a2a" stroke-width="1.3" fill="none"/>' + pts.map(function (q) { return '<path d="M' + (q[0] - 3.5) + "," + q[1] + " L" + (q[0] + 3.5) + "," + q[1] + " L" + q[0] + "," + (q[1] + 9) + 'Z" fill="' + q[2] + '"/>'; }).join("");
+  }
   return '<rect x="-16" y="2" width="32" height="30" rx="2" fill="#5b3a2a"/><rect x="-13" y="5" width="26" height="24" fill="#243050"/><path d="M-8,24 L-2,12 L4,20 L9,9" stroke="#f4ecc8" stroke-width="1" fill="none"/><circle cx="-8" cy="24" r="1.6" fill="#f4ecc8"/><circle cx="-2" cy="12" r="1.6" fill="#f4ecc8"/><circle cx="4" cy="20" r="1.6" fill="#f4ecc8"/><circle cx="9" cy="9" r="1.6" fill="#f4ecc8"/>';
 }
-// a floor piece: the bottom of its footprint is y = 0, w is the footprint width in pixels
-function roomArt(id, w) {
-  var hw = Math.max(8, w / 2 - 3), s = '<g transform="translate(' + (w / 2) + ',0)"><ellipse cx="0" cy="-1" rx="' + hw + '" ry="3" fill="#000" opacity=".18"/>';
-  if (id === "fern") s += '<path d="M-8,0 L8,0 L6,-11 L-6,-11Z" fill="#b8683a"/><path d="M0,-11 Q-15,-18 -11,-32 Q-3,-24 0,-11Z" fill="#5da668"/><path d="M0,-11 Q15,-18 11,-32 Q3,-24 0,-11Z" fill="#4f9a5d"/><path d="M0,-11 Q-4,-24 0,-36 Q4,-24 0,-11Z" fill="#6cb577"/>';
-  else if (id === "cactus") s += '<path d="M-8,0 L8,0 L6,-10 L-6,-10Z" fill="#b8683a"/><rect x="-5" y="-32" width="10" height="23" rx="5" fill="#4f9a5d"/><rect x="-12" y="-27" width="6" height="12" rx="3" fill="#4f9a5d"/><rect x="6" y="-24" width="6" height="10" rx="3" fill="#4f9a5d"/><circle cx="0" cy="-33" r="2.2" fill="#d67a9e"/>';
-  else if (id === "lamp-round") s += '<circle cx="0" cy="-30" r="15" fill="#ffd36e" opacity=".25"/><rect x="-1" y="-22" width="2" height="22" fill="#5b3a2a"/><ellipse cx="0" cy="-1" rx="7" ry="2.5" fill="#5b3a2a"/><circle cx="0" cy="-30" r="9" fill="#ffd36e"/>';
-  else if (id === "lamp-tall") s += '<circle cx="0" cy="-52" r="15" fill="#ffd36e" opacity=".22"/><rect x="-1" y="-48" width="2" height="48" fill="#5b3a2a"/><ellipse cx="0" cy="-1" rx="7" ry="2.5" fill="#5b3a2a"/><path d="M-8,-46 H8 L5,-58 H-5Z" fill="#f2a93b"/>';
-  else if (id === "stool") s += '<rect x="-9" y="-16" width="3" height="16" fill="#8a5f33"/><rect x="6" y="-16" width="3" height="16" fill="#8a5f33"/><ellipse cx="0" cy="-16" rx="12" ry="4.5" fill="#c79b63"/>';
-  else if (id === "crate") s += '<rect x="-13" y="-19" width="26" height="19" fill="#b8834a" stroke="#7a5530" stroke-width="1.5"/><path d="M-13,-10 H13 M-13,-19 L13,0 M13,-19 L-13,0" stroke="#7a5530" stroke-width="1" fill="none"/>';
-  else if (id === "rock") s += '<path d="M-14,0 L-9,-14 L0,-20 L10,-12 L14,0Z" fill="#8d8a99"/><path d="M0,-20 L10,-12 L14,0 L2,0Z" fill="#767386"/><circle cx="-3" cy="-9" r="2" fill="#7ee0e8"/><circle cx="5" cy="-5" r="1.4" fill="#7ee0e8"/>';
-  else if (id === "globe") s += '<rect x="-1" y="-12" width="2" height="12" fill="#5b3a2a"/><ellipse cx="0" cy="-1" rx="8" ry="2.5" fill="#5b3a2a"/><circle cx="0" cy="-22" r="11" fill="#4b86c7"/><path d="M-6,-26 Q-1,-30 3,-25 Q0,-20 -4,-18Z" fill="#5da668"/><path d="M3,-17 Q8,-18 8,-13 Q4,-11 3,-17Z" fill="#5da668"/>';
-  else if (id === "table") s += '<rect x="' + (-hw) + '" y="-26" width="' + (hw * 2) + '" height="6" rx="2" fill="#c79b63"/><rect x="' + (-hw + 3) + '" y="-20" width="4" height="20" fill="#8a5f33"/><rect x="' + (hw - 7) + '" y="-20" width="4" height="20" fill="#8a5f33"/>';
-  else if (id === "sofa") s += '<rect x="' + (-hw) + '" y="-28" width="' + (hw * 2) + '" height="18" rx="6" fill="#7f6fa8"/><rect x="' + (-hw + 6) + '" y="-15" width="' + (hw * 2 - 12) + '" height="13" rx="3" fill="#9a8ac2"/><rect x="' + (-hw) + '" y="-20" width="8" height="20" rx="3" fill="#6c5d94"/><rect x="' + (hw - 8) + '" y="-20" width="8" height="20" rx="3" fill="#6c5d94"/>';
-  else if (id === "fountain") s += '<ellipse cx="0" cy="-8" rx="' + hw + '" ry="11" fill="#b9b6c4"/><ellipse cx="0" cy="-10" rx="' + (hw - 4) + '" ry="8" fill="#7ec8e3"/><rect x="-3" y="-36" width="6" height="28" fill="#9a97a8"/><ellipse cx="0" cy="-36" rx="11" ry="3.5" fill="#b9b6c4"/><circle cx="-6" cy="-30" r="1.6" fill="#7ec8e3"/><circle cx="6" cy="-28" r="1.6" fill="#7ec8e3"/><circle cx="0" cy="-42" r="1.8" fill="#7ec8e3"/>';
-  return s + "</g>";
+// a floor piece in a footprint of w x d cells, its top corner at (0, 0); r = turned
+function roomArt(id, w, d, r) {
+  var s = roomTop(0.08, 0.08, w - 0.16, d - 0.16, 0, "#000", 0.16), cx = w / 2, cy = d / 2, i;
+  if (id === "fern") s += roomBox(0.3, 0.3, 0.4, 0.4, 0, 11, "#b8683a") + roomAt(cx, cy, 11, '<path d="M0,0 Q-16,-6 -12,-24 Q-3,-14 0,0Z" fill="#5da668"/><path d="M0,0 Q16,-6 12,-24 Q3,-14 0,0Z" fill="#4f9a5d"/><path d="M0,0 Q-4,-18 0,-32 Q4,-18 0,0Z" fill="#6cb577"/>');
+  else if (id === "cactus") s += roomBox(0.3, 0.3, 0.4, 0.4, 0, 10, "#b8683a") + roomAt(cx, cy, 10, '<rect x="-5" y="-26" width="10" height="26" rx="5" fill="#4f9a5d"/><rect x="-11" y="-20" width="6" height="12" rx="3" fill="#4f9a5d"/><rect x="5" y="-17" width="6" height="10" rx="3" fill="#4f9a5d"/><circle cx="0" cy="-27" r="2.4" fill="#d67a9e"/>');
+  else if (id === "lamp-round") s += roomBox(0.38, 0.38, 0.24, 0.24, 0, 3, "#5b3a2a") + roomBox(0.47, 0.47, 0.06, 0.06, 3, 20, "#5b3a2a") + roomAt(cx, cy, 28, '<circle r="16" fill="#ffd36e" opacity=".22"/><circle r="9" fill="#ffd36e"/>');
+  else if (id === "lamp-tall") s += roomBox(0.38, 0.38, 0.24, 0.24, 0, 3, "#5b3a2a") + roomBox(0.47, 0.47, 0.06, 0.06, 3, 46, "#5b3a2a") + roomAt(cx, cy, 50, '<circle cy="-6" r="17" fill="#ffd36e" opacity=".22"/><path d="M-9,0 H9 L6,-13 H-6Z" fill="#f2a93b"/>');
+  else if (id === "stool") {
+    s += roomBox(0.22, 0.22, 0.14, 0.14, 0, 10, "#8a5f33") + roomBox(0.64, 0.22, 0.14, 0.14, 0, 10, "#8a5f33") + roomBox(0.22, 0.64, 0.14, 0.14, 0, 10, "#8a5f33") + roomBox(0.64, 0.64, 0.14, 0.14, 0, 10, "#8a5f33");
+    s += roomBox(0.12, 0.12, 0.76, 0.76, 10, 5, "#c79b63");
+  } else if (id === "crate") s += roomBox(0.14, 0.14, 0.72, 0.72, 0, 17, "#b8834a") + '<path d="M' + roomPt(0.14, 0.86, 8.5) + "L" + roomPt(0.86, 0.86, 8.5) + "L" + roomPt(0.86, 0.14, 8.5) + '" stroke="#7a5530" stroke-width="1" fill="none"/>';
+  else if (id === "rock") s += roomBox(0.2, 0.22, 0.62, 0.5, 0, 9, "#8d8a99") + roomBox(0.32, 0.3, 0.34, 0.3, 9, 6, "#9d9aa9") + roomAt(cx, cy, 5, '<circle cx="-5" cy="3" r="2" fill="#7ee0e8"/><circle cx="7" cy="-1" r="1.5" fill="#7ee0e8"/>');
+  else if (id === "globe") s += roomBox(0.32, 0.32, 0.36, 0.36, 0, 3, "#5b3a2a") + roomBox(0.47, 0.47, 0.06, 0.06, 3, 9, "#5b3a2a") + roomAt(cx, cy, 23, '<circle r="11" fill="#4b86c7"/><path d="M-7,-5 Q-2,-9 3,-5 Q0,0 -4,2Z" fill="#5da668"/><path d="M3,2 Q8,1 8,6 Q4,8 3,2Z" fill="#5da668"/>');
+  else if (id === "table") {
+    var x1 = w - 0.22, y1 = d - 0.24;
+    s += roomBox(0.1, 0.12, 0.12, 0.12, 0, 18, "#8a5f33") + roomBox(x1, 0.12, 0.12, 0.12, 0, 18, "#8a5f33") + roomBox(0.1, y1, 0.12, 0.12, 0, 18, "#8a5f33") + roomBox(x1, y1, 0.12, 0.12, 0, 18, "#8a5f33");
+    s += roomBox(0.04, 0.06, w - 0.08, d - 0.12, 18, 5, "#c79b63");
+  } else if (id === "sofa") {
+    if (!r) { // the back leans on the far edge (y = 0)
+      s += roomBox(0, 0, w, 0.3, 0, 28, "#7f6fa8") + roomBox(0, 0.3, w, d - 0.3, 0, 12, "#9a8ac2") + roomBox(0, 0.3, 0.2, d - 0.3, 12, 8, "#6c5d94") + roomBox(w - 0.2, 0.3, 0.2, d - 0.3, 12, 8, "#6c5d94");
+    } else { // turned: the back leans on x = 0
+      s += roomBox(0, 0, 0.3, d, 0, 28, "#7f6fa8") + roomBox(0.3, 0, w - 0.3, d, 0, 12, "#9a8ac2") + roomBox(0.3, 0, w - 0.3, 0.2, 12, 8, "#6c5d94") + roomBox(0.3, d - 0.2, w - 0.3, 0.2, 12, 8, "#6c5d94");
+    }
+  } else if (id === "fountain") {
+    s += roomBox(0.04, 0.04, w - 0.08, d - 0.08, 0, 9, "#b9b6c4") + roomTop(0.2, 0.2, w - 0.4, d - 0.4, 9, "#7ec8e3", 1);
+    s += roomBox(cx - 0.12, cy - 0.12, 0.24, 0.24, 9, 24, "#9a97a8") + roomBox(cx - 0.36, cy - 0.36, 0.72, 0.72, 33, 4, "#b9b6c4");
+    s += roomAt(cx, cy, 40, '<circle cx="-6" cy="4" r="1.7" fill="#7ec8e3"/><circle cx="6" cy="5" r="1.7" fill="#7ec8e3"/><circle cx="0" cy="-5" r="1.9" fill="#7ec8e3"/>');
+  } else if (id === "palm") s += roomBox(0.3, 0.3, 0.4, 0.4, 0, 10, "#b8683a") + roomAt(cx, cy, 10, '<path d="M-1.5,0 Q-3,-16 0,-30 L2,-30 Q0,-16 1.5,0Z" fill="#8a5f33"/><path d="M0,-30 Q-12,-40 -22,-28 Q-10,-32 0,-30Z" fill="#4f9a5d"/><path d="M0,-30 Q12,-40 22,-28 Q10,-32 0,-30Z" fill="#5da668"/><path d="M0,-30 Q-6,-46 -16,-44 Q-8,-38 0,-30Z" fill="#6cb577"/><path d="M0,-30 Q6,-46 16,-44 Q8,-38 0,-30Z" fill="#4f9a5d"/><circle cx="0" cy="-29" r="2" fill="#8a5f33"/>');
+  else if (id === "candle") s += roomBox(0.32, 0.32, 0.36, 0.36, 0, 2, "#b9b6c4") + roomBox(0.44, 0.44, 0.12, 0.12, 2, 12, "#f1e2c0") + roomAt(cx, cy, 14, '<circle cy="-5" r="9" fill="#ffd36e" opacity=".25"/><path d="M0,-1 Q-3,-5 0,-9 Q3,-5 0,-1Z" fill="#ffb35c"/>');
+  else if (id === "books") s += roomBox(0.22, 0.24, 0.56, 0.5, 0, 5, "#b8483a") + roomBox(0.26, 0.28, 0.48, 0.42, 5, 4, "#4b86c7") + roomBox(0.3, 0.32, 0.4, 0.34, 9, 4, "#5da668");
+  else if (id === "vase") s += roomAt(cx, cy, 0, '<path d="M-6,0 Q-11,-9 -5,-19 L-3,-24 H3 L5,-19 Q11,-9 6,0Z" fill="#4b86c7"/><path d="M-3,-24 L-8,-36 M0,-24 L0,-40 M3,-24 L9,-34" stroke="#4f9a5d" stroke-width="1.3" fill="none"/><circle cx="-8" cy="-37" r="3" fill="#d67a9e"/><circle cx="0" cy="-41" r="3" fill="#f2a93b"/><circle cx="9" cy="-35" r="3" fill="#d67a9e"/>');
+  else if (id === "radio") s += roomBox(0.18, 0.28, 0.64, 0.44, 0, 13, "#8a5f33") + roomAt(0.5, 0.72, 6.5, '<ellipse rx="5" ry="3.6" fill="#d6bc92"/>') + roomAt(cx, cy, 13, '<path d="M4,0 L11,-15" stroke="#444" stroke-width="1.2"/><circle cx="11" cy="-15" r="1.4" fill="#444"/>');
+  else if (id === "basket") s += roomBox(0.2, 0.2, 0.6, 0.6, 0, 10, "#c79b63") + roomTop(0.27, 0.27, 0.46, 0.46, 10, "#7a5530", 1) + roomAt(cx, cy, 10, '<path d="M-10,0 Q0,-16 10,0" stroke="#a87b42" stroke-width="2.2" fill="none"/>');
+  else if (id === "anvil") s += roomBox(0.3, 0.3, 0.4, 0.4, 0, 5, "#4a4a55") + roomBox(0.36, 0.38, 0.28, 0.24, 5, 4, "#5c5c6a") + roomBox(0.14, 0.3, 0.72, 0.4, 9, 6, "#767684");
+  else if (id === "lantern") s += roomBox(0.38, 0.38, 0.24, 0.24, 0, 2, "#5b3a2a") + roomBox(0.47, 0.47, 0.06, 0.06, 2, 12, "#5b3a2a") + roomBox(0.36, 0.36, 0.28, 0.28, 14, 11, "#f2a93b") + roomAt(cx, cy, 19, '<circle r="14" fill="#ffd36e" opacity=".25"/>');
+  else if (id === "bed") {
+    if (!r) s += roomBox(0, 0, 0.14, d, 0, 24, "#8a5f33") + roomBox(0.14, 0.04, w - 0.18, d - 0.08, 0, 8, "#a87b42") + roomBox(0.18, 0.1, w - 0.26, d - 0.2, 8, 5, "#f1e2c0") + roomBox(0.24, 0.16, 0.3, d - 0.32, 13, 3, "#ffffff") + roomBox(0.6, 0.1, w - 0.72, d - 0.2, 13, 2, "#4b86c7");
+    else s += roomBox(0, 0, w, 0.14, 0, 24, "#8a5f33") + roomBox(0.04, 0.14, w - 0.08, d - 0.18, 0, 8, "#a87b42") + roomBox(0.1, 0.18, w - 0.2, d - 0.26, 8, 5, "#f1e2c0") + roomBox(0.16, 0.24, w - 0.32, 0.3, 13, 3, "#ffffff") + roomBox(0.1, 0.6, w - 0.2, d - 0.72, 13, 2, "#4b86c7");
+  } else if (id === "bookshelf") {
+    var cols = ["#b8483a", "#4b86c7", "#5da668", "#f2a93b", "#7f6fa8", "#d67a9e"], nb, j, k, run;
+    if (!r) { // the back leans on y = 0, the books face the front
+      s += roomBox(0, 0, w, d - 0.14, 0, 46, "#8a5f33");
+      nb = Math.round(w * 3.5); run = (w - 0.2) / nb;
+      for (j = 0; j < nb; j++) for (k = 0; k < 3; k++) s += roomBox(0.1 + j * run, d - 0.16, run * 0.8, 0.16, 4 + k * 14, 9, cols[(j + k * 2) % 6]);
+    } else {
+      s += roomBox(0, 0, w - 0.14, d, 0, 46, "#8a5f33");
+      nb = Math.round(d * 3.5); run = (d - 0.2) / nb;
+      for (j = 0; j < nb; j++) for (k = 0; k < 3; k++) s += roomBox(w - 0.16, 0.1 + j * run, 0.16, run * 0.8, 4 + k * 14, 9, cols[(j + k * 2) % 6]);
+    }
+  } else if (id === "workbench") {
+    var bx = w - 0.22, by = d - 0.24;
+    s += roomBox(0.1, 0.12, 0.12, 0.12, 0, 16, "#6a4a2a") + roomBox(bx, 0.12, 0.12, 0.12, 0, 16, "#6a4a2a") + roomBox(0.1, by, 0.12, 0.12, 0, 16, "#6a4a2a") + roomBox(bx, by, 0.12, 0.12, 0, 16, "#6a4a2a");
+    s += roomBox(0.26, 0.22, w - 0.52, d - 0.5, 5, 2, "#8a5f33") + roomBox(0.04, 0.06, w - 0.08, d - 0.12, 16, 5, "#a87b42");
+    s += roomBox(w - 0.5, 0.2, 0.28, 0.28, 21, 6, "#4a4a55") + roomBox(0.3, 0.3, 0.4, 0.12, 21, 2, "#c0c0c8");
+  } else if (id === "aquarium") {
+    s += roomBox(0.05, 0.1, w - 0.1, d - 0.2, 0, 12, "#5b3a2a") + roomBox(0.1, 0.15, w - 0.2, d - 0.3, 12, 20, "#8fd3ea") + roomTop(0.14, 0.19, w - 0.28, d - 0.38, 32, "#bfeaf6", 1);
+    s += roomAt(cx, cy, 22, '<ellipse cx="-8" cy="0" rx="4" ry="2.2" fill="#f2a93b"/><path d="M-12,0 L-16,-3 L-16,3Z" fill="#f2a93b"/><ellipse cx="7" cy="-4" rx="3.5" ry="2" fill="#d67a9e"/><path d="M10.5,-4 L14,-6.5 L14,-1.5Z" fill="#d67a9e"/><path d="M0,9 L-2,3 M3,9 L3,4" stroke="#4f9a5d" stroke-width="1.6"/>');
+  } else if (id === "planter") {
+    var flowers = ["#d67a9e", "#f2a93b", "#b8483a"], px, py;
+    s += roomBox(0.04, 0.1, w - 0.08, d - 0.2, 0, 10, "#8a5f33") + roomTop(0.1, 0.16, w - 0.2, d - 0.32, 10, "#5b3a2a", 1);
+    for (i = 0; i < 3; i++) {
+      px = w >= d ? 0.4 + i * (w - 0.8) / 2 : w / 2;
+      py = w >= d ? d / 2 : 0.4 + i * (d - 0.8) / 2;
+      s += roomAt(px, py, 10, '<path d="M0,0 Q-9,-4 -7,-14 Q-2,-8 0,0Z" fill="#5da668"/><path d="M0,0 Q9,-4 7,-14 Q2,-8 0,0Z" fill="#4f9a5d"/><path d="M0,0 Q-3,-12 0,-20 Q3,-12 0,0Z" fill="#6cb577"/><circle cx="0" cy="-21" r="2.6" fill="' + flowers[i] + '"/>');
+    }
+  }
+  return s;
 }
 function roomSvg(L, edit) {
-  var S = roomSt, slots = [20, 62, 104, 216, 258, 300];
-  var s = '<svg class="room-svg" viewBox="0 0 320 250" role="img" aria-label="Room">' + roomSurface("wall", L.wall) + roomSurface("floor", L.floor) + roomWindow(L.window);
-  var n, x, y;
-  if (edit) {
-    for (n = 0; n < 6; n++) s += '<rect class="room-cell" data-room="slot:' + n + '" x="' + (slots[n] - 17) + '" y="18" width="34" height="56" rx="3"/>';
-    for (y = 0; y < 6; y++) for (x = 0; x < 8; x++) s += '<rect class="room-cell" data-room="cell:' + x + ":" + y + '" x="' + (x * 40) + '" y="' + (100 + y * 25) + '" width="40" height="25"/>';
-  }
-  (L.hangings || []).forEach(function (hg) {
-    s += "<g" + (edit ? ' data-room="hang:' + hg.id + '"' : "") + ' transform="translate(' + slots[hg.slot] + ',22)">' + roomHang(hg.id) + (edit && S.pick === hg.id ? '<rect class="room-sel" x="-18" y="-4" width="36" height="56" rx="3"/>' : "") + "</g>";
+  var S = roomSt, g = roomGeo(S.data.grid.cols), n = g.n, x, y, k;
+  var Z = [1, 1.6, 2.4];
+  var LS = [28, 68, 220, 260], RS = [36, 108, 180, 252]; // hanging places along the wall; 0-3 on the left wall, 4-7 on the right
+  var s = '<svg class="room-svg" style="width:' + Math.round(Z[S.zoom] * 100) + '%" viewBox="0 0 ' + g.vw + " " + g.vh + '" role="img" aria-label="Room">';
+  s += roomWall("left", L.wall, g) + roomWall("right", L.wall, g) + roomFloor(L.floor, g);
+  // the two walls: window, places and hangings
+  ["left", "right"].forEach(function (side) {
+    var us = side === "left" ? LS : RS, base = side === "left" ? 0 : 4, flip = side === "left" ? " scale(-1,1)" : "";
+    s += '<g transform="' + roomWallTf(side, g) + '">';
+    if (side === "left") s += roomWindow(L.window);
+    if (edit) us.forEach(function (u, i) { s += '<rect class="room-cell" data-room="slot:' + (base + i) + '" x="' + (u - 17) + '" y="20" width="34" height="62" rx="3"/>'; });
+    (L.hangings || []).forEach(function (hg) {
+      if (hg.slot < base || hg.slot >= base + 4) return;
+      s += "<g" + (edit ? ' data-room="hang:' + hg.id + '"' : "") + ' transform="translate(' + us[hg.slot - base] + ',24)' + flip + '">' + roomHang(hg.id) + (edit && S.pick === hg.id ? '<rect class="room-sel" x="-18" y="-6" width="36" height="62" rx="3"/>' : "") + "</g>";
+    });
+    s += "</g>";
   });
+  if (edit) {
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+      s += '<polygon class="room-cell" data-room="cell:' + x + ":" + y + '" points="' + [roomXY(g, x, y, 0), roomXY(g, x + 1, y, 0), roomXY(g, x + 1, y + 1, 0), roomXY(g, x, y + 1, 0)].join(" ") + '"/>';
+    }
+  }
   var list = [];
   (L.items || []).forEach(function (it) {
     var pc = roomPiece(it.id);
     if (pc) list.push({ it: it, d: roomDims(pc, it.r) });
   });
-  list.sort(function (a, b) { return (a.it.y + a.d.h) - (b.it.y + b.d.h) || a.it.x - b.it.x; });
+  // pieces further back are drawn first
+  list.sort(function (a, b) { return (a.it.x + a.d.w + a.it.y + a.d.h) - (b.it.x + b.d.w + b.it.y + b.d.h) || a.it.x - b.it.x; });
   list.forEach(function (o) {
-    var it = o.it, px = o.d.w * 40, py = o.d.h * 25;
-    s += "<g" + (edit ? ' data-room="item:' + it.id + '"' : "") + ' transform="translate(' + (it.x * 40) + "," + (100 + (it.y + o.d.h) * 25) + ')">' + roomArt(it.id, px) + (edit && S.pick === it.id ? '<rect class="room-sel" x="1" y="' + (1 - py) + '" width="' + (px - 2) + '" height="' + (py - 2) + '" rx="3"/>' : "") + "</g>";
+    var it = o.it, w = o.d.w, d = o.d.h;
+    s += "<g" + (edit ? ' data-room="item:' + it.id + '"' : "") + ' transform="translate(' + roomXY(g, it.x, it.y, 0) + ')">' + roomArt(it.id, w, d, it.r);
+    if (edit && S.pick === it.id) s += '<polygon class="room-sel" points="' + [roomPt(0, 0, 0), roomPt(w, 0, 0), roomPt(w, d, 0), roomPt(0, d, 0)].join(" ") + '"/>';
+    s += "</g>";
   });
   return s + "</svg>";
 }
 function roomPreview(p) {
-  if (p.cat === "floor") return '<svg viewBox="0 100 320 150" aria-hidden="true">' + roomSurface("floor", p.id) + "</svg>";
-  if (p.cat === "wall") return '<svg viewBox="0 0 320 100" aria-hidden="true">' + roomSurface("wall", p.id) + "</svg>";
-  if (p.cat === "window") return '<svg viewBox="100 0 120 100" aria-hidden="true">' + roomSurface("wall", "wall-sand") + roomWindow(p.id) + "</svg>";
+  var pal = roomPal(p.id);
+  if (p.cat === "floor") return '<svg viewBox="0 0 100 56" aria-hidden="true"><polygon points="50,3 97,28 50,53 3,28" fill="' + pal[0] + '" stroke="' + pal[1] + '" stroke-width="3"/><path d="M26,15 L74,41 M74,15 L26,41" stroke="' + pal[1] + '" stroke-width="1.5" opacity=".7"/></svg>';
+  if (p.cat === "wall") return '<svg viewBox="0 0 100 64" aria-hidden="true"><rect width="100" height="64" fill="' + pal[0] + '"/><rect y="52" width="100" height="12" fill="' + pal[1] + '"/><path d="M33,0 V52 M66,0 V52" stroke="' + pal[1] + '" opacity=".5"/></svg>';
+  if (p.cat === "window") return '<svg viewBox="84 8 120 104" aria-hidden="true"><rect x="84" y="8" width="120" height="104" fill="#e6cfa8"/>' + roomWindow(p.id) + "</svg>";
   if (p.cat === "hanging") return '<svg viewBox="-20 -4 40 60" aria-hidden="true">' + roomHang(p.id) + "</svg>";
-  var w = (p.w || 1) * 40;
-  return '<svg viewBox="-4 -62 ' + (w + 8) + ' 68" aria-hidden="true">' + roomArt(p.id, w) + "</svg>";
+  var w = p.w || 1, d = p.h || 1;
+  return '<svg viewBox="' + (-d * 24 - 4) + " -66 " + ((w + d) * 24 + 8) + " " + ((w + d) * 12 + 72) + '" aria-hidden="true">' + roomArt(p.id, w, d, 0) + "</svg>";
 }
 function roomTray(L) {
   var S = roomSt, tabs = [["floor", "Floors"], ["wall", "Walls"], ["window", "Views"], ["furn", "Furniture"], ["hang", "Hangings"]];
@@ -21003,6 +21141,7 @@ function roomTap(a) {
   var S = roomSt, p = String(a).split(":"), k = p[0], pc, i;
   if (k === "open") { switchView("room"); return; }
   if (!S.data) return;
+  if (k === "zoom") { S.zoom = Math.max(0, Math.min(2, S.zoom + (p[1] === "in" ? 1 : -1))); roomRedraw(); return; }
   if (k === "edit") { S.edit = true; S.draft = JSON.parse(JSON.stringify(S.data.layout)); S.pick = ""; roomRedraw(); return; }
   if (k === "cancel") { S.edit = false; S.draft = null; S.pick = ""; roomRedraw(); return; }
   if (!S.edit || !S.draft) return;
@@ -21038,10 +21177,10 @@ function roomTap(a) {
     if (!roomFit(S.draft, pc, cur.x, cur.y, cur.r ? 0 : 1, pc.id)) { toast(trStr("Doesn't fit there")); return; }
     cur.r = cur.r ? 0 : 1;
   } else if (k === "cell" && (pc.cat === "small" || pc.cat === "large")) {
-    var old = null, x = +p[1], y = +p[2];
+    var old = null, x = +p[1], y = +p[2], gr = S.data.grid;
     S.draft.items.forEach(function (o) { if (o.id === pc.id) old = o; });
     var r = old ? old.r : 0, d = roomDims(pc, r);
-    x = Math.min(x, 8 - d.w); y = Math.min(y, 6 - d.h);
+    x = Math.min(x, gr.cols - d.w); y = Math.min(y, gr.rows - d.h);
     if (!roomFit(S.draft, pc, x, y, r, pc.id)) { toast(trStr("Doesn't fit there")); return; }
     S.draft.items = S.draft.items.filter(function (o) { return o.id !== pc.id; });
     S.draft.items.push({ id: pc.id, x: x, y: y, r: r });
