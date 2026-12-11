@@ -205,3 +205,25 @@ describe('room isometric drawing', () => {
     assert.ok(svg.includes('translate(108,24)'), 'right wall, place 5');
   });
 });
+
+describe('room art coverage', () => {
+  test('every piece has its own drawing', () => {
+    const out = splitLazy(main[1]);
+    const ctx = { console, JSON, Math, String, Array, Object, parseInt, document: { getElementById: () => ({}), createElement: () => ({}), head: { appendChild() {} } },
+      esc: (t) => String(t), trStr: (t) => t, toast() {}, view: 'room', data: {}, renderColony() {}, switchView() {}, post() {}, fetch: () => Promise.resolve({ json: () => ({}) }) };
+    ctx.window = ctx;
+    require('node:vm').runInNewContext('var roomSt = { data: null, edit: false, tab: "floor", pick: "", draft: null, zoom: 0 };\n' + out.chunks.room + '\nthis.roomSt = roomSt;', ctx);
+    const seen = new Map();
+    for (const p of room.PIECES) {
+      let art;
+      if (p.cat === 'small' || p.cat === 'large') {
+        art = ctx.roomArt(p.id, p.w || 1, p.h || 1, 0);
+        assert.ok((art.match(/<polygon|<path|<circle|<ellipse|<rect/g) || []).length > 3, p.id + ' draws only its shadow');
+      } else if (p.cat === 'hanging') art = ctx.roomHang(p.id);
+      else if (p.cat === 'window') art = ctx.roomWindow(p.id);
+      else { art = ctx.roomPal(p.id).join(); if (p.id !== 'floor-clay') assert.notStrictEqual(art, ctx.roomPal('nope').join(), p.id + ' has no colours'); }
+      if (seen.has(art)) assert.fail(p.id + ' looks the same as ' + seen.get(art));
+      seen.set(art, p.id);
+    }
+  });
+});

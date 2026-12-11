@@ -6353,6 +6353,30 @@ function trHtml(h) {
 // GTR: English text (numbers written as #) -> [de, it, fr, tr, es]
 var GTR = {
 /*GTR*/
+"Brick floor": ["Ziegelboden", "Pavimento di mattoni", "Sol en brique", "Tuğla zemin", "Suelo de ladrillo", "Кирпичный пол", "Sàn gạch", "Piso de tijolo", "Lantai bata", "Podłoga z cegły", "Cihlová podlaha", "Tehlová podlaha"],
+"Ice floor": ["Eisboden", "Pavimento di ghiaccio", "Sol de glace", "Buz zemin", "Suelo de hielo", "Ледяной пол", "Sàn băng", "Piso de gelo", "Lantai es", "Lodowa podłoga", "Ledová podlaha", "Ľadová podlaha"],
+"Night floor": ["Nachtboden", "Pavimento notturno", "Sol de nuit", "Gece zemini", "Suelo nocturno", "Ночной пол", "Sàn đêm", "Piso noturno", "Lantai malam", "Nocna podłoga", "Noční podlaha", "Nočná podlaha"],
+"Ocean wall": ["Meereswand", "Parete oceano", "Mur océan", "Okyanus duvarı", "Pared océano", "Океанская стена", "Tường đại dương", "Parede oceano", "Dinding samudra", "Oceaniczna ściana", "Oceánová stěna", "Oceánová stena"],
+"Plum wall": ["Pflaumenwand", "Parete prugna", "Mur prune", "Erik duvar", "Pared ciruela", "Сливовая стена", "Tường mận", "Parede ameixa", "Dinding plum", "Śliwkowa ściana", "Švestková stěna", "Slivková stena"],
+"Stone wall": ["Steinwand", "Parete di pietra", "Mur de pierre", "Taş duvar", "Pared de piedra", "Каменная стена", "Tường đá", "Parede de pedra", "Dinding batu", "Kamienna ściana", "Kamenná stěna", "Kamenná stena"],
+"Dusk view": ["Abendaussicht", "Vista al tramonto", "Vue du crépuscule", "Akşam manzarası", "Vista del atardecer", "Вид на закат", "Cảnh hoàng hôn", "Vista do entardecer", "Pemandangan senja", "Widok o zmierzchu", "Výhled za soumraku", "Výhľad za súmraku"],
+"Snow view": ["Schneeaussicht", "Vista innevata", "Vue enneigée", "Karlı manzara", "Vista nevada", "Вид на снег", "Cảnh tuyết", "Vista nevada", "Pemandangan salju", "Widok na śnieg", "Zasněžený výhled", "Zasnežený výhľad"],
+"Palm": ["Palme", "Palma", "Palmier", "Palmiye", "Palmera", "Пальма", "Cây cọ", "Palmeira", "Palem", "Palma", "Palma", "Palma"],
+"Candle": ["Kerze", "Candela", "Bougie", "Mum", "Vela", "Свеча", "Nến", "Vela", "Lilin", "Świeca", "Svíčka", "Sviečka"],
+"Book stack": ["Bücherstapel", "Pila di libri", "Pile de livres", "Kitap yığını", "Pila de libros", "Стопка книг", "Chồng sách", "Pilha de livros", "Tumpukan buku", "Stos książek", "Hromada knih", "Kôpka kníh"],
+"Vase": ["Vase", "Vaso", "Vase", "Vazo", "Jarrón", "Ваза", "Bình hoa", "Vaso", "Vas", "Wazon", "Váza", "Váza"],
+"Radio": ["Radio", "Radio", "Radio", "Radyo", "Radio", "Радио", "Radio", "Rádio", "Radio", "Radio", "Rádio", "Rádio"],
+"Basket": ["Korb", "Cesto", "Panier", "Sepet", "Cesta", "Корзина", "Giỏ", "Cesto", "Keranjang", "Kosz", "Koš", "Kôš"],
+"Anvil": ["Amboss", "Incudine", "Enclume", "Örs", "Yunque", "Наковальня", "Cái đe", "Bigorna", "Landasan", "Kowadło", "Kovadlina", "Nákova"],
+"Lantern": ["Laterne", "Lanterna", "Lanterne", "Fener", "Linterna", "Фонарь", "Đèn lồng", "Lanterna", "Lentera", "Latarnia", "Lucerna", "Lucerna"],
+"Bed": ["Bett", "Letto", "Lit", "Yatak", "Cama", "Кровать", "Giường", "Cama", "Tempat tidur", "Łóżko", "Postel", "Posteľ"],
+"Bookshelf": ["Bücherregal", "Libreria", "Bibliothèque", "Kitaplık", "Estantería", "Книжный шкаф", "Kệ sách", "Estante", "Rak buku", "Regał na książki", "Knihovna", "Knižnica"],
+"Workbench": ["Werkbank", "Banco da lavoro", "Établi", "Tezgâh", "Banco de trabajo", "Верстак", "Bàn thợ", "Bancada", "Meja kerja", "Warsztat", "Dílenský stůl", "Dielenský stôl"],
+"Aquarium": ["Aquarium", "Acquario", "Aquarium", "Akvaryum", "Acuario", "Аквариум", "Bể cá", "Aquário", "Akuarium", "Akwarium", "Akvárium", "Akvárium"],
+"Planter": ["Pflanzkasten", "Fioriera", "Jardinière", "Saksı", "Jardinera", "Кашпо", "Chậu cây dài", "Jardineira", "Pot tanaman", "Donica", "Truhlík", "Truhlík"],
+"Wall clock": ["Wanduhr", "Orologio da parete", "Horloge murale", "Duvar saati", "Reloj de pared", "Настенные часы", "Đồng hồ treo tường", "Relógio de parede", "Jam dinding", "Zegar ścienny", "Nástěnné hodiny", "Nástenné hodiny"],
+"Wall map": ["Wandkarte", "Mappa da parete", "Carte murale", "Duvar haritası", "Mapa de pared", "Настенная карта", "Bản đồ treo tường", "Mapa de parede", "Peta dinding", "Mapa ścienna", "Nástěnná mapa", "Nástenná mapa"],
+"Garland": ["Girlande", "Ghirlanda", "Guirlande", "Girlant", "Guirnalda", "Гирлянда", "Dây cờ", "Guirlanda", "Untaian hiasan", "Girlanda", "Girlanda", "Girlanda"],
 "Room": ["Zimmer", "Stanza", "Pièce", "Oda", "Habitación", "Комната", "Phòng", "Quarto", "Ruangan", "Pokój", "Pokoj", "Izba"],
 "Edit": ["Bearbeiten", "Modifica", "Modifier", "Düzenle", "Editar", "Изменить", "Sửa", "Editar", "Ubah", "Edytuj", "Upravit", "Upraviť"],
 "Done": ["Fertig", "Fatto", "Terminé", "Bitti", "Listo", "Готово", "Xong", "Concluído", "Selesai", "Gotowe", "Hotovo", "Hotovo"],
@@ -20912,7 +20936,9 @@ function roomSheet() {
 function roomPal(id) {
   return {
     "floor-clay": ["#c98b62", "#b57750"], "floor-dust": ["#d9c3a0", "#c4ab86"], "floor-slate": ["#7d8795", "#6a7482"], "floor-moss": ["#7f9a63", "#6c874f"],
-    "wall-sand": ["#e6cfa8", "#d6bc92"], "wall-rust": ["#b8644a", "#a35640"], "wall-dusk": ["#6f6a8f", "#5f5a7e"], "wall-mint": ["#a9cdb8", "#93b9a2"]
+    "floor-brick": ["#a8553f", "#8f4632"], "floor-ice": ["#bcd8e6", "#a3c3d3"], "floor-night": ["#3b3f5c", "#2f3350"],
+    "wall-sand": ["#e6cfa8", "#d6bc92"], "wall-rust": ["#b8644a", "#a35640"], "wall-dusk": ["#6f6a8f", "#5f5a7e"], "wall-mint": ["#a9cdb8", "#93b9a2"],
+    "wall-ocean": ["#6b9bb8", "#5a88a4"], "wall-plum": ["#8a5a7a", "#784a69"], "wall-stone": ["#a3a3ab", "#8e8e97"]
   }[id] || ["#c98b62", "#b57750"];
 }
 function roomShade(hex, f) {
@@ -20956,17 +20982,26 @@ function roomFloor(id, g) {
 }
 // the window, in wall drawing (u, y)
 function roomWindow(id) {
-  var night = id === "window-night";
-  var s = '<rect x="100" y="20" width="88" height="76" rx="3" fill="#5b3a2a"/><rect x="107" y="27" width="74" height="62" fill="' + (night ? "#1e2a4a" : "#f7c59a") + '"/>';
-  if (night) s += '<circle cx="164" cy="42" r="8" fill="#f4ecc8"/><circle cx="120" cy="38" r="1.3" fill="#fff"/><circle cx="134" cy="50" r="1.1" fill="#fff"/><circle cx="150" cy="35" r="1.1" fill="#fff"/><circle cx="125" cy="58" r="1.1" fill="#fff"/>';
+  var v = { "window-night": ["#1e2a4a", "#2d3b5e"], "window-dusk": ["#d98a6c", "#5a3f6b"], "window-snow": ["#cfe3ee", "#f4f8fb"] }[id] || ["#f7c59a", "#c98b62"];
+  var s = '<rect x="100" y="20" width="88" height="76" rx="3" fill="#5b3a2a"/><rect x="107" y="27" width="74" height="62" fill="' + v[0] + '"/>';
+  if (id === "window-night") s += '<circle cx="164" cy="42" r="8" fill="#f4ecc8"/><circle cx="120" cy="38" r="1.3" fill="#fff"/><circle cx="134" cy="50" r="1.1" fill="#fff"/><circle cx="150" cy="35" r="1.1" fill="#fff"/><circle cx="125" cy="58" r="1.1" fill="#fff"/>';
+  else if (id === "window-dusk") s += '<rect x="107" y="27" width="74" height="16" fill="#b86f9a" opacity=".55"/><circle cx="150" cy="72" r="13" fill="#ffb35c"/>';
+  else if (id === "window-snow") s += '<circle cx="118" cy="36" r="1.5" fill="#fff"/><circle cx="135" cy="46" r="1.5" fill="#fff"/><circle cx="156" cy="34" r="1.5" fill="#fff"/><circle cx="170" cy="50" r="1.5" fill="#fff"/><circle cx="126" cy="60" r="1.5" fill="#fff"/>';
   else s += '<circle cx="130" cy="68" r="13" fill="#ffd36e"/>';
-  s += '<path d="M107,89 L107,72 Q124,62 142,72 Q162,60 181,74 L181,89Z" fill="' + (night ? "#2d3b5e" : "#c98b62") + '"/>';
+  s += '<path d="M107,89 L107,72 Q124,62 142,72 Q162,60 181,74 L181,89Z" fill="' + v[1] + '"/>';
+  if (id === "window-snow") s += '<path d="M118,80 L126,60 L134,80Z" fill="#3f6b4a"/><path d="M150,82 L159,58 L168,82Z" fill="#3f6b4a"/>';
   return s + '<rect x="142" y="27" width="3" height="62" fill="#5b3a2a"/><rect x="107" y="56" width="74" height="3" fill="#5b3a2a"/><rect x="95" y="96" width="98" height="6" rx="2" fill="#7a5530"/>';
 }
 // a wall hanging, drawn around x = 0 and from y = 0 down
 function roomHang(id) {
   if (id === "banner") return '<rect x="-14" y="-2" width="28" height="3" rx="1.5" fill="#5b3a2a"/><path d="M-12,1 H12 V44 L0,36 L-12,44Z" fill="#b8483a"/><circle cx="0" cy="16" r="5" fill="#ffd36e"/>';
   if (id === "frame") return '<rect x="-15" y="4" width="30" height="26" rx="2" fill="#5b3a2a"/><rect x="-12" y="7" width="24" height="20" fill="#f1e2c0"/><path d="M-12,27 L-4,15 L2,22 L7,13 L12,27Z" fill="#7f9a63"/><circle cx="6" cy="12" r="3" fill="#f2a93b"/>';
+  if (id === "clock") return '<circle cx="0" cy="18" r="13" fill="#5b3a2a"/><circle cx="0" cy="18" r="10.5" fill="#f1e2c0"/><path d="M0,18 V11 M0,18 L5,21" stroke="#3a2a22" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="18" r="1.4" fill="#3a2a22"/>';
+  if (id === "wallmap") return '<rect x="-17" y="2" width="34" height="3" rx="1.5" fill="#7a5530"/><rect x="-15" y="5" width="30" height="24" fill="#e6cfa8"/><rect x="-17" y="29" width="34" height="3" rx="1.5" fill="#7a5530"/><path d="M-12,25 L-8,19 L-4,25Z" fill="#7f9a63"/><path d="M-10,22 Q-4,10 2,18 T11,10" stroke="#b8483a" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/><path d="M9,8 L13,12 M13,8 L9,12" stroke="#b8483a" stroke-width="1.6"/>';
+  if (id === "garland") {
+    var pts = [[-14.4, 4.9, "#b8483a"], [-7.2, 8.7, "#f2a93b"], [0, 10, "#4b86c7"], [7.2, 8.7, "#5da668"], [14.4, 4.9, "#d67a9e"]];
+    return '<path d="M-18,2 Q0,18 18,2" stroke="#5b3a2a" stroke-width="1.3" fill="none"/>' + pts.map(function (q) { return '<path d="M' + (q[0] - 3.5) + "," + q[1] + " L" + (q[0] + 3.5) + "," + q[1] + " L" + q[0] + "," + (q[1] + 9) + 'Z" fill="' + q[2] + '"/>'; }).join("");
+  }
   return '<rect x="-16" y="2" width="32" height="30" rx="2" fill="#5b3a2a"/><rect x="-13" y="5" width="26" height="24" fill="#243050"/><path d="M-8,24 L-2,12 L4,20 L9,9" stroke="#f4ecc8" stroke-width="1" fill="none"/><circle cx="-8" cy="24" r="1.6" fill="#f4ecc8"/><circle cx="-2" cy="12" r="1.6" fill="#f4ecc8"/><circle cx="4" cy="20" r="1.6" fill="#f4ecc8"/><circle cx="9" cy="9" r="1.6" fill="#f4ecc8"/>';
 }
 // a floor piece in a footprint of w x d cells, its top corner at (0, 0); r = turned
@@ -20996,6 +21031,44 @@ function roomArt(id, w, d, r) {
     s += roomBox(0.04, 0.04, w - 0.08, d - 0.08, 0, 9, "#b9b6c4") + roomTop(0.2, 0.2, w - 0.4, d - 0.4, 9, "#7ec8e3", 1);
     s += roomBox(cx - 0.12, cy - 0.12, 0.24, 0.24, 9, 24, "#9a97a8") + roomBox(cx - 0.36, cy - 0.36, 0.72, 0.72, 33, 4, "#b9b6c4");
     s += roomAt(cx, cy, 40, '<circle cx="-6" cy="4" r="1.7" fill="#7ec8e3"/><circle cx="6" cy="5" r="1.7" fill="#7ec8e3"/><circle cx="0" cy="-5" r="1.9" fill="#7ec8e3"/>');
+  } else if (id === "palm") s += roomBox(0.3, 0.3, 0.4, 0.4, 0, 10, "#b8683a") + roomAt(cx, cy, 10, '<path d="M-1.5,0 Q-3,-16 0,-30 L2,-30 Q0,-16 1.5,0Z" fill="#8a5f33"/><path d="M0,-30 Q-12,-40 -22,-28 Q-10,-32 0,-30Z" fill="#4f9a5d"/><path d="M0,-30 Q12,-40 22,-28 Q10,-32 0,-30Z" fill="#5da668"/><path d="M0,-30 Q-6,-46 -16,-44 Q-8,-38 0,-30Z" fill="#6cb577"/><path d="M0,-30 Q6,-46 16,-44 Q8,-38 0,-30Z" fill="#4f9a5d"/><circle cx="0" cy="-29" r="2" fill="#8a5f33"/>');
+  else if (id === "candle") s += roomBox(0.32, 0.32, 0.36, 0.36, 0, 2, "#b9b6c4") + roomBox(0.44, 0.44, 0.12, 0.12, 2, 12, "#f1e2c0") + roomAt(cx, cy, 14, '<circle cy="-5" r="9" fill="#ffd36e" opacity=".25"/><path d="M0,-1 Q-3,-5 0,-9 Q3,-5 0,-1Z" fill="#ffb35c"/>');
+  else if (id === "books") s += roomBox(0.22, 0.24, 0.56, 0.5, 0, 5, "#b8483a") + roomBox(0.26, 0.28, 0.48, 0.42, 5, 4, "#4b86c7") + roomBox(0.3, 0.32, 0.4, 0.34, 9, 4, "#5da668");
+  else if (id === "vase") s += roomAt(cx, cy, 0, '<path d="M-6,0 Q-11,-9 -5,-19 L-3,-24 H3 L5,-19 Q11,-9 6,0Z" fill="#4b86c7"/><path d="M-3,-24 L-8,-36 M0,-24 L0,-40 M3,-24 L9,-34" stroke="#4f9a5d" stroke-width="1.3" fill="none"/><circle cx="-8" cy="-37" r="3" fill="#d67a9e"/><circle cx="0" cy="-41" r="3" fill="#f2a93b"/><circle cx="9" cy="-35" r="3" fill="#d67a9e"/>');
+  else if (id === "radio") s += roomBox(0.18, 0.28, 0.64, 0.44, 0, 13, "#8a5f33") + roomAt(0.5, 0.72, 6.5, '<ellipse rx="5" ry="3.6" fill="#d6bc92"/>') + roomAt(cx, cy, 13, '<path d="M4,0 L11,-15" stroke="#444" stroke-width="1.2"/><circle cx="11" cy="-15" r="1.4" fill="#444"/>');
+  else if (id === "basket") s += roomBox(0.2, 0.2, 0.6, 0.6, 0, 10, "#c79b63") + roomTop(0.27, 0.27, 0.46, 0.46, 10, "#7a5530", 1) + roomAt(cx, cy, 10, '<path d="M-10,0 Q0,-16 10,0" stroke="#a87b42" stroke-width="2.2" fill="none"/>');
+  else if (id === "anvil") s += roomBox(0.3, 0.3, 0.4, 0.4, 0, 5, "#4a4a55") + roomBox(0.36, 0.38, 0.28, 0.24, 5, 4, "#5c5c6a") + roomBox(0.14, 0.3, 0.72, 0.4, 9, 6, "#767684");
+  else if (id === "lantern") s += roomBox(0.38, 0.38, 0.24, 0.24, 0, 2, "#5b3a2a") + roomBox(0.47, 0.47, 0.06, 0.06, 2, 12, "#5b3a2a") + roomBox(0.36, 0.36, 0.28, 0.28, 14, 11, "#f2a93b") + roomAt(cx, cy, 19, '<circle r="14" fill="#ffd36e" opacity=".25"/>');
+  else if (id === "bed") {
+    if (!r) s += roomBox(0, 0, 0.14, d, 0, 24, "#8a5f33") + roomBox(0.14, 0.04, w - 0.18, d - 0.08, 0, 8, "#a87b42") + roomBox(0.18, 0.1, w - 0.26, d - 0.2, 8, 5, "#f1e2c0") + roomBox(0.24, 0.16, 0.3, d - 0.32, 13, 3, "#ffffff") + roomBox(0.6, 0.1, w - 0.72, d - 0.2, 13, 2, "#4b86c7");
+    else s += roomBox(0, 0, w, 0.14, 0, 24, "#8a5f33") + roomBox(0.04, 0.14, w - 0.08, d - 0.18, 0, 8, "#a87b42") + roomBox(0.1, 0.18, w - 0.2, d - 0.26, 8, 5, "#f1e2c0") + roomBox(0.16, 0.24, w - 0.32, 0.3, 13, 3, "#ffffff") + roomBox(0.1, 0.6, w - 0.2, d - 0.72, 13, 2, "#4b86c7");
+  } else if (id === "bookshelf") {
+    var cols = ["#b8483a", "#4b86c7", "#5da668", "#f2a93b", "#7f6fa8", "#d67a9e"], nb, j, k, run;
+    if (!r) { // the back leans on y = 0, the books face the front
+      s += roomBox(0, 0, w, d - 0.14, 0, 46, "#8a5f33");
+      nb = Math.round(w * 3.5); run = (w - 0.2) / nb;
+      for (j = 0; j < nb; j++) for (k = 0; k < 3; k++) s += roomBox(0.1 + j * run, d - 0.16, run * 0.8, 0.16, 4 + k * 14, 9, cols[(j + k * 2) % 6]);
+    } else {
+      s += roomBox(0, 0, w - 0.14, d, 0, 46, "#8a5f33");
+      nb = Math.round(d * 3.5); run = (d - 0.2) / nb;
+      for (j = 0; j < nb; j++) for (k = 0; k < 3; k++) s += roomBox(w - 0.16, 0.1 + j * run, 0.16, run * 0.8, 4 + k * 14, 9, cols[(j + k * 2) % 6]);
+    }
+  } else if (id === "workbench") {
+    var bx = w - 0.22, by = d - 0.24;
+    s += roomBox(0.1, 0.12, 0.12, 0.12, 0, 16, "#6a4a2a") + roomBox(bx, 0.12, 0.12, 0.12, 0, 16, "#6a4a2a") + roomBox(0.1, by, 0.12, 0.12, 0, 16, "#6a4a2a") + roomBox(bx, by, 0.12, 0.12, 0, 16, "#6a4a2a");
+    s += roomBox(0.26, 0.22, w - 0.52, d - 0.5, 5, 2, "#8a5f33") + roomBox(0.04, 0.06, w - 0.08, d - 0.12, 16, 5, "#a87b42");
+    s += roomBox(w - 0.5, 0.2, 0.28, 0.28, 21, 6, "#4a4a55") + roomBox(0.3, 0.3, 0.4, 0.12, 21, 2, "#c0c0c8");
+  } else if (id === "aquarium") {
+    s += roomBox(0.05, 0.1, w - 0.1, d - 0.2, 0, 12, "#5b3a2a") + roomBox(0.1, 0.15, w - 0.2, d - 0.3, 12, 20, "#8fd3ea") + roomTop(0.14, 0.19, w - 0.28, d - 0.38, 32, "#bfeaf6", 1);
+    s += roomAt(cx, cy, 22, '<ellipse cx="-8" cy="0" rx="4" ry="2.2" fill="#f2a93b"/><path d="M-12,0 L-16,-3 L-16,3Z" fill="#f2a93b"/><ellipse cx="7" cy="-4" rx="3.5" ry="2" fill="#d67a9e"/><path d="M10.5,-4 L14,-6.5 L14,-1.5Z" fill="#d67a9e"/><path d="M0,9 L-2,3 M3,9 L3,4" stroke="#4f9a5d" stroke-width="1.6"/>');
+  } else if (id === "planter") {
+    var flowers = ["#d67a9e", "#f2a93b", "#b8483a"], px, py;
+    s += roomBox(0.04, 0.1, w - 0.08, d - 0.2, 0, 10, "#8a5f33") + roomTop(0.1, 0.16, w - 0.2, d - 0.32, 10, "#5b3a2a", 1);
+    for (i = 0; i < 3; i++) {
+      px = w >= d ? 0.4 + i * (w - 0.8) / 2 : w / 2;
+      py = w >= d ? d / 2 : 0.4 + i * (d - 0.8) / 2;
+      s += roomAt(px, py, 10, '<path d="M0,0 Q-9,-4 -7,-14 Q-2,-8 0,0Z" fill="#5da668"/><path d="M0,0 Q9,-4 7,-14 Q2,-8 0,0Z" fill="#4f9a5d"/><path d="M0,0 Q-3,-12 0,-20 Q3,-12 0,0Z" fill="#6cb577"/><circle cx="0" cy="-21" r="2.6" fill="' + flowers[i] + '"/>');
+    }
   }
   return s;
 }

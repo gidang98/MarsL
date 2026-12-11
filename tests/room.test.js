@@ -17,8 +17,14 @@ describe('room catalogue', () => {
     const old = { floor: 'floor-clay', wall: 'wall-sand', window: 'window-dawn', items: [{ id: 'table', x: 6, y: 5, r: 0 }, { id: 'fern', x: 0, y: 0, r: 0 }], hangings: [{ id: 'banner', slot: 5 }] };
     assert.ok(room.checkLayout(old, new Set(['table', 'fern', 'banner'])).ok);
   });
-  test('launch size: 24 pieces', () => {
-    assert.strictEqual(room.PIECES.length, 24);
+  test('48 pieces, and a counted source has exactly one step per piece it can give', () => {
+    assert.strictEqual(room.PIECES.length, 48);
+    for (const [k, v] of Object.entries(room.SOURCES)) {
+      if (!v.at) continue;
+      const n = room.PIECES.filter((p) => p.cat === v.cat && !p.free).length;
+      assert.strictEqual(v.at.length, n, k);
+      assert.deepStrictEqual(v.at.slice().sort((a, b) => a - b), v.at, k + ' steps rise');
+    }
   });
   test('catalogue marks free, owned and new pieces', () => {
     const list = room.catalogue([{ piece: 'fern', seen: 0 }, { piece: 'cactus', seen: 1 }]);
@@ -38,7 +44,7 @@ describe('room earning rules', () => {
     assert.strictEqual(room.pieceFor('milestone', 2, new Set(['floor-dust'])), 'floor-slate');
   });
   test('nothing is granted when the category is complete', () => {
-    assert.strictEqual(room.pieceFor('milestone', 9, new Set(['floor-dust', 'floor-slate', 'floor-moss'])), null);
+    assert.strictEqual(room.pieceFor('milestone', 9, new Set(['floor-dust', 'floor-slate', 'floor-moss', 'floor-brick', 'floor-ice', 'floor-night'])), null);
   });
   test('daily supply only on every 7th streak day', () => {
     assert.strictEqual(room.pieceFor('daily', 6, new Set()), null);
@@ -48,10 +54,35 @@ describe('room earning rules', () => {
   });
   test('counted sources grant at their steps only', () => {
     assert.strictEqual(room.pieceFor('crate', 1, new Set()), 'fern');
-    assert.strictEqual(room.pieceFor('crate', 2, new Set()), null);
+    assert.strictEqual(room.pieceFor('crate', 2, new Set(['fern'])), null);
     assert.strictEqual(room.pieceFor('trade', 5, new Set(['table'])), 'sofa');
     assert.strictEqual(room.pieceFor('quest', 10, new Set(['banner'])), 'frame');
     assert.strictEqual(room.pieceFor('badge', 1, new Set()), 'window-night');
+  });
+  test('a counted source catches up one piece at a time and never gives more than is due', () => {
+    // far ahead with nothing owned: the first piece, then the next, one per action
+    assert.strictEqual(room.pieceFor('crate', 100, new Set()), 'fern');
+    assert.strictEqual(room.pieceFor('crate', 100, new Set(['fern'])), 'cactus');
+    // everything due is owned
+    const nine = new Set(['fern', 'cactus', 'lamp-round', 'lamp-tall', 'stool', 'crate', 'rock', 'globe', 'palm']);
+    assert.strictEqual(room.pieceFor('crate', 85, nine), null);
+    assert.strictEqual(room.pieceFor('crate', 115, nine), 'candle');
+    // the new pieces come after the old ones, so nobody who finished the first set loses a step
+    const first = new Set(['fern', 'cactus', 'lamp-round', 'lamp-tall', 'stool', 'crate', 'rock', 'globe']);
+    assert.strictEqual(room.pieceFor('crate', 60, first), null);
+    assert.strictEqual(room.pieceFor('crate', 85, first), 'palm');
+  });
+  test('every piece of a source can be reached', () => {
+    for (const [src, rule] of Object.entries(room.SOURCES)) {
+      const owned = new Set();
+      for (let i = 0; i < 1000; i++) {
+        const id = room.pieceFor(src, rule.at ? rule.at[rule.at.length - 1] : rule.every ? rule.every * 100 : 1, owned);
+        if (!id) break;
+        assert.ok(!owned.has(id));
+        owned.add(id);
+      }
+      assert.strictEqual(owned.size, room.PIECES.filter((p) => p.cat === rule.cat && !p.free).length, src);
+    }
   });
   test('unknown source grants nothing', () => {
     assert.strictEqual(room.pieceFor('nope', 1, new Set()), null);
